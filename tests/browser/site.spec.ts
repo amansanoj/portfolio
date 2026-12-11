@@ -65,7 +65,8 @@ test('bottom blur remains unchanged while the theme wipe is in flight',async({pa
   };
  });
  await page.goto('/');await page.evaluate(()=>document.fonts.ready);
- await page.locator('.hero-swap-image').first().evaluate(async(image:HTMLImageElement)=>image.decode());
+ await expect(page.locator('.neon-exhibit')).toHaveAttribute('data-mode','scroll');
+ await page.locator('.neon-part').evaluateAll(images=>Promise.all(images.map(image=>(image as HTMLImageElement).decode())));
  await expect(page.locator('.bottom-blur')).toHaveClass(/is-visible/);
  const clip={x:0,y:744,width:1000,height:56};
  const before=await page.screenshot({clip});
@@ -133,26 +134,18 @@ test('native cursors remain in both themes with zoom-in only on image triggers',
  }
 });
 
-test('covered blog entries align across screen widths and image proportions',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/blog/');await page.evaluate(()=>document.fonts.ready);
- const card=page.locator('.post-entry.has-cover').first();
- for(const width of [240,280,319,320,350,351,360,375,390,414,430,550,640,641,768,1024,1440,1920]){
+test('blog previews reserve the same aspect ratio with or without artwork',async({page})=>{
+ await page.goto('/blog/');
+ for(const width of [320,390,768,1440]){
   await page.setViewportSize({width,height:900});
-  for(const [w,h] of [[270,337],[400,225],[300,300],[100,400],[400,100]]){
-   await card.locator('img').evaluate(async(element:HTMLImageElement,{w,h})=>{
-    element.width=w;element.height=h;element.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`);await element.decode();
-   },{w,h});
-   const box=await card.evaluate(element=>{
-    const rect=(selector:string)=>{const r=element.querySelector(selector)!.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
-    const r=element.getBoundingClientRect();return {card:{x:r.x,y:r.y,width:r.width},image:rect('.post-cover-link'),title:rect('h2'),date:rect('.post-date'),summary:rect('.post-summary'),text:rect('.post-entry-text'),heading:rect('.post-entry-heading'),overflow:document.documentElement.scrollWidth>innerWidth,fit:getComputedStyle(element.querySelector('img')!).objectFit};
-   });
-   expect(box.overflow,`${width}px ${w}x${h}`).toBe(false);expect(box.fit).toBe('contain');expect(box.image.height).toBeLessThanOrEqual(180);
-   if(width<=640){
-    expect(Math.abs(box.date.x-box.title.x)).toBeLessThan(1);expect(box.date.y+box.date.height).toBeLessThanOrEqual(box.title.y);expect(Math.abs(box.summary.x-box.card.x)).toBeLessThan(1);expect(box.summary.width).toBeCloseTo(box.card.width,0);
-    if(width>=320){expect(box.title.x-box.image.x-box.image.width).toBeCloseTo(16,0);expect(Math.abs(box.image.y+box.image.height/2-box.heading.y-box.heading.height/2)).toBeLessThan(1);}
-    else {expect(Math.abs(box.image.x-box.card.x)).toBeLessThan(1);expect(box.title.y).toBeGreaterThanOrEqual(box.image.y+box.image.height);}
-   }else expect(Math.abs(box.image.y+box.image.height/2-box.text.y-box.text.height/2)).toBeLessThan(1);
+  const previews=page.locator('.blog-list .post-preview');
+  expect(await previews.count()).toBeGreaterThan(1);
+  await expect(page.locator('.blog-list .post-preview-type').first()).toBeVisible();
+  for(const preview of await previews.all()){
+   const bounds=(await preview.boundingBox())!;
+   expect(bounds.width/bounds.height).toBeCloseTo(16/9,2);
   }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
  }
 });
 
@@ -219,7 +212,11 @@ test('homepage links meet AA contrast in both themes, including hover',async({pa
     const result=await link.evaluate(element=>{
      const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const context=canvas.getContext('2d')!;
      const luminance=(color:string)=>{context.fillStyle=color;context.fillRect(0,0,1,1);const channels=context.getImageData(0,0,1,1).data;return [.2126,.7152,.0722].reduce((sum,weight,index)=>{const c=channels[index]/255;return sum+weight*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4);},0);};
-     const text=luminance(getComputedStyle(element).color),background=luminance(getComputedStyle(document.body).backgroundColor);
+     let surface:Element=element;
+     while(surface.parentElement && getComputedStyle(surface).backgroundColor==='rgba(0, 0, 0, 0)'){
+      surface=surface.parentElement;
+     }
+     const text=luminance(getComputedStyle(element).color),background=luminance(getComputedStyle(surface).backgroundColor);
      return {text:element.textContent,ratio:(Math.max(text,background)+.05)/(Math.min(text,background)+.05)};
     });
     expect(result.ratio,`${theme} ${result.text} ${hover?'hover':'default'}`).toBeGreaterThanOrEqual(4.5);
@@ -262,7 +259,7 @@ test('About navigation and homepage project thumbnails work at every layout size
    await image.evaluate(async(image:HTMLImageElement)=>image.decode());
    const bounds=await image.boundingBox();expect(bounds!.width).toBeLessThanOrEqual(width);expect(bounds!.height).toBeLessThanOrEqual(480);
   }
-  await previews.first().getByRole('button').click();await expect(page.getByRole('dialog')).toBeVisible();await expect(page.getByRole('dialog').locator('img').first()).toHaveAttribute('src',/\/projects\/macro-pad\/cover\.png$/);await page.keyboard.press('Escape');
+  await previews.first().getByRole('button').click();await expect(page.getByRole('dialog')).toBeVisible();await expect(page.getByRole('dialog').locator('img').first()).toHaveAttribute('src',/\/projects\/neon-os\/cover\.jpg$/);await page.keyboard.press('Escape');
   await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'About',exact:true}).click();
   await expect(page).toHaveURL(/\/about\/$/);await expect(page.locator('h1')).toHaveText('I build software that connects to the physical world.');
   await expect(page.getByRole('heading',{name:'University of Wollongong in Dubai'})).toBeVisible();

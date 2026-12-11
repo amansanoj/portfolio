@@ -10,6 +10,7 @@ import { HtmlContent } from './components/HtmlContent';
 import { NotFound } from './components/NotFound';
 import { SplitText } from './components/reactbits/TextEffects';
 import { Home } from './components/Home';
+import { PostPreview } from './components/PostPreview';
 import { About } from './components/About';
 import { usePageMotion } from './lib/usePageMotion';
 export const posts=rawPosts as Post[];
@@ -20,8 +21,8 @@ export function App({path}:{path:string}) {
  const page=route(path);usePageMotion();
  return <ImageViewerProvider><div className="site-shell"><a className="skip" href="#main">Skip to Content</a><header id="top"><a className="home" href={page.home?'#':'/'}>Aman Sanoj</a><nav aria-label="Main navigation"><a href="/about/" aria-current={page.about?'page':undefined}><SplitText>About</SplitText></a><a href="/projects/" aria-current={page.projectList||page.project?'page':undefined}><SplitText>Projects</SplitText></a><a href="/blog/" aria-current={page.list||page.post?'page':undefined}><SplitText>Blog</SplitText></a><ThemeControl/></nav></header>
  <main id="main">
- {page.home?<Home projects={projects} posts={posts}/>:page.about?<About/>:page.projectList?<ProjectDirectory projects={projects}/>:page.project?<ProjectPage project={page.project}/>:page.list?<><div className="blog-intro"><h1><HeadingShine>Blog</HeadingShine></h1></div>{posts.length?<ul className="post-list">{posts.map(post=><li key={post.slug} className={`post-entry${post.cover?' has-cover':''}`}>
- {post.cover&&<ViewableImage thumbnail className="post-cover-preview" src={`/blog/${post.slug}/thumbnail.webp`} fullSrc={`/blog/${post.slug}/${post.cover}`} width={post.dimensions?.thumbnailWidth} height={post.dimensions?.thumbnailHeight} alt={`${post.title} - cover image`} loading="lazy"/>}
+ {page.home?<Home projects={projects} posts={posts}/>:page.about?<About/>:page.projectList?<ProjectDirectory projects={projects}/>:page.project?<ProjectPage project={page.project}/>:page.list?<><div className="blog-intro"><h1><HeadingShine>Blog</HeadingShine></h1></div>{posts.length?<ul className="post-list blog-list">{posts.map((post,index)=><li key={post.slug} className="post-entry">
+ <PostPreview post={post} sizes={index===0?"(max-width: 830px) 90vw, 768px":"(max-width: 580px) 90vw, (max-width: 830px) 46vw, 365px"}/>
  <div className="post-entry-text"><div className="post-entry-heading"><time className="post-date" dateTime={post.date}>{dateLabel(post.date)}</time><h2><a href={`/blog/${post.slug}/`}><SplitText>{post.title}</SplitText></a></h2></div><p className="post-summary">{post.summary}</p></div></li>)}</ul>:<p>No posts yet.</p>}</>:page.post?<PostPage post={page.post}/>:<NotFound/>}
  </main><footer><span>© <span id="year">{new Date().getUTCFullYear()}</span> Aman Sanoj</span><a href="#top">Back to Top</a></footer></div><BottomBlur/>{(page.post||page.project)&&<ReadingProgress/>}</ImageViewerProvider>;
 }
