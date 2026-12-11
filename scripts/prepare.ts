@@ -41,10 +41,7 @@ for (const entry of (await directories('posts')).sort((a,b)=>b.name.localeCompar
   const date=slug.slice(0,10);
   if(new Date(date).toISOString().slice(0,10)!==date)throw new Error(`Invalid date: ${slug}`);
   const folder=path.join('posts',slug);
-  const previewPosition = slug === '2026-11-09-the-emudhra-certificate-compromise-why-updating-your-browser-isnt-enough'
-    ? 'north'
-    : undefined;
-  posts.push({slug,date,...await readContent(folder),...await prepareAssets(folder,path.join('public/blog',slug),{position:previewPosition})});
+  posts.push({slug,date,...await readContent(folder),...await prepareAssets(folder,path.join('public/blog',slug))});
 }
 await writeFile('src/generated/posts.json',JSON.stringify(posts,null,2));
 

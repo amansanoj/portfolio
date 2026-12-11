@@ -5,7 +5,7 @@ import tokens from '../../public/assets/vendor/brand-tokens.json';
 
 type Dimensions = { width: number; height: number; thumbnailWidth: number; thumbnailHeight: number };
 
-export async function prepareAssets(folder: string, destination: string, blogPreview?: { position?: string }) {
+export async function prepareAssets(folder: string, destination: string) {
   await mkdir(destination, { recursive: true });
   const files = await readdir(folder);
   for (const file of files) {
@@ -22,12 +22,6 @@ export async function prepareAssets(folder: string, destination: string, blogPre
     const thumbnailWidth=Math.max(1,Math.floor(width/4)), thumbnailHeight=Math.max(1,Math.floor(height/4));
     await sharp(oriented).resize(thumbnailWidth,thumbnailHeight).webp({quality:85}).toFile(path.join(destination,'thumbnail.webp'));
     await sharp(oriented).resize(1200,630,{fit:'contain',background:tokens.color.hex.dark.base.primary}).flatten({background:tokens.color.hex.dark.base.primary}).jpeg({quality:90}).toFile(path.join(destination,'og.jpg'));
-    if (blogPreview) {
-      await Promise.all([480, 960].map(size => sharp(oriented)
-        .resize(size, size * 9 / 16, { fit: 'cover', position: blogPreview.position ?? sharp.strategy.attention })
-        .webp({ quality: 84 })
-        .toFile(path.join(destination, `preview-${size}.webp`))));
-    }
     dimensions={width,height,thumbnailWidth,thumbnailHeight};
   }
   return {cover,dimensions};

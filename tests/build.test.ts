@@ -21,11 +21,6 @@ test('covers keep quarter-size thumbnails and centered social images',async()=>{
   const thumbnail=await sharp(`dist/blog/${post.slug}/thumbnail.webp`).metadata();
   expect(thumbnail.width).toBe(Math.max(1,Math.floor(original.width!/4)));
   expect(thumbnail.height).toBe(Math.max(1,Math.floor(original.height!/4)));
-  for (const width of [480, 960]) {
-   const preview=await sharp(`dist/blog/${post.slug}/preview-${width}.webp`).metadata();
-   expect(preview.width).toBe(width);
-   expect(preview.height).toBe(width*9/16);
-  }
   const og=sharp(`dist/blog/${post.slug}/og.jpg`);
   const meta=await og.metadata();expect(meta.width).toBe(1200);expect(meta.height).toBe(630);
   if(original.width!/original.height! !== 1200/630){
@@ -36,7 +31,7 @@ test('covers keep quarter-size thumbnails and centered social images',async()=>{
  }
 });
 test('homepage, 404, verification files and custom domain survive deployment',async()=>{
- const home=await readFile('dist/index.html','utf8');expect(home).toContain('I write software');expect(home).toContain('<h2 id="projects-title">Selected Work</h2>');
+ const home=await readFile('dist/index.html','utf8');expect(home).toContain('I write software');expect(home).toContain('<h2 id="projects-title">Projects</h2>');
  const missing=await readFile('dist/404.html','utf8');expect(missing).toContain('Page Not Found');expect(missing).not.toContain('game-court');expect(missing).toContain('noindex');
  for(const file of ['CNAME','.nojekyll','google8640e0dd51c3c37e.html'])await access(`dist/${file}`);
  expect(await readFile('dist/CNAME','utf8')).toBe(await readFile('public/CNAME','utf8'));
