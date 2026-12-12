@@ -1,0 +1,98 @@
+.site-shell:has(.orbit) { overflow: clip }
+.site-shell > .journal-header { border: 0; min-height: clamp(64px, 9vh, 90px) }
+.journal-header .home { letter-spacing: -.02em }
+.journal-header .journal-monogram { border-radius: 9px; background: var(--primary); color: var(--primary-foreground) }
+.journal-header nav a { position: relative; padding-block: 10px }
+.journal-header nav a[aria-current=page]::after {
+  content: ''; position: absolute; inset: auto 20% 3px; height: 2px; background: var(--secondary);
+}
+.orbit {
+  --frame: min(36vw, 58vh, 540px);
+  text-align: center;
+  padding-top: clamp(20px,3.5vh,62px);
+  position: relative;
+  isolation: isolate;
+}
+.orbit::before, .orbit::after {
+  content: ''; position: absolute; inset: -12% calc(50% - 50vw) 0; z-index: -1; pointer-events: none;
+}
+.orbit::before {
+  background: radial-gradient(ellipse 70% 44% at 50% 65%, color-mix(in srgb,var(--primary) 17%,transparent), transparent);
+}
+.dark .orbit::before {
+  background: radial-gradient(ellipse 64% 46% at 50% 65%, color-mix(in srgb,var(--primary) 24%,transparent), transparent);
+}
+.orbit::after {
+  background: radial-gradient(circle, var(--primary) 1px, transparent 1.3px) center / 14px 14px;
+  mask-image: radial-gradient(ellipse 60% 50% at 50% 31%,transparent 36%,#000 96%,transparent 125%);
+  opacity: .18;
+}
+.orbit h1 { font: 600 clamp(68px,min(8.2vw,12vh),134px)/1.05 var(--font-display); margin: 0; color: var(--primary) }
+.orbit .proximity { letter-spacing: -.04em }
+.orbit h1::after { content: "."; color: var(--secondary) }
+.orbit > p { margin: 14px auto 23px; font-size: clamp(19px,1.65vw,28px); color: var(--foreground); letter-spacing: -.02em; line-height: 1.35; text-wrap: balance }
+.orbit-links,.orbit-controls,.orbit a,.orbit button { display: flex; align-items: center; justify-content: center }
+.orbit a { color: var(--foreground); gap: 8px; min-height: 44px }
+.orbit-links { gap: 26px; font: 500 15px var(--font-body) }
+.orbit-links svg { font-size: 21px }
+.orbit-links a:first-child { background: var(--primary); color: var(--primary-foreground); padding: 0 20px; border-radius: 12px; gap: 14px; min-height: 48px }
+.orbit-links a:first-child svg { font-size: 17px }
+.orbit-gallery { margin: clamp(28px,4.4vh,64px) auto 0 }
+.orbit-track {
+  position: relative; height: calc(var(--frame) * .5625); touch-action: pan-y pinch-zoom;
+  width: 100vw; margin-inline: calc(50% - 50vw); user-select:none;
+}
+.orbit-slide {
+  position: absolute; width: var(--frame); height: 100%; left: 50%; top: 0;
+  transform: translateX(calc(-50% + var(--drag,0px))) perspective(1100px) translateX(var(--x,0%)) rotateY(var(--y,0deg)) scale(var(--s,1));
+  z-index: 3; border-radius: clamp(12px,1.4vw,24px);
+  box-shadow: 0 16px 32px -16px color-mix(in srgb,var(--foreground) 40%,transparent);
+}
+.dark .orbit-slide { box-shadow: 0 20px 40px -12px var(--background) }
+.orbit-slide[data-position="-1"] { --x:-97%; --y:27deg }
+.orbit-slide[data-position="1"] { --x:97%; --y:-27deg }
+.orbit-slide[data-position="-2"] { --x:-168%; --y:46deg }
+.orbit-slide[data-position="2"] { --x:168%; --y:-46deg }
+.orbit-slide:not([data-position="0"]) { --s:.87; z-index:2; filter:brightness(.85) }
+.orbit-slide:is([data-position="-2"],[data-position="2"]) { --s:.72; z-index:1; filter: brightness(.65); pointer-events: none; opacity: 0 }
+.orbit button { color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+.orbit-slide :is(button,a,img) { width: 100%; height: 100%; border-radius: inherit }
+.orbit-slide img { object-fit: contain; background: var(--muted); -webkit-user-drag: none }
+@media (prefers-reduced-motion:no-preference) { .orbit-active img { view-transition-name: var(--project-transition) } }
+.orbit-controls { gap: 12px; padding: 22px 0 clamp(23px,3.2vh,50px); font-size: 16px; font-weight: 550 }
+.orbit-controls span { width: 230px }
+.orbit-controls a svg { color: var(--secondary) }
+.orbit-controls button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid color-mix(in srgb,var(--foreground) 25%,transparent); font-size: 19px }
+.orbit-controls button:hover { background: var(--foreground); color: var(--background) }
+.orbit :focus-visible { outline: 2px solid var(--secondary); outline-offset: 3px }
+.orbit-track:focus-visible { outline-offset: -2px }
+@media (prefers-reduced-motion:no-preference) {
+  .orbit-slide { transition: transform .55s cubic-bezier(.22,.7,.24,1),filter .4s, opacity .3s }
+  .orbit-track[style] .orbit-slide { transition-duration: .09s }
+  .orbit-slide:hover { filter: none }
+  .orbit-links a,.orbit-controls button { transition: transform .24s,background .24s,color .24s }
+  .orbit-links a:hover { transform: translateY(-3px) }
+}
+@media(max-width:900px) {
+  .orbit { --frame: 51vw }
+}
+@media(max-width:700px) {
+  .orbit { --frame: 78vw; padding-top: clamp(34px,7svh,70px) }
+  .orbit h1 { font-size: 15vw }
+  .orbit > p { max-width: 18em; margin: 16px auto 24px; font-size: clamp(18px,5.3vw,22px) }
+  .orbit-links { gap: 10px }
+  .orbit-links a:not(:first-child) { width:44px; font-size:0; gap:0 }
+  .orbit-links svg { font-size:26px }
+  .orbit-controls { font-size:14px; gap:4px; padding-top:18px }
+  .orbit-controls span { width:min(54vw,205px) }
+  .orbit::after { opacity:.11 }
+}
+
+@media (max-width: 700px) {
+  .orbit-gallery { margin-top: 42px }
+  .orbit-controls { padding-bottom: 40px }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  .orbit { padding-top: 22px }
+  .orbit-gallery { margin-top: 28px }
+}
