@@ -65,7 +65,8 @@ function PhotoHero({ projects }: { projects: Project[] }) {
         </div>
         <div className="photo-caption">
           <div aria-live="polite"><a href={`/projects/${active.slug}/`}> {active.title} <ArrowUpRight aria-hidden="true" /></a></div>
-          <fieldset><legend className="sr-only">Select project photograph</legend>
+          <span className="photo-hint" aria-hidden="true">Drag to browse</span>
+          <fieldset><legend>Select project photograph</legend>
             {photographs.map((project, index) => <button key={project.slug} type="button"
               aria-label={`Show ${project.title} photograph`} aria-pressed={index === selected}
               onClick={() => select(index)}>{String(index + 1).padStart(2, '0')}</button>)}
