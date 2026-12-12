@@ -379,3 +379,58 @@ test('every prerendered article and project retains its Markdown blocks in order
     await context.close();
   }
 });
+
+test('direct route loads hydrate the original heading and activate delayed features', async ({ page }) => {
+  const errors = capturePageErrors(page);
+  page.on('requestfailed', request => {
+    if (request.resourceType() === 'script') errors.push(request.url());
+  });
+  page.on('console', message => {
+    if (message.type() === 'warning' && /hydrat/i.test(message.text())) errors.push(message.text());
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const path of ['/', '/projects/', '/projects/macro-pad/', '/about/', '/blog/', '/blog/' + posts[0].slug + '/', '/404.html']) {
+    await test.step(path, async () => {
+      // Stall script downloads until the parser has exposed the static page.
+      let release!: () => void;
+      const ready = new Promise<void>(resolve => { release = resolve; });
+      await page.route('**/*.js', async route => {
+        await ready;
+        await route.continue();
+      });
+      const heading = await (async () => {
+        try {
+          await page.goto(path, { waitUntil: 'commit' });
+          return await page.locator('main h1').elementHandle({ timeout: 5000 });
+        } finally {
+          release();
+        }
+      })();
+      await page.waitForLoadState('load');
+      await page.unroute('**/*.js');
+      if (path === '/') {
+        await expect(page.getByRole('button', { name: 'Pause technology strip' })).toBeAttached();
+      } else if (path === '/projects/') {
+        await page.getByRole('button', { name: 'Gallery' }).click();
+        await expect(page.locator('.project-gallery')).toBeVisible();
+      } else if (path === '/about/') {
+        const choice = page.getByRole('button', { name: /Show Macro Pad/ });
+        await choice.click();
+        await expect(choice).toHaveAttribute('aria-pressed', 'true');
+      } else if (path === '/blog/') {
+        await page.getByRole('searchbox').fill('NeetCode');
+        await expect(page.locator('main h2 a')).toHaveCount(1);
+      } else if (path === '/404.html') {
+        await expect(page.locator('.fuzzy-error canvas')).toBeVisible();
+      } else if (path.startsWith('/projects/')) {
+        await page.locator('.case-hero button').first().click();
+        await expect(page.getByRole('region', { name: /Magnify:/ })).toBeVisible();
+        await page.keyboard.press('Escape');
+      } else {
+        await expect(page.locator('.rough-annotation').first()).toBeAttached();
+      }
+      expect(await heading.evaluate(node => node === document.querySelector('main h1'))).toBe(true);
+      expect(errors).toEqual([]);
+    });
+  }
+});

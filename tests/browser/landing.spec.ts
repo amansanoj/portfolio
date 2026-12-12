@@ -104,3 +104,63 @@ test('technology strip can be paused and resumed from the keyboard', async ({ pa
   await page.getByRole('button', { name: 'Resume technology strip' }).press('Enter');
   await expect(pause).toBeFocused();
 });
+
+test('a touch swipe advances the gallery while a vertical gesture scrolls the page', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Pause technology strip' })).toBeAttached();
+    const active = page.locator('.orbit-active');
+    // Use native events so Chromium, not the test, arbitrates pan-y and pointer cancellation.
+    const session = await context.newCDPSession(page);
+    async function swipe(dx: number, dy: number) {
+      const box = await active.boundingBox();
+      if (!box) throw new Error('Missing gallery image');
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let step = 1; step <= 8; step++) {
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchMove', touchPoints: [{ x: x + dx * step / 8, y: y + dy * step / 8 }],
+        });
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    await swipe(-125, 8);
+    await expect(active).toHaveAttribute('href', '/projects/neon-os/');
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await active.click({ trial: true });
+    await swipe(15, -150);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(40);
+    await expect(active).toHaveAttribute('href', '/projects/neon-os/');
+    await expect(page).toHaveURL('/');
+  } finally {
+    await context.close();
+  }
+});
+
+test('each centered photo and its controls fit, including after a full forward wrap', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const track = page.locator('.orbit-track');
+  const photo = track.locator('.orbit-active img');
+  const controls = page.locator('.orbit-controls');
+  const slugs = ['cardputer-now-playing', 'neon-os', 'tether', 'terminal-portfolio', 'macro-pad'];
+  for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1366, 768]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => document.fonts.ready);
+    for (const slug of slugs) {
+      await expect(controls.locator('a')).toHaveAttribute('href', '/projects/' + slug + '/');
+      await expect(photo).toHaveAttribute('src', new RegExp('/projects/' + slug + '/'));
+      await photo.evaluate((img: HTMLImageElement) => img.decode());
+      await expect(photo).toBeInViewport({ ratio: 0.99 });
+      await expect(controls).toBeInViewport({ ratio: 0.99 });
+      const rect = await photo.boundingBox();
+      if (!rect) throw new Error('Missing active image for ' + slug);
+      expect(Math.abs(rect.x + rect.width / 2 - width / 2)).toBeLessThan(1);
+      expect(Math.abs(rect.height - rect.width * 9 / 16)).toBeLessThan(1);
+      await track.press('ArrowRight');
+    }
+    await expect(track.locator('.orbit-active')).toHaveAttribute('href', '/projects/cardputer-now-playing/');
+  }
+});
