@@ -5,20 +5,17 @@ main:has(> .landing) {
   padding-inline: 0;
 }
 .landing {
-  --figure-rule: 1px solid var(--border);
+  --picture-edge: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
   --figure-gap: clamp(20px, 3vw, 50px);
   --figure-ease: cubic-bezier(.22,.72,.2,1);
 }
-.landing :is(figure,fieldset) { margin: 0; min-width: 0; padding: 0; border: 0; }
-.landing figure img { width: 100%; height: auto; display: block; }
-.landing figure .image-view-trigger { display: block; width: 100%; }
-.landing figure .image-view-trigger img { border-radius: 0; }
-.landing figcaption, .landing time, .journal-meta {
+.landing time {
+  display: block;
   color: var(--muted-foreground);
-  font-size: .82rem;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
 }
-.landing figcaption { padding-top: .7rem; }
 .landing a { text-decoration: none; }
 .landing a:hover { text-decoration: underline; }
 .landing a:focus-visible { outline-offset: 4px; }
@@ -39,7 +36,7 @@ main:has(> .landing) {
   display: flex;
   align-items: center;
   gap: 1rem;
-  color: color-mix(in srgb, var(--foreground) 82%, var(--background));
+  color: color-mix(in srgb, var(--foreground) 91%, var(--background));
   padding-block: .4rem;
 }
 .landing-languages .logoloop { min-width: 0; }
@@ -54,7 +51,12 @@ main:has(> .landing) {
   border: 0;
   cursor: pointer;
 }
-.landing-languages button:hover { color: var(--secondary); }
+.landing-languages button:is(:focus-visible,:hover) {
+  color: var(--secondary);
+  background: var(--muted);
+  border-radius: 50%;
+}
+.landing-languages button:focus-visible { outline: 2px solid var(--secondary); }
 .language-static {
   display: flex;
   width: 100%;
@@ -75,12 +77,12 @@ main:has(> .landing) {
   align-items: center;
   justify-content: space-between;
   gap: .7rem;
-  padding-bottom: clamp(1rem, 2vw, 2rem);
+  padding-bottom: clamp(.55rem, 1.3vw, 1.4rem);
 }
 .journal-section-heading a { white-space: nowrap; }
 .landing h2 {
   margin: 0;
-  font: 580 clamp(1.55rem, 3.8vw, 3.6rem)/1.09 var(--font-display);
+  font: 600 clamp(1.55rem, 3.8vw, 3.6rem)/1.12 var(--font-display);
   letter-spacing: -.04em;
   color: var(--primary);
 }
@@ -89,7 +91,8 @@ main:has(> .landing) {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: min(27vw, 383px);
+  min-height: min(28vw, 383px);
+  isolation: isolate;
 }
 .build-entry {
   display: flex;
@@ -106,10 +109,12 @@ main:has(> .landing) {
   color: var(--foreground);
   letter-spacing: -.025em;
 }
+.build-entry div { position: relative; }
 .build-entry p {
   margin: .35em 0 0;
   font-size: clamp(.875rem, 1.1vw, 1rem);
-  line-height: 1.4;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 .build-picture {
   display: block;
@@ -118,12 +123,33 @@ main:has(> .landing) {
   top: 50%;
   right: 0;
   translate: 0 -50%;
-  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
   overflow: hidden;
+  outline: var(--picture-edge);
+  outline-offset: -1px;
   border-radius: var(--radius);
 }
 .build-picture img { width: 100%; display: block; height: auto; }
-.build-entry[data-active=true] .build-picture { visibility: visible; }
+.build-entry[data-active=true] .build-picture {
+  opacity: 1;
+  z-index: 1;
+  pointer-events: auto;
+}
+@media (min-width: 761px) and (hover: hover) {
+  .build-entry div::before {
+    content: '';
+    position: absolute;
+    inset: .2rem auto .2rem -1rem;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--secondary);
+    transform: scaleY(0);
+  }
+  .build-entry[data-active=true] div { translate: 1rem; }
+  .build-entry[data-active=true] div::before { transform: scaleY(1); }
+  .build-entry { padding-right: 1rem; gap: 2rem; }
+}
 .build-entry[data-active=true] h3, .build-entry[data-active=true] svg,
 .journal-post-link:is(:hover,:focus-visible) h3 { color: var(--secondary); }
 
@@ -131,17 +157,27 @@ main:has(> .landing) {
   display: flex;
   align-items: center;
   gap: var(--figure-gap);
-  padding-block: .8rem;
+  padding-block: clamp(.9rem,1.25vw,1.3rem);
 }
 .journal-post-image {
   order: 1;
   margin-left: auto;
   flex: 0 0 min(28vw, 200px);
+  aspect-ratio: 8 / 5;
+  background: var(--muted);
   overflow: hidden;
+  outline: var(--picture-edge);
+  outline-offset: -1px;
   border-radius: var(--radius);
 }
-.journal-post-image img { display: block; width: 100%; height: auto; }
-.landing-posts h3 { margin-top: .3rem; text-wrap: pretty; }
+.journal-post-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.landing-posts h3 {
+  margin-top: .35rem;
+  max-width: 40ch;
+  text-wrap: balance;
+  line-height: 1.2;
+  font-size: clamp(1.125rem, 2.05vw, 1.95rem);
+}
 .landing-background {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -168,12 +204,19 @@ main:has(> .landing) {
 .contact-email svg { width: .62em; height: .62em; color: var(--secondary); }
 .landing-socials { display: flex; gap: 1.5rem; margin-top: .7rem; }
 @media (prefers-reduced-motion: no-preference) {
-  .build-entry[data-active=true] .build-picture img { animation: build-in .4s var(--figure-ease); }
-  @keyframes build-in { from { transform: scale(1.05); } }
+  @media (min-width: 761px) and (hover: hover) {
+    /* Keep the outgoing photo behind the incoming one until it covers the frame. */
+    .build-picture { transition: opacity .12s .22s; }
+    .build-entry[data-active=true] .build-picture { transition: opacity .24s var(--figure-ease); }
+    .build-picture img { transition: transform .5s var(--figure-ease); }
+    .build-entry[data-active=false] .build-picture img { transform: scale(1.045); }
+    .build-entry div { transition: translate .3s var(--figure-ease); }
+    .build-entry div::before { transition: transform .28s var(--figure-ease); }
+  }
   .build-entry h3, .journal-post-link h3 { transition: color .24s; }
   .build-entry svg, .journal-post-link img { transition: transform .35s var(--figure-ease); }
   .build-entry[data-active=true] svg { transform: translate(2px,-2px) scale(1.25); }
-  .journal-post-link:hover img { transform: scale(1.06); }
+  .journal-post-link:is(:focus-visible,:hover) img { transform: scale(1.035); }
   .landing:has(.build-entry:is(:focus,:hover)) .orbit .orbit-active img { view-transition-name: none; }
   html:not([data-magicui-theme-vt]) .build-entry:is(:focus,:hover) .build-picture {
     view-transition-name: var(--project-transition);
@@ -183,17 +226,23 @@ main:has(> .landing) {
   .build-entry { width: 100%; gap: .85rem; }
   .build-picture {
     position: static;
-    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
     translate: none;
     flex: 0 0 min(28vw, 200px);
   }
   .build-entry div { flex: 1; }
   .build-entry svg { display: none; }
-  .build-entry[data-active=true]:not(:focus) h3 { color: var(--foreground); }
+  .build-entry[data-active=true]:not(:focus-visible,:active) h3 { color: var(--foreground); }
 }
 @media (max-width: 700px) {
   .landing-background { grid-template-columns: 1fr; }
   .landing-languages { gap: .35rem; }
   .journal-post-link { gap: .85rem; }
+  .landing-posts h3 { text-wrap: pretty; }
+  .journal-post-image { flex-basis: min(26vw, 160px); }
+  .landing time { font-size: .8rem; }
+  .build-entry h3 { text-wrap: balance; }
+  .build-entry p { margin-top: .25rem; }
   .journal-section-heading .journal-link { font-size: .8rem; }
 }
