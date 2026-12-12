@@ -1,14 +1,28 @@
-import { test,expect } from '@playwright/test';
+import { test,expect, type Page, type Request } from '@playwright/test';
+import posts from '../../src/generated/posts.json' with { type: 'json' };
+import projects from '../../src/generated/projects.json' with { type: 'json' };
+
+function capturePageErrors(page: Page) {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('response', response => {
+    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+  });
+  return errors;
+}
+
 for(const width of [390,1440])test(`theme, hydration, dialog, blog and 404 at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});
- const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
- page.on('console',message=>{if(message.type()==='error'&&!message.text().includes('Failed to load resource'))errors.push(message.text());});
+ const errors=capturePageErrors(page);
  await page.goto('/');await expect(page.getByRole('heading',{name:'Aman Sanoj',exact:true})).toBeVisible();
  for(const mode of ['dark','light','dark']){await page.locator('#theme').click();await expect(page.locator('html')).toHaveAttribute('data-theme',mode);await expect(page.locator('html')).not.toHaveAttribute('data-magicui-theme-vt','active');}
  await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.getByRole('button',{name:/Enlarge image/}).first().click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
  await dialog.locator('img').first().evaluate(async(image:HTMLImageElement)=>image.decode());const lens=dialog.getByRole('region',{name:/Magnify:/});await lens.hover();await expect(lens.locator('img')).toHaveCount(2);await lens.focus();await page.keyboard.press('ArrowRight');await expect(lens.locator('[style*="scale(1.3)"]')).toHaveCount(1);await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
- await page.goto('/blog/');const links=page.locator('.post-entry h2 a');expect(await links.count()).toBeGreaterThan(0);await links.first().click();await expect(page.locator('.post-body')).toBeVisible();await expect(page.locator('.reading-progress')).toHaveCount(1);
+ await page.goto('/blog/');const links=page.locator('main h2 a');expect(await links.count()).toBeGreaterThan(0);await links.first().click();await expect(page.locator('.post-body')).toBeVisible();await expect(page.locator('.reading-progress')).toHaveCount(1);
  await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await expect(page.locator('.rough-annotation').first()).toBeAttached();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
  await page.goto('/404.html');await expect(page.getByRole('heading',{name:'Page Not Found'})).toBeVisible();await expect(page.locator('#main').getByRole('link',{name:'Home',exact:true})).toHaveAttribute('href','/');
@@ -17,7 +31,7 @@ for(const width of [390,1440])test(`theme, hydration, dialog, blog and 404 at ${
 
 test('highlights stay attached through magnetic movement, scrolling and reflow',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
- await page.goto('/blog/');await page.locator('.post-entry h2 a').first().click();
+ await page.goto('/blog/');await page.locator('main h2 a').first().click();
  await page.evaluate(()=>document.fonts.ready);
  const strong=page.locator('.post-body strong').first();
  await strong.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}));
@@ -65,7 +79,7 @@ test('bottom blur remains unchanged while the theme wipe is in flight',async({pa
   };
  });
  await page.goto('/');await page.evaluate(()=>document.fonts.ready);
- await page.locator('.hero-swap-image').first().evaluate(async(image:HTMLImageElement)=>image.decode());
+ await page.locator('main img').first().evaluate((image:HTMLImageElement)=>image.decode());
  await expect(page.locator('.bottom-blur')).toHaveClass(/is-visible/);
  const clip={x:0,y:744,width:1000,height:56};
  const before=await page.screenshot({clip});
@@ -133,37 +147,70 @@ test('native cursors remain in both themes with zoom-in only on image triggers',
  }
 });
 
-test('covered blog entries align across screen widths and image proportions',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/blog/');await page.evaluate(()=>document.fonts.ready);
- const card=page.locator('.post-entry.has-cover').first();
- for(const width of [240,280,319,320,350,351,360,375,390,414,430,550,640,641,768,1024,1440,1920]){
-  await page.setViewportSize({width,height:900});
-  for(const [w,h] of [[270,337],[400,225],[300,300],[100,400],[400,100]]){
-   await card.locator('img').evaluate(async(element:HTMLImageElement,{w,h})=>{
-    element.width=w;element.height=h;element.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`);await element.decode();
-   },{w,h});
-   const box=await card.evaluate(element=>{
-    const rect=(selector:string)=>{const r=element.querySelector(selector)!.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
-    const r=element.getBoundingClientRect();return {card:{x:r.x,y:r.y,width:r.width},image:rect('.post-cover-link'),title:rect('h2'),date:rect('.post-date'),summary:rect('.post-summary'),text:rect('.post-entry-text'),heading:rect('.post-entry-heading'),overflow:document.documentElement.scrollWidth>innerWidth,fit:getComputedStyle(element.querySelector('img')!).objectFit};
-   });
-   expect(box.overflow,`${width}px ${w}x${h}`).toBe(false);expect(box.fit).toBe('contain');expect(box.image.height).toBeLessThanOrEqual(180);
-   if(width<=640){
-    expect(Math.abs(box.date.x-box.title.x)).toBeLessThan(1);expect(box.date.y+box.date.height).toBeLessThanOrEqual(box.title.y);expect(Math.abs(box.summary.x-box.card.x)).toBeLessThan(1);expect(box.summary.width).toBeCloseTo(box.card.width,0);
-    if(width>=320){expect(box.title.x-box.image.x-box.image.width).toBeCloseTo(16,0);expect(Math.abs(box.image.y+box.image.height/2-box.heading.y-box.heading.height/2)).toBeLessThan(1);}
-    else {expect(Math.abs(box.image.x-box.card.x)).toBeLessThan(1);expect(box.title.y).toBeGreaterThanOrEqual(box.image.y+box.image.height);}
-   }else expect(Math.abs(box.image.y+box.image.height/2-box.text.y-box.text.height/2)).toBeLessThan(1);
+test('directories use responsive 16:10 previews only where original artwork exists', async ({ page }) => {
+  for (const path of ['/blog/', '/projects/']) {
+    const requested: string[] = [];
+    const observe = (request: Request) => requested.push(new URL(request.url()).pathname);
+    page.on('request', observe);
+    await page.goto(path);
+    if (path === '/projects/') await page.getByRole('button', { name: /gallery/i }).click();
+    const catalog = path === '/projects/' ? projects : posts;
+    const entries = page.locator('.post-entry:visible');
+    const count = await entries.count();
+    expect(count).toBeGreaterThan(1);
+
+    for (const width of [320, 375, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const entry of await entries.all()) {
+        const image = entry.locator('img').first();
+        const href = await entry.locator('h2 a').getAttribute('href');
+        const record = catalog.find(item => href === path + item.slug + '/');
+        expect(record, href || 'Missing directory link').toBeDefined();
+        if (!record!.media) {
+          await expect(image).toHaveCount(0);
+          continue;
+        }
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate((element: HTMLImageElement) => element.decode());
+        await expect(image).toHaveAttribute('srcset', /\d+w/);
+        await expect(image).toHaveAttribute('sizes', /.+/);
+        const metrics = await image.evaluate((element: HTMLImageElement) => {
+          const box = element.getBoundingClientRect();
+          return [[element.naturalWidth, element.naturalHeight], [box.width, box.height]];
+        });
+        for (const [w, h] of metrics) expect(Math.abs(h - w * 10 / 16)).toBeLessThanOrEqual(1);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+    }
+
+    page.off('request', observe);
+    expect(requested.filter(url => /\/cover\.(jpg|jpeg|png|webp)$/i.test(url))).toEqual([]);
   }
- }
+});
+
+test('focusing an image-free project exposes its description and Enter opens the case study', async ({ page }) => {
+  const project = projects.find(entry => !entry.media);
+  if (!project) throw new Error('An image-free project is required for this regression');
+  await page.goto('/projects/');
+  const link = page.getByRole('heading', { level: 2, name: project.title, exact: true }).getByRole('link');
+  await link.focus();
+  const preview = page.locator('.project-inspector-preview');
+  await expect(preview).toContainText(project.summary);
+  await expect(preview.locator('img')).toHaveCount(0);
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp('/projects/' + project.slug + '/$'));
+  await expect(page.locator('.case-hero')).toHaveCount(0);
 });
 
 test('project directory and detail pages work across screen sizes',async({page})=>{
- const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ const errors=capturePageErrors(page);
  const slugs=['macro-pad','tether','neon-os','cardputer-now-playing','gardenx','falak-academy','terminal-portfolio','nanolink','ui-components'];
  for(const width of [320,390,768,1440]){
   await page.setViewportSize({width,height:900});
   await page.goto('/projects/');
   await expect(page.locator('h1')).toHaveText('Projects');
-  await expect(page.locator('.post-entry h2 a')).toHaveCount(slugs.length);
+  await expect(page.locator('main h2 a')).toHaveCount(slugs.length);
   await expect(page.locator('header nav a[href="/projects/"]')).toHaveAttribute('aria-current','page');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
   for(const slug of slugs){
@@ -188,22 +235,35 @@ test('project directory and detail pages work across screen sizes',async({page})
  expect(errors).toEqual([]);
 });
 
-test('blog and project covers preserve 4:5 and 4:3 layouts without cropping',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});
- for(const path of ['/blog/2026-11-09-the-emudhra-certificate-compromise-why-updating-your-browser-isnt-enough/','/projects/macro-pad/']){
-  for(const width of [320,390,640,768,1440]){
-   await page.setViewportSize({width,height:900});await page.goto(path);
-   for(const [w,h] of [[800,1000],[800,600]]){
-    const cover=page.locator('.post-cover');
-    await cover.evaluate(async(element:HTMLImageElement,{w,h})=>{element.width=w;element.height=h;element.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`);await element.decode();},{w,h});
-    const box=await cover.evaluate(image=>{const r=image.getBoundingClientRect();const main=document.querySelector('main')!.getBoundingClientRect();return {width:r.width,height:r.height,center:r.x+r.width/2,mainCenter:main.x+main.width/2,fit:getComputedStyle(image).objectFit,overflow:document.documentElement.scrollWidth>innerWidth};});
-    expect(box.width/box.height).toBeCloseTo(w/h,2);
-    expect(box.height).toBeLessThanOrEqual(640);
-    expect(Math.abs(box.center-box.mainCenter)).toBeLessThan(1);
-    expect(box.fit).toBe('contain');expect(box.overflow).toBe(false);
-   }
+test('case study and article covers open the full-resolution original with keyboard and restore focus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const pages = [
+    '/blog/2026-11-09-the-emudhra-certificate-compromise-why-updating-your-browser-isnt-enough/',
+    '/projects/macro-pad/',
+  ];
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of pages) {
+      await page.goto(path);
+      const trigger = page.getByRole('button', { name: /Enlarge image/ }).first();
+      await trigger.focus();
+      await page.keyboard.press('Enter');
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      const original = dialog.locator('img').first();
+      await expect(original).toHaveAttribute('src', new RegExp(path + 'cover\\.(jpg|png|webp)$'));
+      await original.evaluate((element: HTMLImageElement) => element.decode());
+      const ratios = await original.evaluate((element: HTMLImageElement) => {
+        const rect = element.getBoundingClientRect();
+        return [rect.width / rect.height, element.naturalWidth / element.naturalHeight];
+      });
+      expect(ratios[0]).toBeCloseTo(ratios[1], 2);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+    }
   }
- }
 });
 
 test('homepage links meet AA contrast in both themes, including hover',async({page})=>{
@@ -211,7 +271,7 @@ test('homepage links meet AA contrast in both themes, including hover',async({pa
  await page.goto('/');
  for(const theme of ['light','dark']){
   await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;document.documentElement.classList.toggle('dark',theme==='dark');},theme);
-  const links=page.locator('.site-shell a:not(.skip)');
+  const links=page.locator('.site-shell a:visible:not(.skip)');
   for(let index=0;index<await links.count();index++){
    const link=links.nth(index);
    for(const hover of [false,true]){
@@ -219,7 +279,9 @@ test('homepage links meet AA contrast in both themes, including hover',async({pa
     const result=await link.evaluate(element=>{
      const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const context=canvas.getContext('2d')!;
      const luminance=(color:string)=>{context.fillStyle=color;context.fillRect(0,0,1,1);const channels=context.getImageData(0,0,1,1).data;return [.2126,.7152,.0722].reduce((sum,weight,index)=>{const c=channels[index]/255;return sum+weight*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4);},0);};
-     const text=luminance(getComputedStyle(element).color),background=luminance(getComputedStyle(document.body).backgroundColor);
+     let surface:Element=element;
+     while(surface.parentElement && getComputedStyle(surface).backgroundColor==='rgba(0, 0, 0, 0)')surface=surface.parentElement;
+     const text=luminance(getComputedStyle(element).color),background=luminance(getComputedStyle(surface).backgroundColor);
      return {text:element.textContent,ratio:(Math.max(text,background)+.05)/(Math.min(text,background)+.05)};
     });
     expect(result.ratio,`${theme} ${result.text} ${hover?'hover':'default'}`).toBeGreaterThanOrEqual(4.5);
@@ -252,22 +314,68 @@ test('emphasis draws one bright marker stroke per line and keeps text readable',
  }
 });
 
-test('About navigation and homepage project thumbnails work at every layout size',async({page})=>{
- for(const width of [320,390,768,1440]){
-  await page.setViewportSize({width,height:900});await page.goto('/');
-  const previews=page.locator('.landing-feature');await expect(previews).toHaveCount(3);
-  for(const preview of await previews.all()){
-   const image=preview.locator('img');await expect(image).toHaveAttribute('src',/\/projects\/[^/]+\/thumbnail\.webp$/);
-   await image.scrollIntoViewIfNeeded();
-   await image.evaluate(async(image:HTMLImageElement)=>image.decode());
-   const bounds=await image.boundingBox();expect(bounds!.width).toBeLessThanOrEqual(width);expect(bounds!.height).toBeLessThanOrEqual(480);
+test('the About page and its project links survive navigation and reload', async ({ page }) => {
+  for (const width of [320, 375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About', exact: true }).click();
+    await expect(page).toHaveURL(/\/about\/$/);
+    await expect(page.locator('main')).toContainText('University of Wollongong in Dubai');
+    await expect(page.locator('header a[href="/about/"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('main a[href="/projects/macro-pad/"]').first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+    const heading = await page.locator('h1').innerText();
+    await page.reload();
+    await expect(page.locator('h1')).toHaveText(heading);
   }
-  await previews.first().getByRole('button').click();await expect(page.getByRole('dialog')).toBeVisible();await expect(page.getByRole('dialog').locator('img').first()).toHaveAttribute('src',/\/projects\/macro-pad\/cover\.png$/);await page.keyboard.press('Escape');
-  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'About',exact:true}).click();
-  await expect(page).toHaveURL(/\/about\/$/);await expect(page.locator('h1')).toHaveText('I build software that connects to the physical world.');
-  await expect(page.getByRole('heading',{name:'University of Wollongong in Dubai'})).toBeVisible();
-  await expect(page.locator('header a[href="/about/"]')).toHaveAttribute('aria-current','page');
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
-  await page.reload();await expect(page.locator('h1')).toHaveText('I build software that connects to the physical world.');
- }
+});
+
+test('prerendered pages remain navigable with JavaScript disabled', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 820 } });
+  try {
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.skip')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#main$/);
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Projects' }).click();
+    await page.locator('main a[href="/projects/tether/"]').first().click();
+    await expect(page.locator('.project-body')).toContainText('authoritative server-side playback clock');
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Blog' }).click();
+    await page.locator('main h2 a').first().click();
+    await expect(page.locator('.post-body h2').first()).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test('every prerendered article and project retains its Markdown blocks in order', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    for (const [section, entries] of [['projects', projects], ['blog', posts]] as const) {
+      for (const entry of entries) {
+        await page.goto(`http://127.0.0.1:4173/${section}/${entry.slug}/`);
+        const missing = await page.evaluate(html => {
+          const source = new DOMParser().parseFromString(html, 'text/html');
+          const selector = 'p, h2, h3, h4, li, pre, th, td';
+          const text = (block: Element) => (block.textContent || '').replace(/\s+/g, ' ').trim();
+          const expected = Array.from(source.querySelectorAll(selector), text).filter(Boolean);
+          const rendered = Array.from(document.querySelectorAll('.case-introduction, .post-body'))
+            .flatMap(container => Array.from(container.querySelectorAll(selector), text));
+          let cursor = 0;
+          return expected.filter(value => {
+            const index = rendered.indexOf(value, cursor);
+            if (index < 0) return true;
+            cursor = index + 1;
+            return false;
+          });
+        }, entry.content);
+        expect(missing, entry.title).toEqual([]);
+      }
+    }
+  } finally {
+    await context.close();
+  }
 });
