@@ -25,6 +25,10 @@ export function Orbit({ projects }: { projects: Project[] }) {
     </div>
     {current && <div className="orbit-gallery" role="region" aria-roledescription="carousel" aria-label="Featured projects"
       onKeyDown={e => {
+        if (e.key === 'Enter' && e.target === e.currentTarget.querySelector('.orbit-track')) {
+          e.currentTarget.querySelector<HTMLAnchorElement>('.orbit-active')?.click();
+          return;
+        }
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         e.preventDefault();
         move(e.key === 'ArrowLeft' ? -1 : 1);
@@ -62,8 +66,8 @@ export function Orbit({ projects }: { projects: Project[] }) {
         {slides.map((project, i) => {
           const half = Math.floor(count / 2);
           const offset = (i - index + half + count) % count - half;
-          const photo = <MediaPreview entry={project} variant="feature" sizes="(max-width: 700px) 78vw, (max-width: 1500px) 36vw, 540px" eager={!offset}/>;
-          return <div className="orbit-slide" key={project.slug} data-position={offset} onDragStart={e => e.preventDefault()}>
+          const photo = <MediaPreview entry={project} variant="feature" sizes="(max-width: 700px) 78vw, (max-width: 900px) 51vw, (max-width: 1500px) 36vw, 540px" eager={!offset}/>;
+          return <div className="orbit-slide" key={project.slug} data-position={offset} inert={Math.abs(offset) > 1} onDragStart={e => e.preventDefault()}>
             {offset ? <button type="button" tabIndex={-1} aria-label={'Show ' + project.title} onClick={() => select(i)}>{photo}</button>
               : <a className="orbit-active" style={projectTransition(project)} href={`/projects/${project.slug}/`} aria-label={project.title}>{photo}</a>}
           </div>;
