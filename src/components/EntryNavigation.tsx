@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { collectionReturn } from '../lib/collection-return';
 import { ArrowLeft } from '@phosphor-icons/react';
 import type { Post, Project } from '../types';
 import { MediaPreview, projectTransition } from './MediaPreview';
@@ -5,7 +7,13 @@ import { MediaPreview, projectTransition } from './MediaPreview';
 type Section = 'projects' | 'blog';
 
 export function CollectionBackLink({ section }: { section: Section }) {
-  return <a className="journal-back" href={`/${section}/`}>
+  const [href, setHref] = useState(`/${section}/`);
+  useEffect(() => {
+    const target = collectionReturn(section);
+    setHref(target);
+    try { sessionStorage.setItem(`/${section}/return`, target); } catch { /* Optional storage. */ }
+  }, [section]);
+  return <a className="journal-back" href={href}>
     <ArrowLeft aria-hidden/> {section === 'projects' ? 'All Projects' : 'All Posts'}
   </a>;
 }

@@ -1,5 +1,5 @@
-import { ArrowUpRight } from '@phosphor-icons/react';
-import { Collection, titleSort, useCollection, type CollectionControl } from './Collection';
+import { EntryMetadata, EntrySummary, EntryThumbnail, EntryTitle } from './CollectionEntry';
+import { Collection, compareDate, facet, titleSort, useCollection, type CollectionControl } from './Collection';
 import type { Post } from '../types';
 import { HtmlContent } from './HtmlContent';
 import { CollectionBackLink, EntryNavigation } from './EntryNavigation';
@@ -9,33 +9,43 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'lo
 export const dateLabel = (date: string) => dateFormat.format(new Date(date));
 
 function PostByline({ post }: { post: Post }) {
-  return <div className="post-byline journal-meta">
+  return <EntryMetadata className="post-byline">
     <time className="post-date" dateTime={post.date}>{dateLabel(post.date)}</time>
     <span>{post.readingMinutes} min read</span>
-  </div>;
+  </EntryMetadata>;
 }
 
 export function BlogDirectory({ posts }: { posts: Post[] }) {
   const years = [...new Set(posts.map(post => post.date.slice(0, 4)))];
+  const topics = [...new Set(posts.flatMap(post => post.topic ? [post.topic] : []))].sort();
+  const tags = [...new Set(posts.flatMap(post => post.tags ?? []))].sort();
   const controls: CollectionControl[] = [
-    { key: 'year', label: 'Year', options: [{ value: '', label: 'All years' }, ...years.map(year => ({value: year, label: year}))] },
-    { key: 'sort', label: 'Sort', options: [{value: 'newest', label: 'Newest'}, {value: 'oldest', label: 'Oldest'}, titleSort] },
+    facet('topic', 'Topic', topics, 'All topics'),
+    facet('tag', 'Tag', tags, 'All tags'),
+    facet('year', 'Year', years, 'All years'),
+    { key: 'sort', label: 'Sort', options: [{value: 'newest', label: 'Newest'}, {value: 'oldest', label: 'Oldest'}, ...titleSort] },
   ];
-  const model = useCollection(posts, controls, (post, state) => !state.get('year') || post.date.startsWith(state.get('year')!),
-    post => [post.summary, dateLabel(post.date), post.content.replace(/<[^>]*>/g, ' ')], 'oldest');
+  const model = useCollection(posts, controls,
+    (post, state) => (!state.get('year') || post.date.slice(0, 4) === state.get('year')) &&
+      (!state.get('topic') || post.topic === state.get('topic')) &&
+      (!state.get('tag') || Boolean(post.tags?.includes(state.get('tag')!))),
+    post => [post.summary, dateLabel(post.date), post.topic ?? '', ...(post.tags ?? []), post.content.replace(/<[^>]*>/g, ' ')],
+    (a, b, order) => compareDate(a.date, b.date, order));
   const { results } = model;
   return <section className="blog-collection journal-page">
     <Collection title="Blog" description="Notes on security, software, and the things I learn while building."
       noun="post" controls={controls} model={model}>
       <ul className="article-index">
-      {results.map((post, index) => <li key={post.slug} className="article-index-entry post-entry" data-illustrated={Boolean(post.media)}>
-        {post.media && <figure><MediaPreview entry={post} eager={index === 0} enlarge sizes={index === 0 ? '(max-width: 650px) 100vw, (max-width: 1200px) 55vw, 630px' : '(max-width: 650px) 105px, 230px'}/></figure>}
-        <div className="article-index-text">
-          <PostByline post={post}/>
-          <h2><a href={`/blog/${post.slug}/`}>{post.title} <ArrowUpRight aria-hidden="true"/></a></h2>
-          <p className="post-summary">{post.summary}</p>
-        </div>
-      </li>)}
+        {results.map((post, index) => <li key={post.slug} className="article-index-entry post-entry" data-illustrated={Boolean(post.media)}>
+          <EntryThumbnail entry={post} eager={index === 0}
+            sizes={index === 0 ? '(max-width: 650px) 100vw, (max-width: 1200px) 55vw, 630px' : '(max-width: 650px) 105px, 230px'}/>
+          <div className="article-index-text">
+            <PostByline post={post}/>
+            <EntryTitle href={`/blog/${post.slug}/`} title={post.title}/>
+            <EntrySummary>{post.summary}</EntrySummary>
+            {(post.topic || post.tags?.length) && <EntryMetadata className="entry-topics">{[post.topic, ...(post.tags ?? [])].filter(Boolean).join(' · ')}</EntryMetadata>}
+          </div>
+        </li>)}
       </ul>
     </Collection>
   </section>;

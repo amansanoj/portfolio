@@ -1,31 +1,23 @@
+import { EntryMetadata, EntrySummary, EntryThumbnail, EntryTitle } from './CollectionEntry';
 import { ArrowRight, ArrowUpRight, Eye } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { projectCategories, type Project } from '../types';
 import { CollectionBackLink, EntryNavigation } from './EntryNavigation';
 import { HtmlContent } from './HtmlContent';
 import { imageCandidates, MediaPreview, projectTransition } from './MediaPreview';
-import { Collection, titleSort, useCollection, type CollectionControl } from './Collection';
+import { Collection, compareDate, facet, titleSort, useCollection, type CollectionControl } from './Collection';
 import './projects.css';
 
-const controls: CollectionControl[] = [
-  { key: 'category', label: 'Category', options: [{value: '', label: 'All'},
-    ...projectCategories.map(category => ({value: category, label: category}))] },
-  { key: 'sort', label: 'Sort', options: [{value: 'default', label: 'Default'}, titleSort] },
-  { key: 'view', label: 'Project directory layout', segmented: true,
-    options: [{value: 'index', label: 'Index'}, {value: 'gallery', label: 'Gallery'}] },
-];
 const sizes = '(max-width: 720px) 92vw, (max-width: 1304px) 50vw, 654px';
 const path = (project: Project) => `/projects/${project.slug}/`;
 
 function Plate({ project, eager }: { project: Project; eager: boolean }) {
   return <li className="project-plate post-entry">
-    {project.media && <figure style={projectTransition(project)}>
-      <MediaPreview entry={project} eager={eager} enlarge sizes={sizes}/>
-    </figure>}
+    <EntryThumbnail entry={project} eager={eager} sizes={sizes}/>
     <div className="project-plate-text">
-      <p className="journal-meta">{project.kind}</p>
-      <h2><a href={path(project)}>{project.title} <ArrowUpRight aria-hidden/></a></h2>
-      <p className="post-summary">{project.summary}</p>
+      <EntryMetadata>{project.kind}</EntryMetadata>
+      <EntryTitle href={path(project)} title={project.title}/>
+      <EntrySummary>{project.summary}</EntrySummary>
       <p className="project-plate-stack">{project.stack.slice(0, 3).join(' · ')}</p>
     </div>
   </li>;
@@ -77,25 +69,21 @@ function Index({ projects }: { projects: Project[] }) {
         data-selected={project === selected}
         onPointerEnter={event => { if (event.pointerType === 'mouse') inspect(project); }}
         onFocus={event => { if (event.target.matches(':focus-visible')) inspect(project); }}>
-        <h2><a href={path(project)}>{project.title}</a></h2>
+        <EntryTitle href={path(project)} title={project.title} indicator={false}/>
         <span className="journal-meta">{project.kind}</span>
         <button type="button" aria-controls="project-preview" aria-label={`Preview ${project.title}`}
           aria-pressed={project === selected} onClick={() => inspect(project)}><Eye aria-hidden size={21}/></button>
         <div className="compact-preview">
-          {project.media && <figure style={projectTransition(project)}>
-            <MediaPreview entry={project} sizes="30vw"/>
-          </figure>}
+          <EntryThumbnail entry={project} sizes="30vw" compact/>
           <p>{project.summary.match(/^.*?[.!?](?= |$)/)?.[0] ?? project.summary}</p>
         </div>
       </li>)}
     </ul>
     <div id="project-preview" className="project-inspector-preview">
       <div className="project-reveal" key={preview.slug}>
-        {preview.media && <figure style={projectTransition(preview)}>
-          <MediaPreview entry={preview} enlarge sizes="(max-width: 720px) 30vw, (max-width: 1304px) 50vw, 654px"/>
-        </figure>}
-        <p className="journal-meta">{preview.stack.join(' · ')}</p>
-        <h3><a href={path(preview)}>{preview.title} <ArrowUpRight aria-hidden/></a></h3>
+        <EntryThumbnail entry={preview} sizes="(max-width: 720px) 30vw, (max-width: 1304px) 50vw, 654px"/>
+        <EntryMetadata>{preview.stack.join(' · ')}</EntryMetadata>
+        <EntryTitle level={3} href={path(preview)} title={preview.title}/>
         <p>{preview.summary}</p>
       </div>
     </div>
@@ -103,11 +91,23 @@ function Index({ projects }: { projects: Project[] }) {
 }
 
 export function ProjectDirectory({ projects }: { projects: Project[] }) {
+  const view: CollectionControl = { key: 'view', label: 'Project directory layout', segmented: true,
+    options: [{value: 'index', label: 'Index'}, {value: 'gallery', label: 'Gallery'}] };
+  const dates = projects.some(project => project.completed) ?
+    [{value: 'newest', label: 'Newest'}, {value: 'oldest', label: 'Oldest'}] : [];
+  const controls = [
+    facet('category', 'Category', [...projectCategories], 'All categories'),
+    facet('tech', 'Technology', [...new Set(projects.flatMap(project => project.stack))].sort((a, b) => a.localeCompare(b))),
+    { key: 'sort', label: 'Sort', options: [{value: 'default', label: 'Curated'}, ...titleSort, ...dates] },
+    view,
+  ];
   const model = useCollection(projects, controls,
-    (project, state) => !state.get('category') || project.category === state.get('category'),
-    project => [project.summary, project.kind, project.category ?? '', ...project.stack]);
+    (project, state) => (!state.get('category') || project.category === state.get('category')) &&
+      (!state.get('tech') || project.stack.includes(state.get('tech')!)),
+    project => [project.summary, project.kind, project.category ?? '', project.period, ...project.stack],
+    (a, b, order) => compareDate(a.completed, b.completed, order));
   const { results } = model;
-  const gallery = model.value(controls[2]) === 'gallery';
+  const gallery = model.value(view) === 'gallery';
   return <section className="project-collection journal-page">
     <Collection title="Projects" noun="project" controls={controls} model={model}>
       {gallery ? <ul className="project-gallery">

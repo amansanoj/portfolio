@@ -26,7 +26,6 @@
 .project-inspector-preview > .project-reveal { padding:0; }
 .project-inspector-preview .project-reveal figure { margin-bottom:1.4rem; animation:none; }
 .project-reveal h3 a,.neighbor,.journal-page.case-study .journal-back { text-decoration:none; }
-.project-reveal h3 svg,.project-plate h2 svg { font-size:.62em; }
 .project-reveal h3 a:hover,.neighbor:hover,.case-study .journal-back:hover { color:var(--secondary); text-decoration:underline; }
 .project-reveal:not(:has(figure)) h3 { font-size:clamp(2.5rem,5vw,5rem); }
 .compact-preview { display:none; }

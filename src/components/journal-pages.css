@@ -165,12 +165,14 @@
 
 /* Archive search and linked article titles */
 
-.article-index-entry h2 svg, .about-feature a svg {
+.collection-entry-link svg, .about-feature a svg {
   font-size: .7em;
   vertical-align: .1em;
   color: var(--secondary);
 }
-.article-index-entry h2 a:is(:hover,:focus-visible) svg { transform: translate(12%,-12%); }
+@media (prefers-reduced-motion: no-preference) {
+  .collection-entry-link:is(:hover,:focus-visible) svg { transform: translate(12%,-12%); }
+}
 .about-feature > .image-view-trigger {
   --matte: clamp(5px, .65vw, 9px);
   padding: var(--matte);
@@ -220,3 +222,6 @@
   .about-feature > button { animation: reel-enter .35s ease-out; }
   @keyframes reel-enter { from { opacity: .5; transform: perspective(800px) translateY(7px) rotateX(6deg); } }
 }
+
+.article-index-entry[data-illustrated=false] .entry-topics { grid-column: 2; }
+.entry-topics { overflow-wrap: anywhere; }

@@ -51,3 +51,32 @@
   .collection-toolbar :is(select,button) { font-size: .875rem; }
   .collection-views button { padding-inline: .6rem; }
 }
+
+.collection-filter-button {
+  display: inline-flex; gap: .45rem; align-items: center; min-height: 46px;
+  padding-inline: .7rem; background: var(--background); border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.collection-filter-button span { color: var(--muted-foreground); }
+.collection-filter-panel {
+  inset: var(--filter-top, 6rem) var(--filter-right, 12px) auto auto;
+  width: min(20rem, calc(100vw - 24px)); box-sizing: border-box; margin: 0;
+  max-height: min(50vh, calc(100dvh - var(--filter-top, 6rem) - 12px));
+  padding: .75rem; border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--foreground); background: var(--background);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+.collection-filter-panel .collection-select { margin-top: .5rem; padding-inline-start: .65rem; }
+.collection-filter-panel .collection-select span { position: static; width: auto; height: auto; clip-path: none; }
+.collection-filter-panel select { flex: 1; min-width: 0; }
+.collection-filter-heading { display: flex; align-items: center; justify-content: space-between; padding-inline-start: .65rem; }
+.collection-filter-heading button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; background: transparent; }
+.collection-status { flex-wrap: wrap; }
+.collection-status .collection-chip {
+  display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; color: var(--foreground);
+}
+.collection-status .collection-chip:hover { text-decoration: underline; }
+@media (max-width: 420px) {
+  .collection-toolbar > .collection-select { flex: 1 1 5rem; }
+  .collection-filter-button { padding-inline: .5rem; }
+}

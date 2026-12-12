@@ -47,7 +47,7 @@ export async function prepareAssets(folder: string, destination: string) {
   await mkdir(destination, { recursive:true });
   const files = await readdir(folder);
   for (const file of files) {
-    if (!file.startsWith('.') && !['README.md','index.html','project.json','media.json'].includes(file)) {
+    if (!file.startsWith('.') && !['README.md','index.html','project.json','post.json','media.json'].includes(file)) {
       await cp(path.join(folder,file), path.join(destination,file), {recursive:true});
     }
   }

@@ -27,7 +27,7 @@ test('article text search combines with year and resets on compact screens', asy
   await expect(page.getByText(/No matching posts/)).toBeVisible();
   await page.getByRole('button', { name: 'Clear search' }).press('Enter');
   await expect(search).toHaveValue('');
-  await expect(page.getByLabel('Year')).toHaveValue('2026');
+  await expect(page.getByLabel('Year', { exact: true })).toHaveValue('2026');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
@@ -65,3 +65,56 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(new Set(colors).size).toBe(1);
   });
 }
+
+test('project facets compose with search and sort, and the explicit return restores state', async ({ page }) => {
+  await page.goto('/projects/?category=Hardware&tech=C%2B%2B&sort=title-desc&view=gallery&q=ESP32');
+  await expect(page.locator('main h2 a')).toHaveText(['NeonOS', 'Macro Pad', 'Cardputer Now Playing']);
+  await page.locator('main h2 a').last().scrollIntoViewIfNeeded();
+  const scroll = await page.evaluate(() => scrollY);
+  await page.locator('main h2 a').last().click();
+  await page.getByRole('link', { name: 'All Projects' }).first().click();
+  await expect(page.getByRole('searchbox')).toHaveValue('ESP32');
+  await expect.poll(async () => Math.abs(await page.evaluate(() => scrollY) - scroll)).toBeLessThan(5);
+  await expect(page.getByRole('button', { name: 'Gallery' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Sort')).toHaveValue('title-desc');
+  await expect(page.locator('main h2 a')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Remove category filter' }).click();
+  await expect(page.getByRole('button', { name: 'Remove technology filter' })).toBeVisible();
+  await expect(page).not.toHaveURL(/category=/);
+});
+
+test('blog popover works with keyboard and restores three facets through All Posts', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/blog/?topic=Devices&year=2026&tag=iPhone&sort=title-desc');
+  const trigger = page.getByRole('button', { name: /^Filters/ });
+  await trigger.press('Enter');
+  await expect(page.getByLabel('Tag', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Year', { exact: true })).toHaveValue('2026');
+  const panel = await page.locator('#post-filters').boundingBox();
+  expect(panel!.x).toBeGreaterThanOrEqual(0);
+  expect(panel!.x + panel!.width).toBeLessThanOrEqual(320);
+  await page.getByLabel('Tag', { exact: true }).focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Tag', { exact: true })).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.locator('main h2 a').first().click();
+  await page.getByRole('link', { name: 'All Posts' }).click();
+  await expect(page.locator('main h2 a')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Remove topic filter' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove tag filter' })).toBeVisible();
+});
+
+test('invalid collection values fall back and reset removes the owned parameters', async ({ page }) => {
+  await page.goto('/projects/?category=invalid&tech=invalid&sort=bad&view=bad&q=void-9988');
+  await expect(page.getByText(/No matching projects/)).toBeVisible();
+  await expect(page.getByLabel('Sort')).toHaveValue('default');
+  await expect(page.getByRole('button', { name: 'Index' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+  await page.getByLabel('Sort').selectOption('oldest');
+  await expect(page.locator('main h2 a').first()).toHaveText('Falak Academy');
+  await page.getByLabel('Sort').selectOption('newest');
+  await expect(page.locator('main h2 a').first()).toHaveText('GardenX');
+  await page.goto('/blog/2026-07-11-transferring-files-to-an-iphone-with-vlc/');
+  await expect(page.getByRole('link', { name: 'All Posts' })).toHaveAttribute('href', '/blog/');
+});
