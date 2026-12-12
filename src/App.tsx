@@ -1,28 +1,64 @@
-import { BlogDirectory, PostPage } from './components/Blog';
-export { dateLabel } from './components/Blog';
 import rawPosts from './generated/posts.json';
 import rawProjects from './generated/projects.json';
-import { ProjectDirectory, ProjectPage } from './components/Projects';
 import type { Post, Project } from './types';
 import { JournalHeader, JournalFooter } from './components/JournalShell';
 import { ImageViewerProvider } from './components/ImageViewer';
-import { BottomBlur, ReadingProgress } from './components/ReadingEffects';
-import { NotFound } from './components/NotFound';
-import { Home } from './components/Home';
-import { About } from './components/About';
-export const posts=rawPosts as Post[];
-export const projects=rawProjects as Project[];
-export function route(path:string){const clean=path.replace(/index\.html$/,'').replace(/\/$/,'')||'/';return {home:clean==='/',about:clean==='/about',list:clean==='/blog',projectList:clean==='/projects',project:projects.find(p=>clean===`/projects/${p.slug}`),post:posts.find(p=>clean===`/blog/${p.slug}`)};}
-export function App({path}:{path:string}) {
- const page=route(path);
- return <ImageViewerProvider><div className="site-shell"><a className="skip" href="#main">Skip to Content</a><JournalHeader path={path}/>
- <main id="main">
- {page.home ? <Home projects={projects} posts={posts}/>
-   : page.about ? <About projects={projects}/>
-   : page.projectList ? <ProjectDirectory projects={projects}/>
-   : page.project ? <ProjectPage project={page.project} projects={projects}/>
-   : page.list ? <BlogDirectory posts={posts}/>
-   : page.post ? <PostPage post={page.post} posts={posts}/>
-   : <NotFound/>}
- </main><JournalFooter/></div><BottomBlur/>{(page.post||page.project)&&<ReadingProgress/>}</ImageViewerProvider>;
+import { BottomBlur } from './components/ReadingEffects';
+
+export const posts = rawPosts as Post[];
+export const projects = rawProjects as Project[];
+
+export function route(path: string) {
+  const clean = path.replace(/index\.html$/, '').replace(/\/$/, '') || '/';
+  return {
+    home: clean === '/',
+    about: clean === '/about',
+    list: clean === '/blog',
+    projectList: clean === '/projects',
+    project: projects.find(p => clean === `/projects/${p.slug}`),
+    post: posts.find(p => clean === `/blog/${p.slug}`),
+  };
+}
+
+// Resolve the same page before renderToString and hydrateRoot so the initial
+// HTML always has its full content, with no loading boundary to replace.
+async function loadPage(page: ReturnType<typeof route>) {
+  if (page.home) {
+    const { Home } = await import('./components/Home');
+    return <Home projects={projects} posts={posts}/>;
+  }
+  if (page.about) {
+    const { About } = await import('./components/About');
+    return <About projects={projects}/>;
+  }
+  if (page.projectList || page.project) {
+    const { ProjectDirectory, ProjectPage } = await import('./components/Projects');
+    return page.project
+      ? <ProjectPage project={page.project} projects={projects}/>
+      : <ProjectDirectory projects={projects}/>;
+  }
+  if (page.list || page.post) {
+    const { BlogDirectory, PostPage } = await import('./components/Blog');
+    return page.post ? <PostPage post={page.post} posts={posts}/> : <BlogDirectory posts={posts}/>;
+  }
+  const { NotFound } = await import('./components/NotFound');
+  return <NotFound/>;
+}
+
+export async function loadApp(path: string) {
+  const page = route(path);
+  const [content, progress] = await Promise.all([
+    loadPage(page),
+    page.post || page.project ? import('./components/ReadingProgress') : null,
+  ]);
+  return <ImageViewerProvider>
+    <div className="site-shell">
+      <a className="skip" href="#main">Skip to Content</a>
+      <JournalHeader path={path}/>
+      <main id="main">{content}</main>
+      <JournalFooter/>
+    </div>
+    <BottomBlur/>
+    {progress && <progress.ReadingProgress/>}
+  </ImageViewerProvider>;
 }

@@ -20,6 +20,7 @@ for(const width of [390,1440])test(`theme, hydration, dialog, blog and 404 at ${
  await page.goto('/');await expect(page.getByRole('heading',{name:'Aman Sanoj',exact:true})).toBeVisible();
  for(const mode of ['dark','light','dark']){await page.locator('#theme').click();await expect(page.locator('html')).toHaveAttribute('data-theme',mode);await expect(page.locator('html')).not.toHaveAttribute('data-magicui-theme-vt','active');}
  await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await page.goto('/projects/macro-pad/');
  await page.getByRole('button',{name:/Enlarge image/}).first().click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
  await dialog.locator('img').first().evaluate(async(image:HTMLImageElement)=>image.decode());const lens=dialog.getByRole('region',{name:/Magnify:/});await lens.hover();await expect(lens.locator('img')).toHaveCount(2);await lens.focus();await page.keyboard.press('ArrowRight');await expect(lens.locator('[style*="scale(1.3)"]')).toHaveCount(1);await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
  await page.goto('/blog/');const links=page.locator('main h2 a');expect(await links.count()).toBeGreaterThan(0);await links.first().click();await expect(page.locator('.post-body')).toBeVisible();await expect(page.locator('.reading-progress')).toHaveCount(1);
@@ -33,7 +34,7 @@ test('highlights stay attached through magnetic movement, scrolling and reflow',
  await page.setViewportSize({width:1440,height:900});
  await page.goto('/blog/');await page.locator('main h2 a').first().click();
  await page.evaluate(()=>document.fonts.ready);
- const strong=page.locator('.post-body strong').first();
+ const strong=page.locator('.post-body .highlight-host strong').first();
  await strong.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}));
  await expect(page.locator('.rough-annotation path').first()).toBeAttached();
  await page.waitForTimeout(700);
@@ -124,7 +125,7 @@ test('thumbnail opens the original image without a lens on mobile',async({browse
 });
 
 test('only the dialog Lens magnifies images, with no legacy click zoom or hint',async({page})=>{
- await page.goto('/');const trigger=page.locator('.image-view-trigger').first();
+ await page.goto('/projects/macro-pad/');const trigger=page.locator('.image-view-trigger').first();
  await trigger.hover();await expect(page.getByRole('region',{name:/Magnify:/})).toHaveCount(0);
  expect(await trigger.evaluate(e=>getComputedStyle(e).cursor)).toBe('zoom-in');await expect(page.locator('.magnify-pointer')).toHaveCount(0);
  await trigger.click();const dialog=page.getByRole('dialog');
@@ -139,7 +140,7 @@ test('only the dialog Lens magnifies images, with no legacy click zoom or hint',
 
 test('native cursors remain in both themes with zoom-in only on image triggers',async({page})=>{
  for(const theme of ['light','dark']){
-  await page.goto('/');await page.evaluate(theme=>localStorage.setItem('theme',theme),theme);await page.reload();
+  await page.goto('/projects/macro-pad/');await page.evaluate(theme=>localStorage.setItem('theme',theme),theme);await page.reload();
   expect(await page.locator('html').evaluate(e=>getComputedStyle(e).cursor)).toBe('auto');
   expect(await page.locator('#theme').evaluate(e=>getComputedStyle(e).cursor)).toBe('pointer');
   expect(await page.locator('.image-view-trigger').first().evaluate(e=>getComputedStyle(e).cursor)).toBe('zoom-in');
@@ -217,7 +218,7 @@ for(const width of [320,390,768,1440])test(`project directory and detail pages w
    await expect(page.locator('.project-body')).toBeVisible();
    await expect(page.locator('.project-resources a').first()).toBeVisible();
    expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
-   const emphasis=page.locator('.case-introduction strong, .project-body strong').first();
+   const emphasis=page.locator('.case-introduction .highlight-host strong, .project-body .highlight-host strong').first();
    await emphasis.scrollIntoViewIfNeeded();
    await expect(page.locator('.rough-annotation').first()).toBeAttached();
    const markerWidth=await page.locator('.rough-annotation').first().evaluate(element=>element.getBoundingClientRect().width);
@@ -248,7 +249,8 @@ test('case study and article covers open the full-resolution original with keybo
       await page.keyboard.press('Enter');
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
-      const original = dialog.locator('img').first();
+      // Wait for the lazy lens to replace its temporary Suspense image.
+      const original = dialog.locator('.viewer-lens-surface img').first();
       await expect(original).toHaveAttribute('src', new RegExp(path + 'cover\\.(jpg|png|webp)$'));
       await original.evaluate((element: HTMLImageElement) => element.decode());
       const ratios = await original.evaluate((element: HTMLImageElement) => {
@@ -293,7 +295,7 @@ test('emphasis draws one bright marker stroke per line and keeps text readable',
  for(const theme of ['light','dark']){
   await page.goto('/projects/tether/');
   await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;document.documentElement.classList.toggle('dark',theme==='dark');},theme);
-  const strong=page.locator('.post-body strong').first();await strong.scrollIntoViewIfNeeded();
+  const strong=page.locator('.post-body .highlight-host strong').first();await strong.scrollIntoViewIfNeeded();
   await expect(page.locator('.rough-annotation').first()).toBeAttached();
   const marker=await strong.evaluate(element=>{
    const host=element.closest('.highlight-host')!,svg=host.querySelector('svg')!;
@@ -375,5 +377,65 @@ test('every prerendered article and project retains its Markdown blocks in order
     }
   } finally {
     await context.close();
+  }
+});
+
+test('direct route loads hydrate the original heading and activate delayed features', async ({ page }) => {
+  const errors = capturePageErrors(page);
+  page.on('requestfailed', request => {
+    if (request.resourceType() === 'script') errors.push(request.url());
+  });
+  page.on('console', message => {
+    if (message.type() === 'warning' && /hydrat/i.test(message.text())) errors.push(message.text());
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'dark' });
+  for (const path of ['/', '/projects/', '/projects/macro-pad/', '/about/', '/blog/', '/blog/' + posts[0].slug + '/', '/404.html']) {
+    await test.step(path, async () => {
+      // Stall script downloads until the parser has exposed the static page.
+      let release!: () => void;
+      const ready = new Promise<void>(resolve => { release = resolve; });
+      await page.route('**/assets/*.js', async route => {
+        await ready;
+        await route.continue();
+      });
+      const heading = await (async () => {
+        try {
+          await page.goto(path, { waitUntil: 'commit' });
+          return await page.locator('main h1').elementHandle({ timeout: 5000 });
+        } finally {
+          release();
+        }
+      })();
+      await page.waitForLoadState('load');
+      await page.unroute('**/assets/*.js');
+      // The server renders the light theme control and the client reconciles it after hydration.
+      await expect(page.locator('#theme')).toHaveAttribute('aria-label', /Theme: dark/);
+      if (path === '/') {
+        await expect(page.getByRole('button', { name: 'Pause technology strip' })).toBeAttached();
+      } else if (path === '/projects/') {
+        await page.getByRole('button', { name: 'Gallery' }).click();
+        await expect(page.locator('.project-gallery')).toBeVisible();
+      } else if (path === '/about/') {
+        const choice = page.getByRole('button', { name: /Show Macro Pad/ });
+        await choice.click();
+        await expect(choice).toHaveAttribute('aria-pressed', 'true');
+      } else if (path === '/blog/') {
+        await page.getByRole('searchbox').fill('NeetCode');
+        await expect(page.locator('main h2 a')).toHaveCount(1);
+      } else if (path === '/404.html') {
+        await expect(page.locator('.fuzzy-error canvas')).toBeVisible();
+      } else if (path.startsWith('/projects/')) {
+        await page.locator('.case-hero button').first().click();
+        await expect(page.getByRole('region', { name: /Magnify:/ })).toBeVisible();
+        await page.keyboard.press('Escape');
+      } else {
+        // Annotations mount on intersection, after fonts and article hydration.
+        const host = page.locator('.post-body .highlight-host').first();
+        await host.scrollIntoViewIfNeeded();
+        await expect(host.locator('.rough-annotation')).toBeAttached();
+      }
+      expect(await heading.evaluate(node => node === document.querySelector('main h1'))).toBe(true);
+      expect(errors).toEqual([]);
+    });
   }
 });

@@ -1,95 +1,166 @@
 import { expect, test } from '@playwright/test';
 
-test('project console switches with keyboard and drag', async ({ page }) => {
+test('arrow keys cycle through the gallery and Enter opens the active project', async ({ page }) => {
   await page.goto('/');
-  const choice = page.getByRole('button', { name: /Show Cardputer/ });
-  await choice.focus();
-  await page.keyboard.press('Space');
-  await expect(choice).toHaveAttribute('aria-pressed', 'true');
-  const stage = await page.locator('.photo-stage').boundingBox();
-  if (!stage) throw new Error('Missing photo stage');
-  const x = stage.x + stage.width / 2, y = stage.y + stage.height / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 85, y, { steps: 6 });
-  await page.mouse.up();
-  const link = page.locator('.photo-caption a');
-  await expect(link).toHaveText(/NeonOS/);
-  await link.click();
+  const track = page.locator('.orbit-track');
+  const active = track.locator('.orbit-active');
+  await expect(active).toHaveAttribute('href', '/projects/cardputer-now-playing/');
+  await track.press('ArrowLeft');
+  await expect(active).toHaveAttribute('href', '/projects/macro-pad/');
+  await track.press('ArrowRight');
+  await track.press('ArrowRight');
+  await expect(active).toHaveAttribute('href', '/projects/neon-os/');
+  await active.press('Enter');
   await expect(page).toHaveURL(/\/projects\/neon-os\/$/);
 });
 
-test('profile comparison exposes the original image for the chosen mapping', async ({ page }) => {
+test('dragging the active photo advances without following the link', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('VSCodium', { exact: true }).click();
-  const active = page.locator('.journal-profile:visible');
-  await expect(active.locator('figcaption')).toContainText('issue tracker');
-  await active.getByRole('button').click();
-  await expect(page.getByRole('dialog').locator('img').first()).toHaveAttribute('src', '/projects/macro-pad/profiles.png');
-  await page.keyboard.press('Escape');
-  await expect(active.getByRole('button')).toBeFocused();
+  const photo = page.locator('.orbit-active');
+  await photo.hover();
+  const box = await photo.boundingBox();
+  if (!box) throw new Error('Missing active photo');
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 110, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(photo).toHaveAttribute('href', '/projects/neon-os/');
+  await expect(page).toHaveURL('/');
 });
 
-test('journal figures stay operable on touch with reduced motion', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 320, height: 760 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
-  const page = await context.newPage();
+test('project previews respond to pointer and keyboard selection', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Show Cardputer/ }).tap();
-  await expect(page.locator('.photo-caption a')).toHaveText(/Cardputer/);
-  await expect(page.locator('.photo-print[data-active=true]')).toHaveCSS('animation-name', 'none');
-  await expect(page.locator('.landing-feature')).toHaveCount(3);
-  await expect(page.locator('.landing-posts article')).toHaveCount(3);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await context.close();
+  const selected = page.locator('.build-entry[data-active=true]');
+  await page.locator('.build-entry[href="/projects/tether/"]').hover();
+  await expect(selected).toContainText('Tether');
+  const neon = page.locator('.build-entry[href="/projects/neon-os/"]');
+  await neon.focus();
+  await expect(selected).toContainText('NeonOS');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/projects\/neon-os\/$/);
+});
+
+test('gallery and static technology list work on touch with reduced motion', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 320, height: 760 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Next project' }).tap();
+    await expect(page.locator('.orbit-active')).toHaveAttribute('href', '/projects/neon-os/');
+    await expect(page.locator('.orbit-active')).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('.language-static')).toBeVisible();
+    await expect(page.locator('.build-entry')).toHaveCount(4);
+    await expect(page.locator('.landing-posts article')).toHaveCount(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  } finally {
+    await context.close();
+  }
 });
 
 test('prerendered project and writing links work before hydration', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.goto('/');
-  const link = page.getByRole('link', { name: 'Read the Macro Pad case study' });
-  await expect(link).toBeVisible();
-  await expect(page.locator('.landing-posts article a')).toHaveCount(3);
-  await link.click();
-  await expect(page).toHaveURL(/\/projects\/macro-pad\/$/);
-  await context.close();
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.locator('.landing-posts article a')).toHaveCount(3);
+    await page.locator('#projects a[href="/projects/macro-pad/"]').click();
+    await expect(page).toHaveURL(/\/projects\/macro-pad\/$/);
+  } finally {
+    await context.close();
+  }
 });
 
 test('the selected project photo carries its identity into the case study', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const photo = page.locator('.photo-print[data-active=true]');
-  await expect(photo).toHaveCSS('view-transition-name', 'product-neon-os');
-  await page.locator('.photo-caption a').click();
-  await expect(page.locator('.case-hero')).toHaveCSS('view-transition-name', 'product-neon-os');
+  const photo = page.locator('.orbit-active img');
+  await expect(photo).toHaveCSS('view-transition-name', 'product-cardputer-now-playing');
+  await photo.click();
+  await expect(page.locator('.case-hero')).toHaveCSS('view-transition-name', 'product-cardputer-now-playing');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.case-hero')).toHaveCSS('view-transition-name', 'none');
 });
 
-test('arrow keys select adjacent builds and drift correction has separate start and release thresholds', async ({ page }) => {
+test('gallery controls and social links remain available across breakpoints', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Show NeonOS' }).press('ArrowLeft');
-  const tether = page.getByRole('button', { name: 'Show Tether' });
-  await expect(tether).toBeFocused();
-  await expect(tether).toHaveAttribute('aria-pressed', 'true');
-  const slider = page.getByRole('slider', { name: /Player drift/ });
-  const action = page.locator('.drift output');
-  for (const [value, expected] of [[-2, 'Speed up'], [-.4, 'Normal speed'], [3, 'Normal speed'], [3.1, 'Slow down']] as const) {
-    await slider.fill(String(value));
-    await expect(action).toHaveText(expected);
+  const hero = page.locator('.orbit');
+  for (const width of [320, 375, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const name of [/GitHub/i, /LinkedIn/i, /Explore projects/i]) {
+      await expect(hero.getByRole('link', { name })).toBeVisible();
+    }
+    await hero.getByRole('button', { name: 'Next project' }).click();
+    await expect(hero.locator('.orbit-active')).toHaveAttribute('href', '/projects/neon-os/');
+    await hero.getByRole('button', { name: 'Previous project' }).click();
+    await expect(hero.locator('.orbit-active')).toHaveAttribute('href', '/projects/cardputer-now-playing/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
 
-test('project keys receive real pointer events with perspective enabled', async ({ page }) => {
+test('technology strip can be paused and resumed from the keyboard', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  for (const width of [320, 375, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    for (const label of ['Tether', 'Cardputer', 'Macro Pad', 'NeonOS']) {
-      const key = page.getByRole('button', { name: 'Show ' + label });
-      await key.hover();
-      await key.click();
-      await expect(page.locator('.photo-caption a')).toContainText(label);
+  const pause = page.getByRole('button', { name: 'Pause technology strip' });
+  await pause.press('Space');
+  await page.getByRole('button', { name: 'Resume technology strip' }).press('Enter');
+  await expect(pause).toBeFocused();
+});
+
+test('a touch swipe advances the gallery while a vertical gesture scrolls the page', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Pause technology strip' })).toBeAttached();
+    const active = page.locator('.orbit-active');
+    // Use native events so Chromium, not the test, arbitrates pan-y and pointer cancellation.
+    const session = await context.newCDPSession(page);
+    async function swipe(dx: number, dy: number) {
+      const box = await active.boundingBox();
+      if (!box) throw new Error('Missing gallery image');
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let step = 1; step <= 8; step++) {
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchMove', touchPoints: [{ x: x + dx * step / 8, y: y + dy * step / 8 }],
+        });
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     }
+    await swipe(-125, 8);
+    await expect(active).toHaveAttribute('href', '/projects/neon-os/');
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await active.click({ trial: true });
+    await swipe(15, -150);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(40);
+    await expect(active).toHaveAttribute('href', '/projects/neon-os/');
+    await expect(page).toHaveURL('/');
+  } finally {
+    await context.close();
+  }
+});
+
+test('each centered photo and its controls fit, including after a full forward wrap', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const track = page.locator('.orbit-track');
+  const photo = track.locator('.orbit-active img');
+  const controls = page.locator('.orbit-controls');
+  const slugs = ['cardputer-now-playing', 'neon-os', 'tether', 'terminal-portfolio', 'macro-pad'];
+  for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1366, 768]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => document.fonts.ready);
+    for (const slug of slugs) {
+      await expect(controls.locator('a')).toHaveAttribute('href', '/projects/' + slug + '/');
+      await expect(photo).toHaveAttribute('src', new RegExp('/projects/' + slug + '/'));
+      await photo.evaluate((img: HTMLImageElement) => img.decode());
+      await expect(photo).toBeInViewport({ ratio: 0.99 });
+      await expect(controls).toBeInViewport({ ratio: 0.99 });
+      const rect = await photo.boundingBox();
+      if (!rect) throw new Error('Missing active image for ' + slug);
+      expect(Math.abs(rect.x + rect.width / 2 - width / 2)).toBeLessThan(1);
+      expect(Math.abs(rect.height - rect.width * 9 / 16)).toBeLessThan(1);
+      await track.press('ArrowRight');
+    }
+    await expect(track.locator('.orbit-active')).toHaveAttribute('href', '/projects/cardputer-now-playing/');
   }
 });

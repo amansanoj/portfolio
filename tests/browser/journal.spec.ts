@@ -49,3 +49,32 @@ test('workbench selector updates the linked project', async ({ page }) => {
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.about-feature figcaption a')).toHaveAttribute('href', '/projects/macro-pad/');
 });
+
+test('project filters persist between views and All restores every entry', async ({ page }) => {
+  await page.goto('/projects/');
+  const filters = page.getByRole('group', { name: 'Filter projects' });
+  const entries = page.locator('main h2 a:visible');
+  const total = await entries.count();
+  await filters.getByRole('button', { name: /Hardware/ }).click();
+  const hardware = await entries.allTextContents();
+  expect(hardware.length).toBeGreaterThan(0);
+  expect(hardware.length).toBeLessThan(total);
+  await page.getByRole('button', { name: 'Gallery', exact: true }).click();
+  await expect(entries).toHaveText(hardware);
+  await filters.getByRole('button', { name: /All/ }).click();
+  await expect(entries).toHaveCount(total);
+});
+
+test('search matches article titles, reports empty results and clears', async ({ page }) => {
+  await page.goto('/blog/');
+  const search = page.getByRole('searchbox', { name: 'Search posts' });
+  const titles = page.locator('main h2 a');
+  const total = await titles.count();
+  await search.fill('  NEETCODE  ');
+  await expect(titles).toHaveText(['A Daily Coding Routine with NeetCode']);
+  await search.fill('no-match-99999');
+  await expect(titles).toHaveCount(0);
+  await expect(page.getByText(/No matching posts/)).toBeVisible();
+  await search.clear();
+  await expect(titles).toHaveCount(total);
+});

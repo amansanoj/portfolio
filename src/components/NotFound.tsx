@@ -1,3 +1,4 @@
+import {ArrowLeft} from '@phosphor-icons/react';
 import {lazy,Suspense,useEffect,useState} from 'react';
 const FuzzyText=lazy(()=>import('./reactbits/FuzzyText'));
 
@@ -15,7 +16,7 @@ export function NotFound(){
   </div>
   <div className="not-found-copy"><h1>Page Not Found</h1>
   <p>This page may have moved or been removed.</p>
-  <div className="links"><a href="/">Home</a><a href="/projects/">Projects</a><a href="/blog/">Blog</a></div>
+  <div className="links"><a href="/"><ArrowLeft aria-hidden="true"/> Home</a><a href="/projects/">Projects</a><a href="/blog/">Blog</a></div>
   </div>
  </section>;
 }
