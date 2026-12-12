@@ -34,7 +34,7 @@ test('highlights stay attached through magnetic movement, scrolling and reflow',
  await page.setViewportSize({width:1440,height:900});
  await page.goto('/blog/');await page.locator('main h2 a').first().click();
  await page.evaluate(()=>document.fonts.ready);
- const strong=page.locator('.post-body strong').first();
+ const strong=page.locator('.post-body .highlight-host strong').first();
  await strong.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}));
  await expect(page.locator('.rough-annotation path').first()).toBeAttached();
  await page.waitForTimeout(700);
@@ -218,7 +218,7 @@ for(const width of [320,390,768,1440])test(`project directory and detail pages w
    await expect(page.locator('.project-body')).toBeVisible();
    await expect(page.locator('.project-resources a').first()).toBeVisible();
    expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
-   const emphasis=page.locator('.case-introduction strong, .project-body strong').first();
+   const emphasis=page.locator('.case-introduction .highlight-host strong, .project-body .highlight-host strong').first();
    await emphasis.scrollIntoViewIfNeeded();
    await expect(page.locator('.rough-annotation').first()).toBeAttached();
    const markerWidth=await page.locator('.rough-annotation').first().evaluate(element=>element.getBoundingClientRect().width);
@@ -295,7 +295,7 @@ test('emphasis draws one bright marker stroke per line and keeps text readable',
  for(const theme of ['light','dark']){
   await page.goto('/projects/tether/');
   await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;document.documentElement.classList.toggle('dark',theme==='dark');},theme);
-  const strong=page.locator('.post-body strong').first();await strong.scrollIntoViewIfNeeded();
+  const strong=page.locator('.post-body .highlight-host strong').first();await strong.scrollIntoViewIfNeeded();
   await expect(page.locator('.rough-annotation').first()).toBeAttached();
   const marker=await strong.evaluate(element=>{
    const host=element.closest('.highlight-host')!,svg=host.querySelector('svg')!;
@@ -429,7 +429,10 @@ test('direct route loads hydrate the original heading and activate delayed featu
         await expect(page.getByRole('region', { name: /Magnify:/ })).toBeVisible();
         await page.keyboard.press('Escape');
       } else {
-        await expect(page.locator('.rough-annotation').first()).toBeAttached();
+        // Annotations mount on intersection, after fonts and article hydration.
+        const host = page.locator('.post-body .highlight-host').first();
+        await host.scrollIntoViewIfNeeded();
+        await expect(host.locator('.rough-annotation')).toBeAttached();
       }
       expect(await heading.evaluate(node => node === document.querySelector('main h1'))).toBe(true);
       expect(errors).toEqual([]);
