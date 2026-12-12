@@ -388,13 +388,13 @@ test('direct route loads hydrate the original heading and activate delayed featu
   page.on('console', message => {
     if (message.type() === 'warning' && /hydrat/i.test(message.text())) errors.push(message.text());
   });
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'dark' });
   for (const path of ['/', '/projects/', '/projects/macro-pad/', '/about/', '/blog/', '/blog/' + posts[0].slug + '/', '/404.html']) {
     await test.step(path, async () => {
       // Stall script downloads until the parser has exposed the static page.
       let release!: () => void;
       const ready = new Promise<void>(resolve => { release = resolve; });
-      await page.route('**/*.js', async route => {
+      await page.route('**/assets/*.js', async route => {
         await ready;
         await route.continue();
       });
@@ -407,7 +407,9 @@ test('direct route loads hydrate the original heading and activate delayed featu
         }
       })();
       await page.waitForLoadState('load');
-      await page.unroute('**/*.js');
+      await page.unroute('**/assets/*.js');
+      // The server renders the light theme control and the client reconciles it after hydration.
+      await expect(page.locator('#theme')).toHaveAttribute('aria-label', /Theme: dark/);
       if (path === '/') {
         await expect(page.getByRole('button', { name: 'Pause technology strip' })).toBeAttached();
       } else if (path === '/projects/') {
