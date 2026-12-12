@@ -12,7 +12,9 @@ Sources: TextAnimations/FuzzyText, TextAnimations/ShinyText, and TextAnimations/
 
 CardSwap.jsx/css and LogoLoop.jsx/css are the original JavaScript + CSS sources pasted by the user. SpotlightCard.tsx/css is the original TypeScript + CSS source from https://github.com/DavidHDev/react-bits/tree/main/src/ts-default/Components/SpotlightCard.
 
-These legacy sources are retained for reference. The homepage now uses native pointer capture and manual photo selection.
+The workbench restores ShinyText and LogoLoop. The loop slows to a stop on hover and uses a static, scrollable list for reduced motion. CardSwap and SpotlightCard remain available for reference.
+
+Workbench.tsx adapts the [Magnet Lines](https://github.com/DavidHDev/react-bits/tree/main/src/ts-default/Backgrounds/MagnetLines) attraction angle and [Tilted Card](https://github.com/DavidHDev/react-bits/tree/main/src/ts-default/Components/TiltedCard) pointer tilt. A shared DOM plane aligns the keyboard with the selected project. Neither effect needs an idle render loop. The project keys are portfolio navigation controls.
 
 [Variable Proximity](https://github.com/DavidHDev/react-bits/tree/main/src/ts-default/TextAnimations/VariableProximity) adapts the Gaussian falloff to the local Instrument Sans weight range. Fixed letter slots preserve layout. Pointer events schedule a single animation frame and CSS interpolates the result.
 

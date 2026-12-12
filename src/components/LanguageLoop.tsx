@@ -13,5 +13,5 @@ const logos=languages.map(([title,icon])=>{
 export function LanguageLoop(){
  const [reduce,setReduce]=useState(true);
  useEffect(()=>{const media=matchMedia('(prefers-reduced-motion: reduce)');const update=()=>setReduce(media.matches);update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
- return <div className="landing-languages">{reduce?<ul className="language-static" aria-label="Languages" tabIndex={0}>{logos.map(logo=><li key={logo.title}>{logo.node}</li>)}</ul>:<LogoLoop logos={logos} speed={45} direction="left" logoHeight={30} gap={44} hoverSpeed={0} labels="none" draggable fadeOut fadeOutWidth={.06} intro={false} ariaLabel="Languages"/>}</div>;
+ return <div className="landing-languages">{reduce?<ul className="language-static" aria-label="Languages" tabIndex={0}>{logos.map(logo=><li key={logo.title}>{logo.node}</li>)}</ul>:<LogoLoop logos={logos} speed={20} direction="left" logoHeight={30} gap={64} hoverSpeed={0} labels="none" draggable fadeOut fadeOutWidth={.06} intro={false} ariaLabel="Languages"/>}</div>;
 }

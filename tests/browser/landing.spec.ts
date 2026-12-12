@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('photo gallery switches with keyboard and drag', async ({ page }) => {
+test('project console switches with keyboard and drag', async ({ page }) => {
   await page.goto('/');
   const choice = page.getByRole('button', { name: /Show Cardputer/ });
   await choice.focus();
@@ -11,7 +11,7 @@ test('photo gallery switches with keyboard and drag', async ({ page }) => {
   const x = stage.x + stage.width / 2, y = stage.y + stage.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x - 85, y, { steps: 6 });
+  await page.mouse.move(x + 85, y, { steps: 6 });
   await page.mouse.up();
   const link = page.locator('.photo-caption a');
   await expect(link).toHaveText(/NeonOS/);
@@ -64,4 +64,32 @@ test('the selected project photo carries its identity into the case study', asyn
   await expect(page.locator('.case-hero')).toHaveCSS('view-transition-name', 'product-neon-os');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.case-hero')).toHaveCSS('view-transition-name', 'none');
+});
+
+test('arrow keys select adjacent builds and drift correction has separate start and release thresholds', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Show NeonOS' }).press('ArrowLeft');
+  const tether = page.getByRole('button', { name: 'Show Tether' });
+  await expect(tether).toBeFocused();
+  await expect(tether).toHaveAttribute('aria-pressed', 'true');
+  const slider = page.getByRole('slider', { name: /Player drift/ });
+  const action = page.locator('.drift output');
+  for (const [value, expected] of [[-2, 'Speed up'], [-.4, 'Normal speed'], [3, 'Normal speed'], [3.1, 'Slow down']] as const) {
+    await slider.fill(String(value));
+    await expect(action).toHaveText(expected);
+  }
+});
+
+test('project keys receive real pointer events with perspective enabled', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  for (const width of [320, 375, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const label of ['Tether', 'Cardputer', 'Macro Pad', 'NeonOS']) {
+      const key = page.getByRole('button', { name: 'Show ' + label });
+      await key.hover();
+      await key.click();
+      await expect(page.locator('.photo-caption a')).toContainText(label);
+    }
+  }
 });
