@@ -78,16 +78,16 @@ test('all projects have readable static pages, navigation, resources and sharing
  expect(home).toContain('All Projects');
 });
 
-test('homepage presents three project stories and About has its own page',async()=>{
+test('homepage presents four selected projects and About has its own page',async()=>{
  const html=await readFile('dist/index.html','utf8');
  const selection=html.split('id="projects"')[1].split('id="contact"')[0];
- const stories = [...selection.matchAll(/<article\b[^>]*class="landing-feature ([^"]+)"[^>]*>(.*?)<\/article>/gs)];
- expect(stories.map(match => match[1]).sort()).toEqual(['feature-macro-pad','feature-neon-os','feature-tether']);
- for (const [, name, story] of stories) {
-  const slug = name.slice('feature-'.length);
-  expect(story).toContain(`href="/projects/${slug}/"`);
+ const stories = [...selection.matchAll(/<a\b[^>]*href="\/projects\/([^/"]+)\/"[^>]*>(.*?)<\/a>/gs)];
+ expect(stories.map(match => match[1])).toEqual(['macro-pad','tether','neon-os','cardputer-now-playing']);
+ for (const [, slug, story] of stories) {
+  expect(story).toContain(`/projects/${slug}/feature-`);
   expect(story).toMatch(/<img\b[^>]*srcset="[^"]+\d+w[^"]*"/i);
  }
+ expect(html).not.toMatch(/journal-comparison|Player drift|drift-control/);
  expect(html).not.toContain('assets/projects/macro-pad.png');
  expect(html).not.toContain('id="about"');
  const about=await readFile('dist/about/index.html','utf8');
@@ -95,7 +95,7 @@ test('homepage presents three project stories and About has its own page',async(
  expect(about).toContain('Kerala');
  expect(about).toContain('href="/about/" aria-current="page"');
  expect(selection).not.toContain('Other Projects');
- for(const name of ['Terminal Portfolio','NanoLink','UI Components','Cardputer Now Playing'])expect(selection).not.toContain(name);
+ for(const name of ['Terminal Portfolio','NanoLink','UI Components'])expect(selection).not.toContain(name);
  expect(selection).toContain('All Projects');
  expect(about).toContain('University of Wollongong in Dubai');
  expect(about).toContain('Bachelor of Computer Science, Cyber Security');
