@@ -1,6 +1,6 @@
 import { renderToString } from 'react-dom/server';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { App, posts, projects, route } from '../src/App';
+import { loadApp, posts, projects, route } from '../src/App';
 // Apply the persisted theme before paint without a blocking network request.
 const theme = await readFile('dist/theme-init.js', 'utf8');
 const template = (await readFile('dist/index.html', 'utf8'))
@@ -17,7 +17,7 @@ for(const path of ['/','/about/','/blog/','/projects/','/404.html',...projects.m
  const image=entry?.media?`${origin}${path}og.jpg`:`${origin}/assets/og/site.jpg`;
  const imageAlt=entry?.media?.alt ?? 'Aman Sanoj’s NeonOS prototype with an ESP32 and OLED on a breadboard.';
  meta+=`<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="${escape(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${escape(imageAlt)}">`;
- const html=template.replace('<!--page-meta-->',meta).replace('<div id="root"></div>',`<div id="root">${renderToString(<App path={path}/>)}</div>`);
+ const html=template.replace('<!--page-meta-->',meta).replace('<div id="root"></div>',`<div id="root">${renderToString(await loadApp(path))}</div>`);
  const target=path.endsWith('.html')?`dist${path}`:`dist${path}index.html`;
  await mkdir(target.slice(0,target.lastIndexOf('/')),{recursive:true});await writeFile(target,html);
 }
