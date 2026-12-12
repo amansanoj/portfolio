@@ -2,7 +2,6 @@ import { test, expect } from 'bun:test';
 import { readFile, access } from 'node:fs/promises';
 import sharp from 'sharp';
 import posts from '../src/generated/posts.json';
-import tokens from '../public/assets/vendor/brand-tokens.json';
 
 test('every Markdown post has a static, readable URL and sharing metadata',async()=>{
  for(const post of posts){
@@ -14,19 +13,27 @@ test('every Markdown post has a static, readable URL and sharing metadata',async
   expect(html.match(/<strong>/g)?.length).toBe(post.content.match(/<strong>/g)?.length);
  }
 });
-test('covers keep quarter-size thumbnails and centered social images',async()=>{
- for(const post of posts.filter(post=>post.cover)){
-  const input=await sharp(`posts/${post.slug}/${post.cover}`).rotate().toBuffer();
-  const original=await sharp(input).metadata();
-  const thumbnail=await sharp(`dist/blog/${post.slug}/thumbnail.webp`).metadata();
-  expect(thumbnail.width).toBe(Math.max(1,Math.floor(original.width!/4)));
-  expect(thumbnail.height).toBe(Math.max(1,Math.floor(original.height!/4)));
-  const og=sharp(`dist/blog/${post.slug}/og.jpg`);
-  const meta=await og.metadata();expect(meta.width).toBe(1200);expect(meta.height).toBe(630);
-  if(original.width!/original.height! !== 1200/630){
-   const pixel=await og.extract({left:0,top:0,width:1,height:1}).raw().toBuffer();
-   const hex=tokens.color.hex.dark.base.primary;
-   for(let i=0;i<3;i++)expect(Math.abs(pixel[i]-parseInt(hex.slice(1+i*2,3+i*2),16))).toBeLessThanOrEqual(3);
+test('every entry has responsive editorial and feature previews and a 1200 × 630 sharing image',async()=>{
+ const {default:projects}=await import('../src/generated/projects.json');
+ for(const [section,items] of [['projects',projects],['blog',posts]] as const){
+  for(const item of items){
+   const directory=`dist/${section}/${item.slug}`;
+   expect(item.media.alt.length).toBeGreaterThan(8);
+   expect(item.media.illustrated).toBe(!item.cover);
+   for(const [variant,ratio,widths] of [['preview',16/10,[384,768,1200]],['feature',16/9,[640,960,1440]]] as const){
+    const media=item.media[variant];
+    expect(media.sources.map(source=>source.width)).toEqual([...widths]);
+    expect([media.width,media.height]).toEqual([widths[0],Math.round(widths[0]/ratio)]);
+    for(const source of media.sources){
+     const decoded=await sharp(`${directory}/${source.file}`).metadata();
+     expect([decoded.format,decoded.width,decoded.height]).toEqual(['webp',source.width,Math.round(source.width/ratio)]);
+    }
+   }
+   const og=await sharp(`${directory}/og.jpg`).metadata();
+   expect([og.width,og.height]).toEqual([1200,630]);
+   if(item.cover){
+    expect((await readFile(`${directory}/${item.cover}`)).equals(await readFile(`${section==='blog'?'posts':'projects'}/${item.slug}/${item.cover}`))).toBe(true);
+   }
   }
  }
 });
@@ -86,32 +93,27 @@ test('homepage presents three project stories and About has its own page',async(
  expect(navigation.indexOf('>Projects<')).toBeLessThan(navigation.indexOf('>Blog<'));
 });
 
-test('shared cover processing preserves 4:5 and 4:3 originals and creates thumbnails and OG images',async()=>{
+test('art direction selects a preview source and focal point while preserving the cover',async()=>{
  const {prepareAssets}=await import('../scripts/lib/content-images');
  const {mkdtemp,mkdir,rm}=await import('node:fs/promises');
  const {tmpdir}=await import('node:os');
  const {join}=await import('node:path');
  const root=await mkdtemp(join(tmpdir(),'portfolio-covers-'));
  try{
-  for(const [width,height] of [[800,1000],[800,600]]){
-   const source=join(root,`${width}-${height}`),destination=join(root,`${width}-${height}-output`);
-   await mkdir(source);
-   const original=await sharp({create:{width,height,channels:3,background:{r:25,g:100,b:180}}}).jpeg().toBuffer();
-   await Bun.write(join(source,'cover.jpg'),original);
-   const result=await prepareAssets(source,destination);
-   expect(result.dimensions).toEqual({width,height,thumbnailWidth:width/4,thumbnailHeight:height/4});
-   expect((await readFile(join(source,'cover.jpg'))).equals(original)).toBe(true);
-   expect((await readFile(join(destination,'cover.jpg'))).equals(original)).toBe(true);
-   const thumb=await sharp(join(destination,'thumbnail.webp')).metadata();
-   expect([thumb.width,thumb.height]).toEqual([width/4,height/4]);
-   const og=sharp(join(destination,'og.jpg'));
-   const info=await og.metadata();expect([info.width,info.height]).toEqual([1200,630]);
-   const corner=await og.clone().extract({left:0,top:0,width:1,height:1}).raw().toBuffer();
-   const primary=tokens.color.hex.dark.base.primary;
-   for(let i=0;i<3;i++)expect(Math.abs(corner[i]-parseInt(primary.slice(1+i*2,3+i*2),16))).toBeLessThanOrEqual(3);
-   const center=await og.clone().extract({left:600,top:315,width:1,height:1}).raw().toBuffer();
-   for(const [i,value] of [25,100,180].entries())expect(Math.abs(center[i]-value)).toBeLessThanOrEqual(3);
-  }
+  const folder=join(root,'source'),output=join(root,'output');
+  await mkdir(folder);
+  const original=await sharp({create:{width:400,height:800,channels:3,background:'blue'}}).png().toBuffer();
+  await Bun.write(join(folder,'cover.png'),original);
+  const stripe=await sharp({create:{width:400,height:160,channels:3,background:'red'}}).png().toBuffer();
+  await sharp(original).composite([{input:stripe,left:0,top:0}]).png().toFile(join(folder,'detail.png'));
+  await Bun.write(join(folder,'media.json'),JSON.stringify({source:'detail.png',focal:[.5,0],alt:'Red detail on blue'}));
+  const result=await prepareAssets(folder,output);
+  expect(result.media.original).toBe('cover.png');
+  expect(result.dimensions?.height).toBe(800);
+  expect((await readFile(join(output,'cover.png'))).equals(original)).toBe(true);
+  const sample=await sharp(join(output,'preview-384.webp')).extract({left:192,top:16,width:1,height:1}).raw().toBuffer();
+  expect(sample[0]).toBeGreaterThan(240);
+  expect(sample[2]).toBeLessThan(20);
  }finally{await rm(root,{recursive:true,force:true});}
 });
 
@@ -136,9 +138,9 @@ test('every prerendered page links to existing local routes, images and anchors'
  }
 });
 
-test('all pages use the shared OG image unless they have a cover',async()=>{
+test('each content entry uses its own sharing image and other pages use the site image',async()=>{
  const {default:projects}=await import('../src/generated/projects.json');
- const pages=[...['','about/','blog/','projects/','404.html'].map(path=>({path,cover:false})),...posts.map(post=>({path:`blog/${post.slug}/`,cover:Boolean(post.cover)})),...projects.map(project=>({path:`projects/${project.slug}/`,cover:Boolean(project.cover)}))];
+ const pages=[...['','about/','blog/','projects/','404.html'].map(path=>({path,cover:false})),...posts.map(post=>({path:`blog/${post.slug}/`,cover:true})),...projects.map(project=>({path:`projects/${project.slug}/`,cover:true}))];
  const fallback='https://amansanoj.com/assets/og/site.jpg';
  const size=await sharp('dist/assets/og/site.jpg').metadata();
  expect([size.width,size.height]).toEqual([1200,630]);

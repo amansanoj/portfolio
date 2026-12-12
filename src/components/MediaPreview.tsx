@@ -1,0 +1,30 @@
+import type { Post, Project } from '../types';
+import { ViewableImage } from './ImageViewer';
+
+interface MediaPreviewProps {
+  entry: Post | Project;
+  sizes: string;
+  variant?: 'preview' | 'feature';
+  className?: string;
+  eager?: boolean;
+  enlarge?: boolean;
+}
+
+export function MediaPreview({ entry, sizes, variant = 'preview', className, eager, enlarge }: MediaPreviewProps) {
+  const base = `/${'date' in entry ? 'blog' : 'projects'}/${entry.slug}/`;
+  const { width, height, sources } = entry.media[variant];
+  const image = {
+    src: base + sources[0].file,
+    srcSet: sources.map(source => `${base}${source.file} ${source.width}w`).join(', '),
+    sizes, width, height,
+    alt: entry.media.alt,
+    className,
+    loading: eager ? 'eager' as const : 'lazy' as const,
+    fetchPriority: eager ? 'high' as const : undefined,
+    decoding: 'async' as const,
+  };
+  if (enlarge && entry.media.original) {
+    return <ViewableImage thumbnail fullSrc={base + entry.media.original} {...image}/>;
+  }
+  return <img {...image}/>;
+}

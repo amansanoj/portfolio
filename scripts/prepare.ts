@@ -41,7 +41,9 @@ for (const entry of (await directories('posts')).sort((a,b)=>b.name.localeCompar
   const date=slug.slice(0,10);
   if(new Date(date).toISOString().slice(0,10)!==date)throw new Error(`Invalid date: ${slug}`);
   const folder=path.join('posts',slug);
-  posts.push({slug,date,...await readContent(folder),...await prepareAssets(folder,path.join('public/blog',slug))});
+  const article = await readContent(folder);
+  const words = article.content.replace(/<[^>]+>/g,' ').trim().split(/\s+/).length;
+  posts.push({slug,date,...article,readingMinutes:Math.max(1,Math.ceil(words/220)),...await prepareAssets(folder,path.join('public/blog',slug))});
 }
 await writeFile('src/generated/posts.json',JSON.stringify(posts,null,2));
 

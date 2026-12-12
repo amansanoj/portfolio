@@ -10,8 +10,8 @@ for(const path of ['/','/about/','/blog/','/projects/','/404.html',...projects.m
  const description=entry?.summary||(path==='/404.html'?'This page could not be found. Return to Aman Sanoj’s homepage, projects, or blog.':page.home?'Aman Sanoj develops macOS apps, web applications, and ESP32 firmware. Explore Macro Pad, Tether, and NeonOS.':page.about?'Aman Sanoj is a software developer and Computer Science student at the University of Wollongong in Dubai.':page.projectList?'Apps, web services, and hardware projects by Aman Sanoj.':'Posts on software, electronics, and self-hosting by Aman Sanoj.');
  let meta=`<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:type" content="${post?'article':'website'}"><meta property="og:url" content="${origin}${path}">`;
  if(path==='/404.html')meta+='<meta name="robots" content="noindex">';else meta+=`<link rel="canonical" href="${origin}${path}">`;
- const image=entry?.cover?`${origin}${path}og.jpg`:`${origin}/assets/og/site.jpg`;
- const imageAlt=entry?.cover?`${entry.title} - cover image`:'Aman Sanoj. Software & Embedded Systems. amansanoj.com';
+ const image=entry?`${origin}${path}og.jpg`:`${origin}/assets/og/site.jpg`;
+ const imageAlt=entry?entry.media.alt:'Aman Sanoj. Software & Embedded Systems. amansanoj.com';
  meta+=`<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="${escape(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${escape(imageAlt)}">`;
  const html=template.replace('<!--page-meta-->',meta).replace('<div id="root"></div>',`<div id="root">${renderToString(<App path={path}/>)}</div>`);
  const target=path.endsWith('.html')?`dist${path}`:`dist${path}index.html`;
