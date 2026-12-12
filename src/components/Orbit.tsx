@@ -9,7 +9,7 @@ const sequence = ['cardputer-now-playing', 'neon-os', 'tether', 'terminal-portfo
 export function Orbit({ projects }: { projects: Project[] }) {
   const slides = sequence.flatMap(slug => projects.filter(p => p.slug === slug && p.media));
   const [index, select] = useState(0);
-  const origin = useRef<number | null>(null);
+  const origin = useRef<{ x: number; y: number; time: number; width: number; reduced: boolean } | null>(null);
   const dragged = useRef(false);
   const count = slides.length;
   const current = slides[index];
@@ -38,27 +38,41 @@ export function Orbit({ projects }: { projects: Project[] }) {
         onPointerDown={e => {
           if (!e.isPrimary || e.button !== 0) return;
           dragged.current = false;
-          origin.current = e.clientX;
+          origin.current = {
+            x: e.clientX, y: e.clientY, time: e.timeStamp,
+            width: e.currentTarget.querySelector<HTMLElement>('.orbit-slide')!.offsetWidth,
+            reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+          };
         }}
         onPointerMove={e => {
-          if (origin.current === null || !e.isPrimary || !e.buttons) return;
-          const dx = e.clientX - origin.current;
-          if (Math.abs(dx) > 7) {
+          const start = origin.current;
+          if (!start || !e.isPrimary || !e.buttons) return;
+          const dx = e.clientX - start.x;
+          if (!dragged.current) {
+            if (Math.abs(dx) < 7 || Math.abs(dx) <= Math.abs(e.clientY - start.y)) return;
             e.currentTarget.setPointerCapture(e.pointerId);
             dragged.current = true;
-            e.currentTarget.style.setProperty('--drag', Math.max(-100, Math.min(100, dx * .6)) + 'px');
+          }
+          if (!start.reduced) {
+            const progress = Math.max(-1, Math.min(1, dx / (start.width * .94)));
+            e.currentTarget.style.setProperty('--swipe', String(progress));
           }
         }}
         onPointerCancel={e => {
           origin.current = null;
-          e.currentTarget.style.removeProperty('--drag');
+          e.currentTarget.style.removeProperty('--swipe');
         }}
         onPointerUp={e => {
-          if (origin.current === null) return;
-          const dx = e.clientX - origin.current;
-          if (Math.abs(dx) > 35) move(dx < 0 ? 1 : -1);
+          const start = origin.current;
+          if (!start || !e.isPrimary) return;
+          const dx = e.clientX - start.x;
+          const distance = Math.abs(dx);
+          const flick = distance > 20 && distance / Math.max(1, e.timeStamp - start.time) > .45;
+          if (dragged.current && (flick || distance > Math.min(64, start.width * .16))) {
+            move(dx < 0 ? 1 : -1);
+          }
           origin.current = null;
-          e.currentTarget.style.removeProperty('--drag');
+          e.currentTarget.style.removeProperty('--swipe');
         }}
         onClickCapture={e => {
           if (dragged.current && e.detail) { e.preventDefault(); e.stopPropagation(); }
@@ -66,7 +80,7 @@ export function Orbit({ projects }: { projects: Project[] }) {
         {slides.map((project, i) => {
           const half = Math.floor(count / 2);
           const offset = (i - index + half + count) % count - half;
-          const photo = <MediaPreview entry={project} variant="feature" sizes="(max-width: 700px) 78vw, (max-width: 900px) 51vw, (max-width: 1500px) 36vw, 540px" eager={!offset}/>;
+          const photo = <MediaPreview entry={project} variant="feature" sizes="(max-width: 700px) 74vw, (max-width: 900px) 48vw, (max-width: 1500px) 35vw, 540px" eager={!offset}/>;
           return <div className="orbit-slide" key={project.slug} data-position={offset} inert={Math.abs(offset) > 1} onDragStart={e => e.preventDefault()}>
             {offset ? <button type="button" tabIndex={-1} aria-label={'Show ' + project.title} onClick={() => select(i)}>{photo}</button>
               : <a className="orbit-active" style={projectTransition(project)} href={`/projects/${project.slug}/`} aria-label={project.title}>{photo}</a>}
@@ -75,7 +89,7 @@ export function Orbit({ projects }: { projects: Project[] }) {
       </div>
       <div className="orbit-controls">
         <button type="button" aria-label="Previous project" onClick={() => move(-1)}><ArrowLeft/></button>
-        <span aria-live="polite" aria-atomic="true"><a href={`/projects/${current.slug}/`}>{current.title} <ArrowUpRight/></a></span>
+        <span aria-live="polite" aria-atomic="true"><a key={current.slug} href={`/projects/${current.slug}/`}>{current.title} <ArrowUpRight/></a></span>
         <button type="button" aria-label="Next project" onClick={() => move(1)}><ArrowRight/></button>
       </div>
     </div>}
