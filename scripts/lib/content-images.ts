@@ -4,39 +4,25 @@ import sharp from 'sharp';
 import tokens from '../../public/assets/vendor/brand-tokens.json';
 import type { EntryMedia, ResponsiveImage } from '../../src/types';
 
-type Backdrop = 'ink' | 'paper' | 'blue';
-interface ArtDirection {
+interface MediaMetadata {
   alt?: string;
   source?: string;
-  fit?: 'cover' | 'contain';
-  focal?: [number, number];
-  background?: Backdrop | 'edge';
-  padding?: number;
   alternate?: string;
 }
 
-const backgrounds: Record<Backdrop,string> = {
-  ink: tokens.color.hex.dark.base.background,
-  paper: tokens.color.hex.light.base.background,
-  blue: tokens.color.hex.dark.base.primary,
-};
 const previewWidths = [384, 768, 1200];
 const featureWidths = [640, 960, 1440];
 
-async function readDirection(folder: string): Promise<ArtDirection> {
-  let art: ArtDirection;
+async function readMedia(folder: string): Promise<MediaMetadata> {
+  let art: MediaMetadata;
   try { art = JSON.parse(await readFile(path.join(folder,'media.json'),'utf8')); }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {};
     throw error;
   }
   if (!art || typeof art !== 'object' || Array.isArray(art) ||
-    (art.fit !== undefined && art.fit !== 'cover' && art.fit !== 'contain') ||
-    (art.alt !== undefined && typeof art.alt !== 'string') ||
-    (art.background !== undefined && art.background !== 'edge' && !Object.hasOwn(backgrounds, art.background)) ||
-    (art.padding !== undefined && (!Number.isFinite(art.padding) || art.padding < 0 || art.padding > .2)) ||
-    (art.focal !== undefined && (!Array.isArray(art.focal) || art.focal.length !== 2 || art.focal.some(v => !Number.isFinite(v) || v < 0 || v > 1)))) {
-    throw new Error(`${folder}/media.json has invalid art direction`);
+    (art.alt !== undefined && typeof art.alt !== 'string')) {
+    throw new Error(`${folder}/media.json has invalid media metadata`);
   }
   for (const name of [art.source, art.alternate]) {
     if (name !== undefined && (typeof name !== 'string' || !/^[\w-]+\.(?:jpe?g|png|webp)$/i.test(name))) {
@@ -46,40 +32,15 @@ async function readDirection(folder: string): Promise<ArtDirection> {
   return art;
 }
 
-async function compose(input: Buffer, width: number, height: number, art: ArtDirection) {
-  const background = backgrounds[art.background === 'edge' ? 'blue' : art.background ?? 'blue'];
-  const source = sharp(input);
-  if (art.fit === 'contain') {
-    const padding = Math.round(Math.min(width, height) * (art.padding ?? 0));
-    const inset = await source.resize(width-2*padding, height-2*padding, { fit:'inside' }).png().toBuffer();
-    if (art.background === 'edge') {
-      const inner = await sharp(inset).metadata();
-      const left = Math.floor((width - inner.width) / 2);
-      const top = Math.floor((height - inner.height) / 2);
-      return sharp(inset).extend({ left, top, right:width-inner.width-left, bottom:height-inner.height-top, extendWith:'copy' });
-    }
-    return sharp({ create: { width, height, channels: 3, background } }).composite([{input: inset, gravity: 'centre'}]);
-  }
-  if (art.focal) {
-    const info = await source.metadata();
-    const scale = Math.max(width/info.width, height/info.height);
-    const cropWidth = Math.min(info.width, Math.round(width/scale));
-    const cropHeight = Math.min(info.height, Math.round(height/scale));
-    const left = Math.max(0, Math.min(info.width-cropWidth, Math.round(info.width*art.focal[0]-cropWidth/2)));
-    const top = Math.max(0, Math.min(info.height-cropHeight, Math.round(info.height*art.focal[1]-cropHeight/2)));
-    source.extract({ left, top, width: cropWidth, height: cropHeight });
-  }
-  return source.resize(width, height, {fit:'cover'}).flatten({background});
-}
-
-async function variants(destination: string, basename: string, widths: number[], ratio: number, input: Buffer, art: ArtDirection): Promise<ResponsiveImage> {
+async function variants(destination: string, basename: string, widths: number[], input: Buffer): Promise<ResponsiveImage> {
   const sources = await Promise.all(widths.map(async width => {
     const file = `${basename}-${width}.webp`;
-    const canvas = await compose(input, width, Math.round(width/ratio), art);
-    await canvas.webp({quality:84, effort:4}).toFile(path.join(destination,file));
+    // Legacy covers keep their proportions. A 16:9 master fills this canvas exactly.
+    await sharp(input).resize(width, width * 9 / 16, { fit: 'contain', background: 'transparent' })
+      .webp({quality:84, effort:4}).toFile(path.join(destination,file));
     return { file, width };
   }));
-  return { width: widths[0], height: Math.round(widths[0]/ratio), sources };
+  return { width: widths[0], height: widths[0] * 9 / 16, sources };
 }
 
 export async function prepareAssets(folder: string, destination: string) {
@@ -91,26 +52,27 @@ export async function prepareAssets(folder: string, destination: string) {
     }
   }
 
-  const art = await readDirection(folder);
+  const art = await readMedia(folder);
   const cover = ['cover.jpg','cover.png','cover.webp'].find(name => files.includes(name));
-  const source = art.source ?? cover;
-  // Resolve EXIF orientation before composing focal crops; keep the original bytes for zoom.
+  const source = cover ?? art.source;
   if (!source) return { cover, dimensions:null, media:null };
   const input = await sharp(path.join(folder,source)).rotate().png().toBuffer();
   const [preview, feature] = await Promise.all([
-    variants(destination,'preview',previewWidths,16/10,input,art),
-    variants(destination,'feature',featureWidths,16/9,input,art),
+    variants(destination,'preview',previewWidths,input),
+    variants(destination,'feature',featureWidths,input),
   ]);
-  const social = await compose(input,1200,630,art);
-  await social.jpeg({quality:88}).toFile(path.join(destination,'og.jpg'));
+  // Only JPEG delivery needs an opaque matte for unmatched edges and alpha.
+  const background = tokens.color.hex.dark.base.background;
+  await sharp(input).flatten({background}).resize(1200,630,{fit:'contain',background})
+    .jpeg({quality:88}).toFile(path.join(destination,'og.jpg'));
   if (art.alternate) {
     const alternate = await sharp(path.join(folder,art.alternate)).rotate().png().toBuffer();
-    await variants(destination,path.parse(art.alternate).name,featureWidths,16/9,alternate,art);
+    await variants(destination,path.parse(art.alternate).name,featureWidths,alternate);
   }
 
   const media: EntryMedia = {
     alt: art.alt ?? path.basename(folder).replaceAll('-',' '),
-    original: cover ?? source, preview, feature,
+    original: source, preview, feature,
   };
   let dimensions = null;
   if (cover) {

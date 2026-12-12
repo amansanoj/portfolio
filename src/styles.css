@@ -275,20 +275,6 @@ main:has(> .journal-page) {
   max-width: min(75rem, var(--journal-width));
   padding-inline: 0;
 }
-@media (min-width: 960px) {
-  .case-study .case-heading {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
-    column-gap: 5vw;
-    max-width: none;
-    align-items: end;
-  }
-  .case-heading > :is(a,p,h1) { grid-column: 1; justify-self: start; }
-  .case-heading .case-introduction { grid-area: 2 / 2 / 4 / 3; }
-  .case-heading .case-introduction p { font-size: clamp(1.125rem,1.55vw,1.4rem); }
-  .case-heading h1 { text-wrap: balance; font-size: clamp(4rem,6.4vw,6rem); }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-magicui-theme-vt]) :is(.photo-print[data-active=true], .project-inspector-preview figure, .case-hero) {
     view-transition-name: var(--project-transition, none);

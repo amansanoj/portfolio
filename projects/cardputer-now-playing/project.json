@@ -1,5 +1,6 @@
 {
   "order": 4,
+  "category": "Hardware",
   "kind": "Hardware & macOS Bridge",
   "stack": [
     "C++",
@@ -15,7 +16,7 @@
     },
     {
       "label": "Releases",
-      "url": "https://github.com/amansanoj/cardputer-nowplaying/releases"
+      "url": "https://github.com/amansanoj/cardputer-now-playing/releases"
     }
   ]
 }

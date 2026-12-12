@@ -1,5 +1,6 @@
 {
   "order": 7,
+  "category": "Tools",
   "kind": "Terminal Application",
   "stack": [
     "Go",

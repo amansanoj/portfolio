@@ -1,5 +1,6 @@
 {
   "order": 2,
+  "category": "Web",
   "kind": "Web Application",
   "stack": [
     "TypeScript",

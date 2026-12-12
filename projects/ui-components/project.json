@@ -1,5 +1,6 @@
 {
   "order": 9,
+  "category": "Tools",
   "kind": "React Library",
   "stack": [
     "React",

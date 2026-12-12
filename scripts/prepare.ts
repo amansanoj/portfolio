@@ -1,11 +1,11 @@
 import { readdir, readFile, writeFile, mkdir, rm, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { projectCategories, type Project } from '../src/types';
 import { marked } from 'marked';
 import { prepareAssets } from './lib/content-images';
 
-type ProjectMetadata = { order?: number; kind?: string; period?: string; stack?: string[]; links?: Array<{label:string;url:string}> };
-
+type ProjectMetadata = Partial<Pick<Project, 'category' | 'kind' | 'period' | 'order' | 'stack' | 'links'>>;
 
 async function readContent(folder: string) {
   const source = await readFile(path.join(folder,'README.md'),'utf8');
@@ -57,10 +57,13 @@ for(const entry of await directories('projects')) {
   try { metadata=JSON.parse(await readFile(path.join(folder,'project.json'),'utf8')); }
   catch(error) { if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error; }
   for(const key of ['kind','period'] as const)if(metadata[key]!==undefined&&typeof metadata[key]!=='string')throw new Error(`${slug}: ${key} must be text`);
+  if (metadata.category !== undefined && !projectCategories.includes(metadata.category)) {
+    throw new Error(`${slug}: category must be one of ${projectCategories.join(', ')}`);
+  }
   if(metadata.order!==undefined&&(!Number.isFinite(metadata.order)))throw new Error(`${slug}: order must be a number`);
   if(metadata.stack&&(!Array.isArray(metadata.stack)||metadata.stack.some(item=>typeof item!=='string')))throw new Error(`${slug}: stack must be an array of strings`);
   if(metadata.links&&(!Array.isArray(metadata.links)||metadata.links.some(link=>typeof link.label!=='string'||!link.label.trim()||typeof link.url!=='string'||! /^(https:\/\/|\/(?!\/))/.test(link.url))))throw new Error(`${slug}: links require a label and HTTPS or site-relative URL`);
-  projects.push({slug,...await readContent(folder),...await prepareAssets(folder,path.join('public/projects',slug)),kind:metadata.kind||'',period:metadata.period||'',stack:metadata.stack||[],links:metadata.links||[],order:metadata.order??1000});
+  projects.push({slug,category:metadata.category,...await readContent(folder),...await prepareAssets(folder,path.join('public/projects',slug)),kind:metadata.kind||'',period:metadata.period||'',stack:metadata.stack||[],links:metadata.links||[],order:metadata.order??1000});
 }
 projects.sort((a,b)=>a.order-b.order||a.title.localeCompare(b.title));
 await writeFile('src/generated/projects.json',JSON.stringify(projects,null,2));
