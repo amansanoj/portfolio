@@ -3,7 +3,7 @@ import rawProjects from './generated/projects.json';
 import type { Post, Project } from './types';
 import { JournalHeader, JournalFooter } from './components/JournalShell';
 import { ImageViewerProvider } from './components/ImageViewer';
-import { BottomBlur, ReadingProgress } from './components/ReadingEffects';
+import { BottomBlur } from './components/ReadingEffects';
 
 export const posts = rawPosts as Post[];
 export const projects = rawProjects as Project[];
@@ -47,7 +47,10 @@ async function loadPage(page: ReturnType<typeof route>) {
 
 export async function loadApp(path: string) {
   const page = route(path);
-  const content = await loadPage(page);
+  const [content, progress] = await Promise.all([
+    loadPage(page),
+    page.post || page.project ? import('./components/ReadingProgress') : null,
+  ]);
   return <ImageViewerProvider>
     <div className="site-shell">
       <a className="skip" href="#main">Skip to Content</a>
@@ -56,6 +59,6 @@ export async function loadApp(path: string) {
       <JournalFooter/>
     </div>
     <BottomBlur/>
-    {(page.post || page.project) && <ReadingProgress/>}
+    {progress && <progress.ReadingProgress/>}
   </ImageViewerProvider>;
 }
