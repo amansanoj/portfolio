@@ -30,7 +30,7 @@ function SelectedWork({ projects }: { projects: Project[] }) {
         if (!project) return null;
         return <a key={slug} href={`/projects/${slug}/`} className="build-entry"
           data-active={slug === active} onFocus={() => setActive(slug)}
-          onPointerEnter={() => setActive(slug)}>
+          onPointerEnter={event => { if (event.pointerType !== 'touch') setActive(slug); }}>
           <span className="build-picture" aria-hidden="true" style={projectTransition(project)}>
             <MediaPreview entry={project} variant="feature" sizes="(max-width: 760px) 28vw, (max-width: 1440px) 48vw, 680px" />
           </span>
@@ -51,7 +51,7 @@ function RecentWriting({ posts }: { posts: Post[] }) {
     <div className="landing-posts">
       {posts.slice(0, 3).map(post => <article key={post.slug}>
         <a className="journal-post-link" href={`/blog/${post.slug}/`}>
-          {post.media && <div className="journal-post-image"><MediaPreview entry={post} sizes="(max-width: 700px) 28vw, 200px" /></div>}
+          {post.media && <div className="journal-post-image"><MediaPreview entry={post} sizes="(max-width: 700px) min(26vw, 160px), 200px" /></div>}
           <div><time dateTime={post.date}>{formatDate.format(new Date(post.date))}</time><h3>{post.title}</h3></div>
         </a>
       </article>)}
