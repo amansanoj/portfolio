@@ -28,3 +28,24 @@ test('adjacent project and article links follow collection order', async ({ page
   await page.getByRole('link', { name: 'Older article A Daily Coding Routine with NeetCode' }).click();
   await expect(page.locator('h1')).toHaveText('A Daily Coding Routine with NeetCode');
 });
+
+test('project index responds to keyboard selection and preserves links in gallery view', async ({ page }) => {
+  await page.goto('/projects/');
+  const preview = page.getByRole('button', { name: 'Preview Tether', exact: true });
+  await preview.focus();
+  await page.keyboard.press('Enter');
+  await expect(preview).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.project-inspector-preview h3')).toHaveText('Tether');
+  await page.getByRole('button', { name: 'Gallery', exact: true }).click();
+  await expect(page.locator('.project-gallery h2 a').filter({ hasText: 'Tether' })).toHaveAttribute('href', '/projects/tether/');
+});
+
+test('workbench selector updates the linked project', async ({ page }) => {
+  await page.goto('/about/');
+  const selector = page.getByRole('group', { name: 'Workbench photographs' });
+  const button = selector.getByRole('button', { name: 'Show Macro Pad' });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.about-feature figcaption a')).toHaveAttribute('href', '/projects/macro-pad/');
+});
