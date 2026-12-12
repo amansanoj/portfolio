@@ -26,7 +26,7 @@ test('responsive media is produced only for entries with source imagery',async()
     continue;
    }
    expect(item.media.alt.length).toBeGreaterThan(8);
-   for(const [variant,ratio,widths] of [['preview',16/10,[384,768,1200]],['feature',16/9,[640,960,1440]]] as const){
+   for(const [variant,ratio,widths] of [['preview',16/9,[384,768,1200]],['feature',16/9,[640,960,1440]]] as const){
     const media=item.media[variant];
     expect(media.sources.map(source=>source.width)).toEqual([...widths]);
     expect([media.width,media.height]).toEqual([widths[0],Math.round(widths[0]/ratio)]);
@@ -107,7 +107,7 @@ test('homepage presents four selected projects and About has its own page',async
  expect(navigation.indexOf('>Projects<')).toBeLessThan(navigation.indexOf('>Blog<'));
 });
 
-test('art direction selects a preview source and focal point while preserving the cover',async()=>{
+test('finished artwork overrides legacy framing and retains its complete composition',async()=>{
  const {prepareAssets}=await import('../scripts/lib/content-images');
  const {mkdtemp,mkdir,rm}=await import('node:fs/promises');
  const {tmpdir}=await import('node:os');
@@ -116,18 +116,21 @@ test('art direction selects a preview source and focal point while preserving th
  try{
   const folder=join(root,'source'),output=join(root,'output');
   await mkdir(folder);
-  const original=await sharp({create:{width:400,height:800,channels:3,background:'blue'}}).png().toBuffer();
+  const original=await readFile('projects/macro-pad/profiles.png');
   await Bun.write(join(folder,'cover.png'),original);
-  const stripe=await sharp({create:{width:400,height:160,channels:3,background:'red'}}).png().toBuffer();
-  await sharp(original).composite([{input:stripe,left:0,top:0}]).png().toFile(join(folder,'detail.png'));
-  await Bun.write(join(folder,'media.json'),JSON.stringify({source:'detail.png',focal:[.5,0],alt:'Red detail on blue'}));
+  await Bun.write(join(folder,'media.json'),JSON.stringify({source:'detail.png',focal:[.5,0],padding:.1,background:'blue'}));
   const result=await prepareAssets(folder,output);
   expect(result.media?.original).toBe('cover.png');
-  expect(result.dimensions?.height).toBe(800);
+  expect(result.dimensions?.height).toBe((await sharp(original).metadata()).height);
   expect((await readFile(join(output,'cover.png'))).equals(original)).toBe(true);
-  const sample=await sharp(join(output,'preview-384.webp')).extract({left:192,top:16,width:1,height:1}).raw().toBuffer();
-  expect(sample[0]).toBeGreaterThan(240);
-  expect(sample[2]).toBeLessThan(20);
+  // Lossless alpha preserves the silhouette, even at the edges of legacy artwork.
+  for(const variant of [result.media!.preview,result.media!.feature]){
+   const {width,height,sources}=variant;
+   const expected=await sharp(original).resize(width,height,{fit:'contain',background:'transparent'})
+    .extractChannel('alpha').raw().toBuffer();
+   const actual=await sharp(join(output,sources[0].file)).extractChannel('alpha').raw().toBuffer();
+   expect(actual.equals(expected)).toBe(true);
+  }
  }finally{await rm(root,{recursive:true,force:true});}
 });
 

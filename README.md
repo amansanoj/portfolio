@@ -26,25 +26,25 @@ bun run test:e2e
 
 Put articles in `posts/YYYY-MM-DD-post-slug/README.md` and case studies in `projects/project-slug/README.md`. Start each file with its title as a level-one Markdown heading. Keep inline media in the same folder and reference it by relative path. The folder names define the permanent URLs.
 
-Projects can provide `order`, `kind`, `period`, `stack` and `links` in `project.json`. Each resource link has a `label` and `url`. The homepage in `src/components/Home.tsx` features NeonOS, Macro Pad and Tether. The Projects directory includes every published project.
+Projects can provide `category`, `order`, `kind`, `period`, `stack` and `links` in `project.json`. Use `Hardware`, `Web` or `Tools` for category. Uncategorized projects remain in All. The first paragraph introduces the project. Each resource link has a `label` and `url`. Put the primary action first. The homepage in `src/components/Home.tsx` features Macro Pad, Tether, NeonOS and Cardputer Now Playing. The Projects directory includes every published project.
 
 The GitHub Pages workflow syncs the published brand, checks TypeScript, runs the production build and build tests, and deploys pushes to `master`. It also runs on a schedule. Local development uses the vendored brand. The custom domain, verification file and canonical URLs are part of the deployed site.
 
-## Art direction
+## Project and blog covers
 
-Add a full-resolution `cover.jpg`, `cover.png` or `cover.webp`. The original is available in the image viewer. The builder produces 16:10 WebP directory images at 384, 768 and 1200 pixels wide, 16:9 feature images at 640, 960 and 1440 pixels wide, and a 1200 × 630 sharing image from the supplied media. Entries without source imagery use a text-only layout. Their social cards share the portfolio’s NeonOS project photo.
+Supply one finished `cover.jpg`, `cover.png` or `cover.webp` in the entry folder. Design at **2560 × 1440 (16:9), sRGB**, keeping important details at least 128 pixels from each edge. Align subjects, scale, shadows and backgrounds consistently across the collection. Leave outer corners square for CSS. The viewer opens the unchanged original.
 
-Optional `media.json` controls the preview composition:
+Sharp produces 16:9 WebP previews at 384, 768 and 1200 pixels wide and features at 640, 960 and 1440 pixels wide. Older proportions fit completely with transparent space where necessary. Only the 1200 × 630 sharing JPEG uses an opaque brand background to preserve the whole image. Inline Markdown media keeps its own aspect ratio.
+
+Describe the image in an optional `media.json` file.
 
 ```json
 {
-  "alt": "NeonOS running on an ESP32 next to its OLED display",
-  "fit": "cover",
-  "focal": [0.55, 0.48]
+  "alt": "NeonOS running on an ESP32 next to its OLED display"
 }
 ```
 
-Focal coordinates run from zero to one across the oriented original. For a screenshot with important details at its edges, use `"fit": "contain"`. Select `ink`, `paper`, `blue` or `edge` as the background and optional fractional padding from zero to 0.2. Use `source` for an alternative local preview filename and `alternate` for a second feature rendition. The Macro Pad entry demonstrates a real two-profile comparison.
+Legacy `source` is used only when no cover exists. Older `alternate` files still get responsive variants. The builder ignores legacy crop, padding and background instructions. Entries without source imagery use a text-only layout and share the NeonOS social image.
 
 Generated JSON, responsive media and prerendered pages live under ignored output directories. Edit the Markdown, source media and metadata to publish changes.
 

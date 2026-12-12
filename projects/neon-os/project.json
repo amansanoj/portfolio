@@ -1,5 +1,6 @@
 {
   "order": 3,
+  "category": "Hardware",
   "kind": "Embedded Systems",
   "stack": [
     "C++",

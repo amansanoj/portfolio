@@ -26,7 +26,10 @@ export interface Post extends Entry {
   readingMinutes: number;
 }
 
+export const projectCategories = ['Hardware', 'Web', 'Tools'] as const;
+
 export interface Project extends Entry {
+  category?: typeof projectCategories[number];
   kind: string;
   period: string;
   stack: string[];

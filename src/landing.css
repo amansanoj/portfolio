@@ -172,7 +172,7 @@ main:has(> .landing) {
 .journal-post-image {
   order: 1;
   flex: 0 0 clamp(112px,12vw,162px);
-  aspect-ratio: 8 / 5;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   outline: var(--picture-edge);
   outline-offset: -1px;
