@@ -31,7 +31,7 @@
 .collection-status { display: flex; align-items: center; gap: .5rem; min-height: 47px; }
 .collection-status button { text-decoration: underline; }
 .collection-empty { padding-block: 1rem; }
-@media (max-width: 700px) {
+@media (max-width: 820px) {
   .collection-search { flex-basis: 100%; }
   .collection-select { flex: 1; }
   .collection-select select { flex: 1; min-width: 0; }

@@ -8,7 +8,7 @@ import { Collection, titleSort, useCollection, type CollectionControl } from './
 import './projects.css';
 
 const controls: CollectionControl[] = [
-  { key: 'category', label: 'Category', options: [{value: '', label: 'All categories'},
+  { key: 'category', label: 'Category', options: [{value: '', label: 'All'},
     ...projectCategories.map(category => ({value: category, label: category}))] },
   { key: 'sort', label: 'Sort', options: [{value: 'default', label: 'Default'}, titleSort] },
   { key: 'view', label: 'Project directory layout', segmented: true,

@@ -54,7 +54,7 @@ export function useCollection<T extends { title: string }>(
   return { results, query, value, write, active: Boolean(query) || controls.some(control => value(control) !== control.options[0].value) };
 }
 
-export const titleSort = { value: 'title', label: 'Title A–Z' };
+export const titleSort = { value: 'title', label: 'A–Z' };
 
 export function Collection({ title, description, noun, controls, model, children }: {
   title: string;
