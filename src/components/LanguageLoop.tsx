@@ -1,3 +1,4 @@
+import { Pause, Play } from "@phosphor-icons/react";
 import {useEffect,useState,type ComponentType} from 'react';
 import {siTypescript,siJavascript,siCss,siPython,siCplusplus,siSwift,siHtml5,siAstro,siSvelte,siGo,siC,siGnubash,siMdx,siDocker} from 'simple-icons';
 import OriginalLogoLoop from './reactbits/LogoLoop';
@@ -10,8 +11,31 @@ const logos=languages.map(([title,icon])=>{
  const bounds=wideBounds[icon.slug]??[0,0,24,24];
  return {title,node:<svg viewBox={bounds.join(' ')} style={{width:`${bounds[2]/bounds[3]}em`}} fill="currentColor" role="img" aria-label={title}><title>{title}</title><path d={icon.path}/></svg>,hoverColor:'var(--secondary)'};
 });
-export function LanguageLoop(){
- const [reduce,setReduce]=useState(true);
- useEffect(()=>{const media=matchMedia('(prefers-reduced-motion: reduce)');const update=()=>setReduce(media.matches);update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
- return <div className="landing-languages">{reduce?<ul className="language-static" aria-label="Languages" tabIndex={0}>{logos.map(logo=><li key={logo.title}>{logo.node}</li>)}</ul>:<LogoLoop logos={logos} speed={20} direction="left" logoHeight={30} gap={64} hoverSpeed={0} labels="none" draggable fadeOut fadeOutWidth={.06} intro={false} ariaLabel="Languages"/>}</div>;
+
+export function LanguageLoop() {
+  const [reduce, setReduce] = useState(true);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduce(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  return <div className="landing-languages">
+    {reduce
+      ? <ul className="language-static" aria-label="Languages" tabIndex={0}>
+          {logos.map(logo => <li key={logo.title}>{logo.node}</li>)}
+        </ul>
+      : <>
+          <LogoLoop logos={logos} speed={paused ? 0 : 25} direction="left" logoHeight={29}
+            gap={52} hoverSpeed={0} labels="hover" draggable fadeOut fadeOutWidth={.055}
+            intro={false} ariaLabel="Languages" />
+          <button type="button" onClick={() => setPaused(value => !value)}
+            aria-label={paused ? 'Resume technology strip' : 'Pause technology strip'}>
+            {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+          </button>
+        </>}
+  </div>;
 }
