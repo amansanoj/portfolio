@@ -20,6 +20,7 @@ for(const width of [390,1440])test(`theme, hydration, dialog, blog and 404 at ${
  await page.goto('/');await expect(page.getByRole('heading',{name:'Aman Sanoj',exact:true})).toBeVisible();
  for(const mode of ['dark','light','dark']){await page.locator('#theme').click();await expect(page.locator('html')).toHaveAttribute('data-theme',mode);await expect(page.locator('html')).not.toHaveAttribute('data-magicui-theme-vt','active');}
  await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await page.goto('/projects/macro-pad/');
  await page.getByRole('button',{name:/Enlarge image/}).first().click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
  await dialog.locator('img').first().evaluate(async(image:HTMLImageElement)=>image.decode());const lens=dialog.getByRole('region',{name:/Magnify:/});await lens.hover();await expect(lens.locator('img')).toHaveCount(2);await lens.focus();await page.keyboard.press('ArrowRight');await expect(lens.locator('[style*="scale(1.3)"]')).toHaveCount(1);await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
  await page.goto('/blog/');const links=page.locator('main h2 a');expect(await links.count()).toBeGreaterThan(0);await links.first().click();await expect(page.locator('.post-body')).toBeVisible();await expect(page.locator('.reading-progress')).toHaveCount(1);
@@ -124,7 +125,7 @@ test('thumbnail opens the original image without a lens on mobile',async({browse
 });
 
 test('only the dialog Lens magnifies images, with no legacy click zoom or hint',async({page})=>{
- await page.goto('/');const trigger=page.locator('.image-view-trigger').first();
+ await page.goto('/projects/macro-pad/');const trigger=page.locator('.image-view-trigger').first();
  await trigger.hover();await expect(page.getByRole('region',{name:/Magnify:/})).toHaveCount(0);
  expect(await trigger.evaluate(e=>getComputedStyle(e).cursor)).toBe('zoom-in');await expect(page.locator('.magnify-pointer')).toHaveCount(0);
  await trigger.click();const dialog=page.getByRole('dialog');
@@ -139,7 +140,7 @@ test('only the dialog Lens magnifies images, with no legacy click zoom or hint',
 
 test('native cursors remain in both themes with zoom-in only on image triggers',async({page})=>{
  for(const theme of ['light','dark']){
-  await page.goto('/');await page.evaluate(theme=>localStorage.setItem('theme',theme),theme);await page.reload();
+  await page.goto('/projects/macro-pad/');await page.evaluate(theme=>localStorage.setItem('theme',theme),theme);await page.reload();
   expect(await page.locator('html').evaluate(e=>getComputedStyle(e).cursor)).toBe('auto');
   expect(await page.locator('#theme').evaluate(e=>getComputedStyle(e).cursor)).toBe('pointer');
   expect(await page.locator('.image-view-trigger').first().evaluate(e=>getComputedStyle(e).cursor)).toBe('zoom-in');
