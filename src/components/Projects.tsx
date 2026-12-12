@@ -18,7 +18,8 @@ function category(project: Project): Group {
   return 'Tools';
 }
 
-const directorySizes = '(max-width: 650px) 100vw, (max-width: 1200px) 48vw, 560px';
+const directorySizes = '(max-width: 650px) 92vw, (max-width: 1304px) 45vw, 578px';
+const featureSizes = '(max-width: 650px) 92vw, (max-width: 1304px) 50vw, 654px';
 
 export function ProjectDirectory({ projects }: { projects: Project[] }) {
   const [view, setView] = useState<'index' | 'gallery'>('index');
@@ -56,17 +57,20 @@ export function ProjectDirectory({ projects }: { projects: Project[] }) {
         {visible.map((project, index) => <li className="post-entry" key={project.slug}
           data-selected={project.slug === selected.slug}
           onPointerEnter={event => { if (event.pointerType === 'mouse') setSelectedSlug(project.slug); }}
-          onFocus={() => setSelectedSlug(project.slug)}>
+          onFocus={event => {
+            // A touch must land before the preview above the list changes height.
+            if (event.target.matches(':focus-visible')) setSelectedSlug(project.slug);
+          }}>
           <span className="project-number" aria-hidden>{String(index + 1).padStart(2, '0')}</span>
           <h2><a href={`/projects/${project.slug}/`}>{project.title}</a></h2>
           <span className="journal-meta">{project.kind}</span>
-          <button type="button" aria-label={`Preview ${project.title}`} aria-pressed={project.slug === selected.slug}
+          <button type="button" aria-controls="project-preview" aria-label={`Preview ${project.title}`} aria-pressed={project.slug === selected.slug}
             onClick={() => showPreview(project)}><Eye aria-hidden size={21}/></button>
         </li>)}
       </ul>
-      <div className="project-inspector-preview" ref={preview} tabIndex={-1}>
+      <div id="project-preview" className="project-inspector-preview" ref={preview} tabIndex={-1}>
         <div className="project-reveal" key={selected.slug}>
-          {selected.media && <figure style={projectTransition(selected)}><MediaPreview entry={selected} enlarge eager sizes="(max-width:720px) 100vw, 49vw"/></figure>}
+          {selected.media && <figure style={projectTransition(selected)}><MediaPreview entry={selected} enlarge eager sizes="(max-width: 720px) 92vw, (max-width: 1304px) 50vw, 654px"/></figure>}
           <p className="journal-meta">{selected.stack.join(' / ')}</p>
           <h3><a href={`/projects/${selected.slug}/`}>{selected.title} <ArrowUpRight aria-hidden/></a></h3>
           <p>{selected.summary}</p>
@@ -75,7 +79,7 @@ export function ProjectDirectory({ projects }: { projects: Project[] }) {
     </div> : <ul className="project-gallery">
       {visible.map((project, index) => <li key={project.slug} className="project-plate post-entry">
         {project.media && <figure style={projectTransition(project)}>
-          <MediaPreview entry={project} eager={index === 0} enlarge sizes={directorySizes}/>
+          <MediaPreview entry={project} eager={index === 0} enlarge sizes={index === 0 ? featureSizes : directorySizes}/>
         </figure>}
         <div className="project-plate-text">
           <p className="journal-meta">{project.kind}</p>
@@ -99,7 +103,7 @@ export function ProjectPage({ project, projects }: { project: Project; projects:
       {opening && <div className="case-introduction"><HtmlContent html={opening[1]} blog/></div>}
     </div>
     {project.media && <ScrollExpand><figure className="case-hero" style={projectTransition(project)}>
-      <MediaPreview entry={project} variant="feature" enlarge eager sizes="(max-width: 1200px) 100vw, 1160px" className="project-cover"/>
+      <MediaPreview entry={project} variant="feature" enlarge eager sizes="(max-width: 1304px) 92vw, 1200px" className="project-cover"/>
     </figure></ScrollExpand>}
     <div className="case-layout">
       <aside className="case-facts" aria-label="Project details">

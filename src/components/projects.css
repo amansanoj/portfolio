@@ -1,7 +1,11 @@
+.journal-page:is(.project-collection, .case-study) {
+  padding-top: clamp(1rem, 3vw, 2.75rem);
+  --project-radius: clamp(12px, 1.35vw, 20px);
+}
 .project-collection .collection-heading {
   border: 0;
   padding: 0;
-  margin-bottom: clamp(1rem, 3vw, 2.5rem);
+  margin-bottom: clamp(.75rem, 2vw, 1.75rem);
 }
 .project-collection .collection-heading h1,
 .case-study .case-heading h1 {
@@ -15,7 +19,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: .45rem 1rem;
-  margin-bottom: clamp(1rem, 2.4vw, 2rem);
+  margin-bottom: clamp(.9rem, 1.8vw, 1.5rem);
 }
 .project-options .collection-tools {
   margin: 0;
@@ -73,10 +77,28 @@
   perspective: 1000px;
 }
 .project-inspector-preview > .project-reveal { padding: 0; }
-.project-reveal figure, .project-gallery .project-plate figure {
-  box-shadow: 0 1.1rem 2.2rem -1rem color-mix(in srgb, var(--primary) 29%, transparent);
+.project-collection :is(.project-reveal, .project-plate) figure,
+.case-study .case-hero {
+  background: var(--muted);
+  border-radius: var(--project-radius);
+  outline: 1px solid color-mix(in srgb, var(--foreground) 13%, transparent);
+  outline-offset: -1px;
+  box-shadow: 0 16px 32px -18px color-mix(in srgb, var(--foreground) 30%, transparent);
 }
-.project-reveal figure { margin-bottom: 1.45rem; }
+.dark :is(.project-collection figure, .case-study .case-hero) {
+  box-shadow: 0 20px 36px -16px var(--background);
+}
+:is(.project-collection figure, .case-study .case-hero):has(:focus-visible) {
+  outline: 2px solid var(--secondary);
+  outline-offset: 4px;
+}
+/* Let the full image scale into view without clipping edge details or focus rings. */
+.case-study .scroll-expand-media { clip-path: none; }
+.project-inspector-preview .project-reveal figure {
+  max-width: none;
+  animation: none;
+  margin-bottom: clamp(1rem, 1.7vw, 1.5rem);
+}
 .project-reveal .journal-meta { color: var(--secondary); }
 .project-reveal h3 a {
   font-family: var(--font-display);
@@ -100,23 +122,45 @@
 @media (min-width: 721px) and (min-height: 650px) {
   .case-study .case-facts { position: sticky; top: 2rem; align-self: start; }
 }
+@media (max-width: 720px) {
+  .project-collection .project-inspector { gap: 1rem; }
+  .project-register li.post-entry { position: relative; grid-template-columns: 2rem minmax(0,1fr) 48px; }
+  /* Let a thumb open the case from anywhere in the row except the preview button. */
+  .project-register h2 a::after { content: ""; position: absolute; inset: 0 48px 0 0; }
+  .project-register .post-entry button { min-height: 48px; }
+  .project-inspector-preview .project-reveal > p:last-child { font-size: 1rem; line-height: 1.55; }
+  .case-study .case-heading h1 { font-size: clamp(2.55rem, 12vw, 3.75rem); text-wrap: balance; }
+  .case-study .journal-back { margin-bottom: .5rem; }
+  .case-study .case-facts dl { grid-template-columns: auto minmax(0, 1fr); }
+  .case-study .case-facts dt { line-height: 1.5rem; }
+  .case-study .case-facts dt:has(+ .project-resources) { line-height: 44px; }
+}
 @media (max-width: 560px) {
   .project-options .collection-tools { width: 100%; justify-content: space-between; }
   .project-options .collection-tools:not(.project-filters) button {
     flex: 1;
     background: var(--muted);
-    font-size: .86rem;
+    border: 0;
+    border-radius: .65rem;
+    font-size: .9rem;
+  }
+  .project-options .collection-tools:not(.project-filters) button[aria-pressed=true] {
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .project-reveal { animation: reveal-project .38s cubic-bezier(.21,.79,.19,1) both; }
+  .project-options button, .project-register button { transition: color .16s, background-color .16s; }
+  .project-reveal { animation: reveal-project .29s cubic-bezier(.21,.79,.19,1) both; }
   @keyframes reveal-project {
-    from { transform: translate3d(0,10px,-38px) rotateX(-5deg); opacity: .35; }
+    from { transform: translate3d(0,6px,-28px) rotateX(-3deg); opacity: .62; }
     to { transform: none; opacity: 1; }
   }
   html:not([data-magicui-theme-vt]) .project-gallery figure {
     view-transition-name: var(--project-transition, none);
   }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .project-gallery figure { transition: transform .35s ease; }
   .project-gallery .project-plate:is(:hover,:focus-within) figure { transform: translateY(-6px); }
 }
