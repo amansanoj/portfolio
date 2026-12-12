@@ -203,10 +203,9 @@ test('focusing an image-free project exposes its description and Enter opens the
   await expect(page.locator('.case-hero')).toHaveCount(0);
 });
 
-test('project directory and detail pages work across screen sizes',async({page})=>{
+for(const width of [320,390,768,1440])test(`project directory and detail pages work at ${width}px`,async({page})=>{
  const errors=capturePageErrors(page);
  const slugs=['macro-pad','tether','neon-os','cardputer-now-playing','gardenx','falak-academy','terminal-portfolio','nanolink','ui-components'];
- for(const width of [320,390,768,1440]){
   await page.setViewportSize({width,height:900});
   await page.goto('/projects/');
   await expect(page.locator('h1')).toHaveText('Projects');
@@ -218,7 +217,7 @@ test('project directory and detail pages work across screen sizes',async({page})
    await expect(page.locator('.project-body')).toBeVisible();
    await expect(page.locator('.project-resources a').first()).toBeVisible();
    expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
-   const emphasis=page.locator('.project-body strong').first();
+   const emphasis=page.locator('.case-introduction strong, .project-body strong').first();
    await emphasis.scrollIntoViewIfNeeded();
    await expect(page.locator('.rough-annotation').first()).toBeAttached();
    const markerWidth=await page.locator('.rough-annotation').first().evaluate(element=>element.getBoundingClientRect().width);
@@ -226,7 +225,6 @@ test('project directory and detail pages work across screen sizes',async({page})
    expect(markerWidth).toBeLessThanOrEqual(1);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
   }
- }
  await page.goto('/projects/macro-pad/');
  await page.getByRole('button',{name:/Enlarge image/}).first().click();
  await expect(page.getByRole('dialog')).toBeVisible();
