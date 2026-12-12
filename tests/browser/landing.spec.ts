@@ -1,17 +1,22 @@
 import { expect, test } from '@playwright/test';
 
-test('project index opens the selected case study using the keyboard', async ({ page }) => {
+test('photo gallery switches with keyboard and drag', async ({ page }) => {
   await page.goto('/');
-  const choices = page.getByRole('group', { name: 'Selected projects' }).getByRole('radio');
-  await expect(choices).toHaveCount(3);
-  await expect(choices.first()).toBeChecked();
-  await choices.first().focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(choices.nth(1)).toBeChecked();
-  const link = page.getByRole('link', { name: 'Explore Macro Pad', exact: true });
-  await expect(link).toBeVisible();
+  const choice = page.getByRole('button', { name: /Show Cardputer/ });
+  await choice.focus();
+  await page.keyboard.press('Space');
+  await expect(choice).toHaveAttribute('aria-pressed', 'true');
+  const stage = await page.locator('.photo-stage').boundingBox();
+  if (!stage) throw new Error('Missing photo stage');
+  const x = stage.x + stage.width / 2, y = stage.y + stage.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 85, y, { steps: 6 });
+  await page.mouse.up();
+  const link = page.locator('.photo-caption a');
+  await expect(link).toHaveText(/NeonOS/);
   await link.click();
-  await expect(page).toHaveURL(/\/projects\/macro-pad\/$/);
+  await expect(page).toHaveURL(/\/projects\/neon-os\/$/);
 });
 
 test('profile comparison exposes the original image for the chosen mapping', async ({ page }) => {
@@ -29,9 +34,9 @@ test('journal figures stay operable on touch with reduced motion', async ({ brow
   const context = await browser.newContext({ viewport: { width: 320, height: 760 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   const page = await context.newPage();
   await page.goto('/');
-  await page.locator('label[for="figure-tether"]').tap();
-  await expect(page.getByRole('link', { name: 'Explore Tether', exact: true })).toBeVisible();
-  await expect(page.locator('.journal-plate:visible')).toHaveCSS('animation-name', 'none');
+  await page.getByRole('button', { name: /Show Cardputer/ }).tap();
+  await expect(page.locator('.photo-caption a')).toHaveText(/Cardputer/);
+  await expect(page.locator('.photo-print[data-active=true]')).toHaveCSS('animation-name', 'none');
   await expect(page.locator('.landing-feature')).toHaveCount(3);
   await expect(page.locator('.landing-posts article')).toHaveCount(3);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -42,10 +47,9 @@ test('prerendered project and writing links work before hydration', async ({ bro
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('/');
-  await page.locator('label[for="figure-macro-pad"]').click();
-  const link = page.getByRole('link', { name: 'Explore Macro Pad', exact: true });
+  const link = page.getByRole('link', { name: 'Read the Macro Pad case study' });
   await expect(link).toBeVisible();
-  await expect(page.locator('.landing-posts img')).toHaveCount(3);
+  await expect(page.locator('.landing-posts article a')).toHaveCount(3);
   await link.click();
   await expect(page).toHaveURL(/\/projects\/macro-pad\/$/);
   await context.close();

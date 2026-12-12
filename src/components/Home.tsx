@@ -1,26 +1,9 @@
 import { ArrowDown, ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
-import type { CSSProperties } from 'react';
+import { useRef, useState } from 'react';
+import { VariableProximity } from './reactbits/VariableProximity';
 import type { Post, Project } from '../types';
 import { ViewableImage } from './ImageViewer';
 import { MediaPreview } from './MediaPreview';
-
-const editions = [
-  {
-    slug: 'neon-os',
-    discipline: 'Embedded systems',
-    caption: 'Apple Home to a Bluetooth light, through an ESP32.',
-  },
-  {
-    slug: 'macro-pad',
-    discipline: 'Native applications',
-    caption: 'Four physical switches, configured in a native macOS app.',
-  },
-  {
-    slug: 'tether',
-    discipline: 'Networked systems',
-    caption: 'A shared playback clock for a room of independent players.',
-  },
-];
 
 const formatDate = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
@@ -32,34 +15,65 @@ function CaseLink({ project }: { project: Project }) {
   </a>;
 }
 
-function ProjectIndex({ projects }: { projects: Project[] }) {
-  const entries = editions.flatMap(edition => {
-    const project = projects.find(item => item.slug === edition.slug);
-    return project ? [{ ...edition, project }] : [];
-  });
-  if (!entries.length) return null;
-  return <fieldset className="journal-index">
-    <legend>Selected projects</legend>
-    <div className="journal-index-grid">
-      {entries.map(({ project, discipline, caption }, index) => {
-        const id = `figure-${project.slug}`;
-        return <div className="journal-index-entry" key={id} style={{ '--figure-index': index + 1 } as CSSProperties}>
-          <input id={id} className="journal-choice" type="radio" name="selected-project" defaultChecked={index === 0} />
-          <label htmlFor={id} className="journal-index-choice">
-            <span className="journal-index-meta">{discipline}</span>
-            <span className="journal-index-name">{project.title}</span>
-            <ArrowRight aria-hidden="true" />
-          </label>
-          <figure className="journal-plate">
-            <a className="journal-plate-link" href={`/projects/${project.slug}/`} aria-label={`Explore ${project.title}`}>
-              <MediaPreview entry={project} variant="feature" eager={index === 0} sizes="(max-width: 700px) 94vw, (max-width: 1350px) 62vw, 810px" />
-            </a>
-            <figcaption><span>{caption}</span><a href={`/projects/${project.slug}/`} aria-label={`Open ${project.title} case study`}>Case study <ArrowRight aria-hidden="true" /></a></figcaption>
-          </figure>
-        </div>;
-      })}
+function PhotoHero({ projects }: { projects: Project[] }) {
+  const photographs = ['neon-os', 'cardputer-now-playing'].flatMap(slug =>
+    projects.filter(project => project.slug === slug && project.media?.original));
+  const [selected, select] = useState(0);
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const gallery = useRef<HTMLDivElement>(null);
+  const active = photographs[selected];
+  function release() {
+    drag.current = null;
+    gallery.current?.style.removeProperty('--drag');
+    gallery.current?.removeAttribute('data-dragging');
+  }
+  return <section className="photo-hero" aria-labelledby="name">
+    <h1 id="name" aria-label="Aman Sanoj"><VariableProximity text="Aman Sanoj" /></h1>
+    <div className="photo-hero-body">
+      <div className="photo-intro">
+        <p>I write software and build things with electronics.</p>
+        <a href="#projects" className="journal-link">Explore projects <ArrowDown aria-hidden="true" /></a>
+        <a href="/about/" className="journal-link">About me <ArrowRight aria-hidden="true" /></a>
+      </div>
+      {active && <div className="photo-gallery">
+        <div className="photo-stage" ref={gallery}
+          onPointerDown={event => {
+            if (!event.isPrimary || event.button !== 0) return;
+            drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={event => {
+            const start = drag.current;
+            if (start?.id !== event.pointerId) return;
+            const offset = event.clientX - start.x;
+            if (Math.abs(offset) < 6 || Math.abs(event.clientY - start.y) > Math.abs(offset)) return;
+            event.currentTarget.dataset.dragging = 'true';
+            event.currentTarget.style.setProperty('--drag', String(Math.max(-1, Math.min(1, offset / 250))));
+          }}
+          onPointerUp={event => {
+            const start = drag.current;
+            const distance = start && event.clientX - start.x;
+            if (start?.id === event.pointerId && distance && Math.abs(distance) > 35 && Math.abs(distance) > Math.abs(event.clientY - start.y)) {
+              select((selected + (distance > 0 ? -1 : 1) + photographs.length) % photographs.length);
+            }
+            release();
+          }} onLostPointerCapture={release} onPointerCancel={release}>
+          {photographs.map((project, index) => <figure key={project.slug} aria-hidden={index !== selected}
+            className="journal-plate photo-print" data-active={index === selected}>
+            <MediaPreview entry={project} variant="feature" eager={index === 0} sizes="(max-width: 720px) 79vw, (max-width: 1400px) 52vw, 730px" />
+          </figure>)}
+        </div>
+        <div className="photo-caption">
+          <div aria-live="polite"><a href={`/projects/${active.slug}/`}> {active.title} <ArrowUpRight aria-hidden="true" /></a></div>
+          <fieldset><legend className="sr-only">Select project photograph</legend>
+            {photographs.map((project, index) => <button key={project.slug} type="button"
+              aria-label={`Show ${project.title} photograph`} aria-pressed={index === selected}
+              onClick={() => select(index)}>{String(index + 1).padStart(2, '0')}</button>)}
+          </fieldset>
+        </div>
+      </div>}
     </div>
-  </fieldset>;
+  </section>;
 }
 
 function ProfileComparison({ project }: { project: Project }) {
@@ -136,7 +150,7 @@ function RecentWriting({ posts }: { posts: Post[] }) {
     <div className="landing-posts">
       {posts.slice(0, 3).map(post => <article key={post.slug}>
         <a className="journal-post-link" href={`/blog/${post.slug}/`}>
-          <div className="journal-post-image"><MediaPreview entry={post} sizes="(max-width: 700px) 116px, (max-width: 1350px) 31vw, 400px" /></div>
+          {post.media && <div className="journal-post-image"><MediaPreview entry={post} sizes="(max-width: 700px) 116px, (max-width: 1350px) 31vw, 400px" /></div>}
           <div><time dateTime={post.date}>{formatDate.format(new Date(post.date))}</time><h3>{post.title}</h3></div>
         </a>
       </article>)}
@@ -146,11 +160,7 @@ function RecentWriting({ posts }: { posts: Post[] }) {
 
 export function Home({ projects, posts }: { projects: Project[]; posts: Post[] }) {
   return <div className="landing">
-    <section className="journal-opening" aria-labelledby="name">
-      <div><h1 id="name">Aman Sanoj</h1><a href="/about/" className="journal-link">About me <ArrowRight aria-hidden="true" /></a></div>
-      <div className="journal-intro"><p>I write software and build things with electronics.</p><a href="#projects" className="journal-link">Explore projects <ArrowDown aria-hidden="true" /></a></div>
-    </section>
-    <ProjectIndex projects={projects} />
+    <PhotoHero projects={projects} />
     <SelectedWork projects={projects} />
     <RecentWriting posts={posts} />
     <section className="landing-background" aria-labelledby="background-title">
