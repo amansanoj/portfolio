@@ -1,5 +1,6 @@
 import { hydrateRoot, createRoot } from 'react-dom/client';
 import { App } from './App';
+import 'virtual:journal-brand.css';
 import './styles.css';
 import './landing.css';
 const root=document.getElementById('root')!;
