@@ -303,3 +303,23 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
     from { opacity: 0; transform: translateY(14px) scale(.994); }
   }
 }
+
+/* Give live previews the same canvas as the landing stage. Prose keeps its own measure. */
+main:has(> .journal-page) {
+  width: calc(100% - 2 * var(--journal-gutter));
+  max-width: min(75rem, var(--journal-width));
+  padding-inline: 0;
+}
+@media (min-width: 960px) {
+  .case-study .case-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+    column-gap: 5vw;
+    max-width: none;
+    align-items: end;
+  }
+  .case-heading > :is(a,p,h1) { grid-column: 1; justify-self: start; }
+  .case-heading .case-introduction { grid-area: 2 / 2 / 4 / 3; }
+  .case-heading .case-introduction p { font-size: clamp(1.125rem,1.55vw,1.4rem); }
+  .case-heading h1 { text-wrap: balance; font-size: clamp(4rem,6.4vw,6rem); }
+}
