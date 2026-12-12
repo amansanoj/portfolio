@@ -23,10 +23,10 @@ export function JournalHeader({ path }: { path: string }) {
   </header>;
 }
 
-export function JournalFooter() {
+export function JournalFooter({ home }: { home: boolean }) {
   return <footer className="journal-footer">
     <span>© <span id="year">{new Date().getUTCFullYear()}</span> Aman Sanoj</span>
-    <a href="mailto:me@amansanoj.com">me@amansanoj.com</a>
+    {!home && <a href="mailto:me@amansanoj.com">me@amansanoj.com</a>}
     <a href="#top">Back to Top</a>
   </footer>;
 }
