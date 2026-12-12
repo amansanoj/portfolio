@@ -24,6 +24,9 @@ for(const width of [390,1440])test(`theme, hydration, dialog, blog and 404 at ${
  await page.getByRole('button',{name:/Enlarge image/}).first().click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
  await dialog.locator('img').first().evaluate(async(image:HTMLImageElement)=>image.decode());const lens=dialog.getByRole('region',{name:/Magnify:/});await lens.hover();await expect(lens.locator('img')).toHaveCount(2);await lens.focus();await page.keyboard.press('ArrowRight');await expect(lens.locator('[style*="scale(1.3)"]')).toHaveCount(1);await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
  await page.goto('/blog/');const links=page.locator('main h2 a');expect(await links.count()).toBeGreaterThan(0);await links.first().click();await expect(page.locator('.post-body')).toBeVisible();await expect(page.locator('.reading-progress')).toHaveCount(1);
+ // Changing the motion preference during a cross-document navigation revokes
+ // the opt-in and makes Chromium abort the transition before its first frame.
+ await page.evaluate(() => document.activeViewTransition?.finished);
  await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await expect(page.locator('.rough-annotation').first()).toBeAttached();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
  await page.goto('/404.html');await expect(page.getByRole('heading',{name:'Page Not Found'})).toBeVisible();await expect(page.locator('#main').getByRole('link',{name:'Home',exact:true})).toHaveAttribute('href','/');
