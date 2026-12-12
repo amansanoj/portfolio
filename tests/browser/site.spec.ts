@@ -24,6 +24,9 @@ for(const width of [390,1440])test(`theme, hydration, dialog, blog and 404 at ${
  await page.getByRole('button',{name:/Enlarge image/}).first().click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
  await dialog.locator('img').first().evaluate(async(image:HTMLImageElement)=>image.decode());const lens=dialog.getByRole('region',{name:/Magnify:/});await lens.hover();await expect(lens.locator('img')).toHaveCount(2);await lens.focus();await page.keyboard.press('ArrowRight');await expect(lens.locator('[style*="scale(1.3)"]')).toHaveCount(1);await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
  await page.goto('/blog/');const links=page.locator('main h2 a');expect(await links.count()).toBeGreaterThan(0);await links.first().click();await expect(page.locator('.post-body')).toBeVisible();await expect(page.locator('.reading-progress')).toHaveCount(1);
+ // Changing the motion preference during a cross-document navigation revokes
+ // the opt-in and makes Chromium abort the transition before its first frame.
+ await page.evaluate(() => document.activeViewTransition?.finished);
  await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await expect(page.locator('.rough-annotation').first()).toBeAttached();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
  await page.goto('/404.html');await expect(page.getByRole('heading',{name:'Page Not Found'})).toBeVisible();await expect(page.locator('#main').getByRole('link',{name:'Home',exact:true})).toHaveAttribute('href','/');
@@ -79,7 +82,8 @@ test('bottom blur remains unchanged while the theme wipe is in flight',async({pa
    return animation;
   };
  });
- await page.goto('/');await page.evaluate(()=>document.fonts.ready);
+ await page.goto('/blog/2026-11-09-the-emudhra-certificate-compromise-why-updating-your-browser-isnt-enough/');
+ await page.evaluate(()=>document.fonts.ready);
  await page.locator('main img').first().evaluate((image:HTMLImageElement)=>image.decode());
  await expect(page.locator('.bottom-blur')).toHaveClass(/is-visible/);
  const clip={x:0,y:744,width:1000,height:56};
@@ -98,7 +102,9 @@ test('bottom blur remains unchanged while the theme wipe is in flight',async({pa
 });
 
 test('bottom blur fades continuously toward the footer and reverses on scroll up',async({page})=>{
- await page.setViewportSize({width:1000,height:800});await page.goto('/');
+ await page.setViewportSize({width:1000,height:800});await page.goto('/projects/macro-pad/');
+ await expect(page.locator('.bottom-blur')).toHaveClass(/is-visible/);
+ await page.evaluate(()=>document.fonts.ready);
  const strength=()=>page.locator('.bottom-blur > div').first().evaluate(element=>Number(getComputedStyle(element).opacity));
  const scrollToFraction=async(fraction:number)=>{
   await page.evaluate(fraction=>{const footer=document.querySelector('footer')!;const rect=footer.getBoundingClientRect();const distance=Math.min(300,rect.height+100);const target=innerHeight-rect.height+distance*fraction;scrollTo({top:scrollY+rect.top-target,behavior:'instant'});},fraction);
@@ -410,6 +416,9 @@ test('direct route loads hydrate the original heading and activate delayed featu
       await page.unroute('**/assets/*.js');
       // The server renders the light theme control and the client reconciles it after hydration.
       await expect(page.locator('#theme')).toHaveAttribute('aria-label', /Theme: dark/);
+      const reading = path.startsWith('/blog/') && path !== '/blog/'
+        || path.startsWith('/projects/') && path !== '/projects/';
+      await expect(page.locator('.bottom-blur')).toHaveCount(reading ? 1 : 0);
       if (path === '/') {
         await expect(page.getByRole('button', { name: 'Pause technology strip' })).toBeAttached();
       } else if (path === '/projects/') {

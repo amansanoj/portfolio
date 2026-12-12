@@ -1,6 +1,6 @@
 .journal-page:is(.project-collection, .case-study) {
   padding-top: clamp(1rem, 3vw, 2.75rem);
-  --project-radius: clamp(12px, 1.35vw, 20px);
+  --project-radius: var(--media-radius);
 }
 .project-collection .collection-heading {
   border: 0;
@@ -10,7 +10,7 @@
 .project-collection .collection-heading h1,
 .case-study .case-heading h1 {
   font-family: var(--font-display);
-  letter-spacing: -.045em;
+  letter-spacing: var(--display-space);
 }
 
 .project-options {
@@ -59,7 +59,7 @@
 }
 .project-collection .project-register .post-entry h2 {
   font: 600 clamp(1.22rem, 2vw, 1.75rem)/1.16 var(--font-display);
-  letter-spacing: -.025em;
+  letter-spacing: var(--title-space);
   margin: 0;
   grid-column: 2;
 }
@@ -103,7 +103,7 @@
 .project-reveal h3 a {
   font-family: var(--font-display);
   text-decoration: none;
-  letter-spacing: -.03em;
+  letter-spacing: var(--title-space);
 }
 .project-reveal h3 a:hover { color: var(--secondary); }
 .project-reveal h3 svg { font-size: .65em; }
