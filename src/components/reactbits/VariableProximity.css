@@ -1,0 +1,21 @@
+.proximity-word { white-space: nowrap; }
+.proximity-word i {
+  display: inline-block;
+  position: relative;
+  font-style: normal;
+  font-weight: 550;
+}
+.proximity-word i::before { content: attr(data-letter); visibility: hidden; user-select: none; }
+.proximity-word b {
+  position: absolute; inset: 0;
+  display: block;
+  font-weight: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+
+  .proximity-word b {
+    font-weight: calc(550 + 150 * var(--near, 0));
+    transform: translateY(calc(-.055em * var(--near, 0)));
+    transition: font-weight 200ms ease-out, transform 250ms cubic-bezier(.2,.8,.2,1);
+  }
+}

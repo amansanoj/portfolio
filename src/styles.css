@@ -291,3 +291,15 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
   .site-shell > .journal-footer { gap: 0 16px; }
   .journal-footer > span { width: 100%; }
 }
+
+/* Native same-origin navigation keeps normal history and anchor behaviour. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  html:not([data-magicui-theme-vt]) .journal-header { view-transition-name: masthead; }
+  html:not([data-magicui-theme-vt])::view-transition-new(root) {
+    animation: page-arrive 340ms cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes page-arrive {
+    from { opacity: 0; transform: translateY(14px) scale(.994); }
+  }
+}
