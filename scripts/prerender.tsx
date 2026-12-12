@@ -1,7 +1,11 @@
 import { renderToString } from 'react-dom/server';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { App, posts, projects, route } from '../src/App';
-const template=await readFile('dist/index.html','utf8');
+// Apply the persisted theme before paint without a blocking network request.
+const theme = await readFile('dist/theme-init.js', 'utf8');
+const template = (await readFile('dist/index.html', 'utf8'))
+  .replace('<script src="/theme-init.js"></script>', () => `<script>${theme}</script>`)
+  .replace('<script type="module"', '<script type="module" fetchpriority="low"');
 const origin='https://amansanoj.com';
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 for(const path of ['/','/about/','/blog/','/projects/','/404.html',...projects.map(p=>`/projects/${p.slug}/`),...posts.map(p=>`/blog/${p.slug}/`)]){

@@ -21,7 +21,7 @@ export function About({ projects }: { projects: Project[] }) {
           <span>{project.summary}</span>
           <div className="workbench-selector" role="group" aria-label="Workbench photographs">
             {workbench.map((entry, index) => <button key={entry.slug} type="button"
-              aria-label={`Show ${entry.title}`} aria-pressed={index === selected}
+              aria-label={`${String(index + 1).padStart(2, '0')} Show ${entry.title}`} aria-pressed={index === selected}
               onClick={() => setSelected(index)}>{String(index + 1).padStart(2, '0')}</button>)}
           </div>
         </figcaption>

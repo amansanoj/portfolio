@@ -9,7 +9,7 @@ const destinations = [
 
 export function JournalHeader({ path }: { path: string }) {
   return <header id="top" className="journal-header">
-    <a className="home" href="/" aria-label="Aman Sanoj, home">
+    <a className="home" href="/" aria-label="as. Aman Sanoj, home">
       <span className="journal-monogram" aria-hidden="true">as.</span>
       <span>Aman Sanoj</span>
     </a>
