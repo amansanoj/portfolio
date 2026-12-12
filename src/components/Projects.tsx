@@ -64,7 +64,7 @@ export function ProjectPage({ project, projects }: { project: Project; projects:
       <a className="journal-back" href="/projects/">All Projects</a>
       <p className="journal-meta">{project.kind}</p>
       <h1>{project.title}</h1>
-      {opening && <div className="case-introduction"><HtmlContent html={opening[1]} highlight={false}/></div>}
+      {opening && <div className="case-introduction"><HtmlContent html={opening[1]} blog/></div>}
     </div>
     {project.media && <ScrollExpand><figure className="case-hero">
       <MediaPreview entry={project} variant="feature" enlarge eager sizes="(max-width: 1200px) 100vw, 1160px" className="project-cover"/>
