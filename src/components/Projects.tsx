@@ -1,36 +1,55 @@
-import { HeadingShine } from './reactbits/HeadingShine';
 import type { Project } from '../types';
-import { SplitText } from './reactbits/TextEffects';
+import { EntryNavigation } from './EntryNavigation';
 import { HtmlContent } from './HtmlContent';
-import { ViewableImage } from './ImageViewer';
+import { MediaPreview } from './MediaPreview';
 
-export function ProjectDirectory({projects}:{projects:Project[]}) {
-  return <>
-    <div className="blog-intro"><h1><HeadingShine>Projects</HeadingShine></h1><p>Apps, web services, and hardware projects.</p></div>
-    <ul className="post-list project-list">{projects.map(project=><ProjectPreview key={project.slug} project={project}/>)}</ul>
-  </>;
-}
+const directorySizes = '(max-width: 650px) 100vw, (max-width: 1200px) 48vw, 560px';
 
-export function ProjectPage({project}:{project:Project}) {
-  return <article className="project-detail">
-    <div className="blog-intro"><a href="/projects/">All Projects</a><h1><HeadingShine>{project.title}</HeadingShine></h1>
-      {project.stack.length>0&&<p className="project-stack">{project.stack.join(' · ')}</p>}
-      {project.period&&<p className="project-period">{project.period}</p>}
-      {project.links.length>0&&<div className="links project-resources">{project.links.map(link=><a key={link.url} href={link.url}>{link.label}</a>)}</div>}
+export function ProjectDirectory({ projects }: { projects: Project[] }) {
+  return <section className="project-collection journal-page">
+    <div className="collection-heading">
+      <h1>Projects</h1>
+      <p>Native apps, web services, and the hardware that connects them.</p>
     </div>
-    {project.cover&&<ViewableImage className="post-cover project-cover" src={`/projects/${project.slug}/${project.cover}`} width={project.dimensions?.width} height={project.dimensions?.height} alt={`${project.title} - cover image`} fetchPriority="high"/>}
-    <div className="post-body project-body"><HtmlContent html={project.content} blog/></div>
-    <nav className="post-navigation" aria-label="Project navigation"><a href="/projects/">All Projects</a></nav>
-  </article>;
+    <ul className="project-gallery">
+      {projects.map((project, index) => <li key={project.slug} className="project-plate post-entry">
+        <figure>
+          <MediaPreview entry={project} eager={index === 0} enlarge sizes={directorySizes}/>
+        </figure>
+        <div className="project-plate-text">
+          <p className="journal-meta">{project.kind}</p>
+          <h2><a href={`/projects/${project.slug}/`}>{project.title}</a></h2>
+          <p className="post-summary">{project.summary}</p>
+          <p className="project-plate-stack">{project.stack.slice(0, 3).join(' / ')}</p>
+        </div>
+      </li>)}
+    </ul>
+  </section>;
 }
 
-export function ProjectPreview({project,headingLevel=2}:{project:Project;headingLevel?:2|3}) {
-  const Heading=headingLevel===3?'h3':'h2';
-  return <li className={`post-entry${project.cover?' has-cover':''}`}>
-      {project.cover&&<ViewableImage thumbnail className="post-cover-preview" src={`/projects/${project.slug}/thumbnail.webp`} fullSrc={`/projects/${project.slug}/${project.cover}`} width={project.dimensions?.thumbnailWidth} height={project.dimensions?.thumbnailHeight} alt={`${project.title} - cover image`} loading="lazy"/>}
-      <div className="post-entry-text"><div className="post-entry-heading">
-        {project.kind&&<p className="project-kind">{project.kind}</p>}
-        <Heading><a href={`/projects/${project.slug}/`}><SplitText>{project.title}</SplitText></a></Heading>
-      </div><p className="post-summary">{project.summary}</p></div>
-    </li>;
+export function ProjectPage({ project, projects }: { project: Project; projects: Project[] }) {
+  const opening = project.content.match(/^\s*(<p>[\s\S]*?<\/p>)/);
+  const body = opening ? project.content.slice(opening[0].length) : project.content;
+  return <article className="case-study journal-page">
+    <div className="case-heading">
+      <a className="journal-back" href="/projects/">All Projects</a>
+      <p className="journal-meta">{project.kind}</p>
+      <h1>{project.title}</h1>
+      {opening && <div className="case-introduction"><HtmlContent html={opening[1]} highlight={false}/></div>}
+    </div>
+    <figure className="case-hero">
+      <MediaPreview entry={project} variant="feature" enlarge eager sizes="(max-width: 1200px) 100vw, 1160px" className="project-cover"/>
+    </figure>
+    <div className="case-layout">
+      <aside className="case-facts" aria-label="Project details">
+        <dl>
+          {project.period && <><dt>Period</dt><dd>{project.period}</dd></>}
+          {project.stack.length > 0 && <><dt>Built with</dt><dd>{project.stack.join(', ')}</dd></>}
+          {project.links.length > 0 && <><dt>Resources</dt><dd className="project-resources">{project.links.map(link => <a key={link.url} href={link.url}>{link.label}</a>)}</dd></>}
+        </dl>
+      </aside>
+      <div className="post-body project-body"><HtmlContent html={body} blog/></div>
+    </div>
+    <EntryNavigation entries={projects} slug={project.slug} section="projects"/>
+  </article>;
 }
