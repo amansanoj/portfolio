@@ -102,3 +102,33 @@
   .article-index-entry:not(:first-child) .post-byline span { display: block; border: 0; padding: 0; }
   .entry-navigation { grid-template-columns: 1fr; }
 }
+
+.about-page .about-intro {
+  display: grid;
+  grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr);
+  gap: clamp(20px,5vw,80px);
+  align-items: center;
+  padding: 0 0 clamp(30px,5vw,72px);
+}
+.about-opening .about-kicker { font-size: .92rem; margin-bottom: 1.25rem; color: var(--muted-foreground); }
+.about-opening h1 { font-size: clamp(2.7rem,5.15vw,5.4rem); line-height: 1.025; letter-spacing: -.057em; }
+.about-opening .about-lead { max-width: 53ch; font-size: clamp(1.02rem,1.65vw,1.32rem); line-height: 1.57; margin: 1.35rem 0 0; }
+.about-feature figcaption { margin-top: .7rem; display: grid; gap: .2rem; }
+.about-feature figcaption a { width: fit-content; color: var(--primary); }
+.about-feature figcaption span { font-size: .86rem; color: var(--muted-foreground); }
+.about-page .about-content { max-width: 980px; padding-bottom: 0; }
+.about-page .about-content > section { border-top: 1px solid var(--border); grid-template-columns: minmax(145px,.4fr) minmax(0,1fr); gap: clamp(18px,5vw,72px); padding: clamp(24px,3.7vw,46px) 0; }
+.about-page .about-content h2 { font-size: clamp(1.3rem,2vw,1.85rem); color: var(--primary); letter-spacing: -.035em; }
+.about-page .about-content p { font-size: 1.04rem; line-height: 1.72; }
+.about-page .about-content h3 { font-size: clamp(1.15rem,2vw,1.6rem); }
+.not-found.journal-page { min-height: min(68svh, 720px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(20px,5vw,80px); text-align: left; }
+.not-found .fuzzy-error { margin: 0; min-width: 0; }
+.not-found.journal-page h1 { font-size: clamp(2.6rem,5.4vw,5.25rem); }
+.not-found .not-found-copy { border-top: 1px solid var(--foreground); padding-top: 1.5rem; }
+.not-found .not-found-copy .links { justify-content: start; }
+@media (max-width: 740px) {
+  .about-page .about-intro, .not-found.journal-page { grid-template-columns: 1fr; }
+  .about-page .about-feature { max-width: 520px; }
+  .about-page .about-content > section { grid-template-columns: 1fr; gap: .75rem; }
+  .not-found.journal-page { align-content: center; }
+}

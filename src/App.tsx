@@ -18,7 +18,7 @@ export function App({path}:{path:string}) {
  return <ImageViewerProvider><div className="site-shell"><a className="skip" href="#main">Skip to Content</a><JournalHeader path={path}/>
  <main id="main">
  {page.home ? <Home projects={projects} posts={posts}/>
-   : page.about ? <About/>
+   : page.about ? <About projects={projects}/>
    : page.projectList ? <ProjectDirectory projects={projects}/>
    : page.project ? <ProjectPage project={page.project} projects={projects}/>
    : page.list ? <BlogDirectory posts={posts}/>

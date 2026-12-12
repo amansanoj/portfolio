@@ -15,3 +15,16 @@ test('code can be copied using the keyboard', async ({ browser }) => {
     await context.close();
   }
 });
+
+test('adjacent project and article links follow collection order', async ({ page }) => {
+  await page.goto('/projects/macro-pad/');
+  const nextProject = page.getByRole('navigation', { name: 'Project navigation' }).getByRole('link', { name: 'Next project Tether' });
+  await nextProject.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/projects\/tether\/$/);
+  await expect(page.getByRole('link', { name: 'Previous project Macro Pad' })).toHaveAttribute('href', '/projects/macro-pad/');
+
+  await page.goto('/blog/2026-11-09-the-emudhra-certificate-compromise-why-updating-your-browser-isnt-enough/');
+  await page.getByRole('link', { name: 'Older article A Daily Coding Routine with NeetCode' }).click();
+  await expect(page.locator('h1')).toHaveText('A Daily Coding Routine with NeetCode');
+});
