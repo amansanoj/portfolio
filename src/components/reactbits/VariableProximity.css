@@ -15,8 +15,12 @@
 @media (prefers-reduced-motion: no-preference) {
 
   .proximity-word b {
-    font-weight: calc(530 + 110 * var(--near, 0));
-    transform: translateY(calc(-.055em * var(--near, 0)));
-    transition: font-weight 200ms ease-out, transform 250ms cubic-bezier(.2,.8,.2,1);
+    font-weight: calc(530 + 90 * var(--near, 0));
+    transform: translateY(calc(-.044em * var(--near, 0)));
+    transition: font-weight var(--micro) ease-out, transform var(--standard) var(--spring-out);
+    animation: name-in var(--expressive) var(--ease-out) calc(var(--order) * 14ms) backwards;
+  }
+  @keyframes name-in {
+    from { translate: 0 .085em; opacity: .72 }
   }
 }

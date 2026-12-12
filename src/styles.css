@@ -205,7 +205,7 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
 .not-found { text-align: center; }
 .not-found .links { justify-content: center; }
 .not-found > p { margin-inline: auto; }
-.split-word { display: inline-block; transition: transform 240ms cubic-bezier(.2,.8,.2,1); transition-delay: var(--word-delay); }
+.split-word { display: inline-block; transition: transform var(--micro) var(--ease-out); transition-delay: var(--word-delay); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
  a:hover .split-word, a:focus-visible .split-word { transform: translateY(-2px); }
 }
@@ -217,6 +217,12 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
   --display-space: -.024em;
   --title-space: -.014em;
   --media-radius: clamp(10px, 1.15vw, 16px);
+  --immediate: 110ms;
+  --micro: 190ms;
+  --standard: 320ms;
+  --expressive: 480ms;
+  --enter: 560ms;
+  --spring-out: cubic-bezier(.2,1.32,.36,1);
   --ease-out: cubic-bezier(.22,.75,.22,1);
   --focus: 2px solid var(--secondary);
   --journal-gutter: clamp(1.125rem, 5.6vw, 6rem);
@@ -256,10 +262,10 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
   @view-transition { navigation: auto; }
   html:not([data-magicui-theme-vt]) .journal-header { view-transition-name: masthead; }
   html:not([data-magicui-theme-vt])::view-transition-new(root) {
-    animation: page-arrive 340ms cubic-bezier(.2,.8,.2,1) both;
+    animation: page-arrive var(--standard) var(--ease-out) both;
   }
   @keyframes page-arrive {
-    from { opacity: 0; transform: translateY(14px) scale(.994); }
+    from { opacity: 0; transform: translateY(7px); }
   }
 }
 
@@ -288,7 +294,7 @@ main:has(> .journal-page) {
     view-transition-name: var(--project-transition, none);
   }
   html:not([data-magicui-theme-vt])::view-transition-group(*) {
-    animation-duration: 420ms;
-    animation-timing-function: cubic-bezier(.22,.75,.18,1);
+    animation-duration: var(--expressive);
+    animation-timing-function: var(--ease-out);
   }
 }

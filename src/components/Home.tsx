@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
 
 import { LanguageLoop } from './LanguageLoop';
@@ -19,18 +19,58 @@ const selected = [
 
 function SelectedWork({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState<string>(selected[0][0]);
+  const [preview, setPreview] = useState({ slug: active, direction: 'down' });
+  const list = useRef<HTMLDivElement>(null);
+  const request = useRef(0);
+
+  useEffect(() => {
+    const index = list.current!;
+    const label = index.querySelector<HTMLElement>('[data-active=true] div');
+    if (!label) return;
+    function align() {
+      const row = label!.getBoundingClientRect();
+      index.style.setProperty('--rail-y', row.top - index.getBoundingClientRect().top + 'px');
+      index.style.setProperty('--rail-height', row.height + 'px');
+    }
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(index);
+    observer.observe(label);
+    return () => observer.disconnect();
+  }, [active]);
+
+  function choose(slug: string, link: HTMLAnchorElement) {
+    const id = ++request.current;
+    setActive(slug);
+    const image = link.querySelector('img');
+    if (!image || slug === preview.slug) return;
+    const reveal = () => {
+      if (id !== request.current) return;
+      setPreview(last => ({
+        slug, direction: selected.findIndex(([key]) => key === slug) >
+          selected.findIndex(([key]) => key === last.slug) ? 'down' : 'up',
+      }));
+    };
+    // Keep the last complete photo until the requested one can be painted.
+    if (image.complete && image.naturalWidth) reveal();
+    else {
+      image.loading = 'eager';
+      image.decode().then(reveal, () => { if (image.naturalWidth) reveal(); });
+    }
+  }
   return <section id="projects" className="landing-work" aria-labelledby="projects-title">
     <div className="journal-section-heading">
       <h2 id="projects-title">Selected builds</h2>
       <a className="journal-link" href="/projects/">All Projects <ArrowRight aria-hidden="true" /></a>
     </div>
-    <div className="build-index">
+    <div className="build-index" ref={list} data-direction={preview.direction}>
       {selected.map(([slug, description]) => {
         const project = projects.find(item => item.slug === slug);
         if (!project) return null;
         return <a key={slug} href={`/projects/${slug}/`} className="build-entry"
-          data-active={slug === active} onFocus={() => setActive(slug)}
-          onPointerEnter={event => { if (event.pointerType !== 'touch') setActive(slug); }}>
+          data-active={slug === active} data-preview={slug === preview.slug}
+          onFocus={event => choose(slug, event.currentTarget)}
+          onPointerEnter={event => { if (event.pointerType !== 'touch') choose(slug, event.currentTarget); }}>
           <span className="build-picture" aria-hidden="true" style={projectTransition(project)}>
             <MediaPreview entry={project} variant="feature" sizes="(max-width: 760px) 28vw, (max-width: 1440px) 48vw, 680px" />
           </span>

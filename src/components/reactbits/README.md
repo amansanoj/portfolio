@@ -16,3 +16,23 @@ The homepage uses the original user-supplied [LogoLoop](https://github.com/David
 ## Case-study media
 
 ScrollExpand adapts the upstream clip-path and smoothstep media zoom to native document scroll. The figure keeps its intrinsic layout and full-resolution viewer. Intersection observation suspends offscreen work, and reduced motion renders the complete image. [Source](https://github.com/DavidHDev/react-bits/tree/main/src/ts-default/Animations/ScrollExpand)
+
+## Homepage motion
+
+Orbit keeps a continuous position measured in slide spacings. The spring in
+`useOrbit.ts` carries release velocity across interruptions. Only the displayed
+offsets wrap. `--slot` supplies perspective, scale and shading with the same
+geometry before and after hydration. The CSS pitch and pointer pitch are both
+88% of one image width.
+
+The pointer light combines ideas from React Bits
+[Dot Grid](https://github.com/DavidHDev/react-bits/tree/main/src/ts-default/Backgrounds/DotGrid)
+and [Magnet](https://github.com/DavidHDev/react-bits/tree/main/src/ts-default/Animations/Magnet).
+The implementation uses a masked CSS grid and bounded displacement on the
+primary action and gallery controls. It does not run a canvas animation.
+LogoLoop's smoothing and glide constants are tuned for the slower strip.
+
+The homepage uses the timing variables in `styles.css` for press feedback,
+hover, masked previews and entrances. Reduced motion keeps direct selection
+and a scrollable static logo list. The build preview changes only when the
+requested image is ready. A later selection invalidates pending image decodes.
