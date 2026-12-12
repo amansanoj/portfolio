@@ -1,5 +1,5 @@
 // Adapted from DavidHDev/react-bits, TextAnimations/VariableProximity (see shared license).
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react';
 import './VariableProximity.css';
 
 export function VariableProximity({ text }: { text: string }) {
@@ -32,7 +32,7 @@ export function VariableProximity({ text }: { text: string }) {
       }}>
       {text.split(' ').map((word, index) => (
         <span key={index}>{index > 0 && ' '}<span className="proximity-word">
-          {Array.from(word, (letter, i) => <i key={i} data-letter={letter}><b>{letter}</b></i>)}
+          {Array.from(word, (letter, i) => <i key={i} data-letter={letter}><b style={{ '--order': index * 4 + i } as CSSProperties}>{letter}</b></i>)}
         </span></span>
       ))}
     </span>

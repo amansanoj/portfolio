@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useAtmosphere } from './useAtmosphere';
+import { useOrbit } from './useOrbit';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, GithubLogo, LinkedinLogo } from '@phosphor-icons/react';
 import type { Project } from '../types';
 import { VariableProximity } from './reactbits/VariableProximity';
@@ -8,14 +9,13 @@ const sequence = ['cardputer-now-playing', 'neon-os', 'tether', 'terminal-portfo
 
 export function Orbit({ projects }: { projects: Project[] }) {
   const slides = sequence.flatMap(slug => projects.filter(p => p.slug === slug && p.media));
-  const [index, select] = useState(0);
-  const origin = useRef<{ x: number; y: number; time: number; width: number; reduced: boolean } | null>(null);
-  const dragged = useRef(false);
+  const light = useAtmosphere();
   const count = slides.length;
+  const { index, track, dragged, move, handlers } = useOrbit(count);
   const current = slides[index];
-  const move = (delta: number) => select(i => (i + delta + count) % count);
 
   return <section className="orbit" aria-labelledby="name">
+    <span className="orbit-light" aria-hidden="true" ref={light}/>
     <h1 id="name" aria-label="Aman Sanoj"><VariableProximity text="Aman Sanoj"/></h1>
     <p>I write software and build things with electronics.</p>
     <div className="orbit-links">
@@ -35,45 +35,7 @@ export function Orbit({ projects }: { projects: Project[] }) {
         if (e.target instanceof HTMLAnchorElement) e.currentTarget.querySelector<HTMLElement>('.orbit-track')?.focus();
       }}>
       <div className="orbit-track" tabIndex={0} role="group" aria-label="Browse projects with the arrow keys"
-        onPointerDown={e => {
-          if (!e.isPrimary || e.button !== 0) return;
-          dragged.current = false;
-          origin.current = {
-            x: e.clientX, y: e.clientY, time: e.timeStamp,
-            width: e.currentTarget.querySelector<HTMLElement>('.orbit-slide')!.offsetWidth,
-            reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
-          };
-        }}
-        onPointerMove={e => {
-          const start = origin.current;
-          if (!start || !e.isPrimary || !e.buttons) return;
-          const dx = e.clientX - start.x;
-          if (!dragged.current) {
-            if (Math.abs(dx) < 7 || Math.abs(dx) <= Math.abs(e.clientY - start.y)) return;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            dragged.current = true;
-          }
-          if (!start.reduced) {
-            const progress = Math.max(-1, Math.min(1, dx / (start.width * .88)));
-            e.currentTarget.style.setProperty('--swipe', String(progress));
-          }
-        }}
-        onPointerCancel={e => {
-          origin.current = null;
-          e.currentTarget.style.removeProperty('--swipe');
-        }}
-        onPointerUp={e => {
-          const start = origin.current;
-          if (!start || !e.isPrimary) return;
-          const dx = e.clientX - start.x;
-          const distance = Math.abs(dx);
-          const flick = distance > 20 && distance / Math.max(1, e.timeStamp - start.time) > .45;
-          if (dragged.current && (flick || distance > Math.min(64, start.width * .16))) {
-            move(dx < 0 ? 1 : -1);
-          }
-          origin.current = null;
-          e.currentTarget.style.removeProperty('--swipe');
-        }}
+        ref={track} {...handlers}
         onClickCapture={e => {
           if (dragged.current && e.detail) { e.preventDefault(); e.stopPropagation(); }
         }}>
@@ -82,8 +44,15 @@ export function Orbit({ projects }: { projects: Project[] }) {
           const offset = (i - index + half + count) % count - half;
           const photo = <MediaPreview entry={project} variant="feature" sizes="(max-width: 700px) 75vw, (max-width: 900px) 46vw, (max-width: 1500px) 35vw, 540px" eager={!offset}/>;
           return <div className="orbit-slide" key={project.slug} data-position={offset} inert={Math.abs(offset) > 1} onDragStart={e => e.preventDefault()}>
-            {offset ? <button type="button" tabIndex={-1} aria-label={'Show ' + project.title} onClick={() => select(i)}>{photo}</button>
-              : <a className="orbit-active" style={projectTransition(project)} href={`/projects/${project.slug}/`} aria-label={project.title}>{photo}</a>}
+            <a href={`/projects/${project.slug}/`} tabIndex={offset ? -1 : 0}
+              className={offset ? 'orbit-neighbor' : 'orbit-active'} style={projectTransition(project)}
+              aria-label={offset ? 'Show ' + project.title : project.title}
+              onClick={e => {
+                if (offset && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                  e.preventDefault();
+                  move(offset);
+                }
+              }}>{photo}</a>
           </div>;
         })}
       </div>
