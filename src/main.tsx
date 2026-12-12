@@ -11,6 +11,9 @@ import './landing.css';
 import './orbit.css';
 
 const root = document.getElementById('root')!;
-const app = await loadApp(window.location.pathname);
-if (root.hasChildNodes()) hydrateRoot(root, app);
-else createRoot(root).render(app);
+// Route chunks can import shared bindings from this entry. Finish evaluating
+// the entry before waiting on them to avoid an async module cycle.
+loadApp(window.location.pathname).then(app => {
+  if (root.hasChildNodes()) hydrateRoot(root, app);
+  else createRoot(root).render(app);
+});
