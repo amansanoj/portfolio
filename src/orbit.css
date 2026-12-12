@@ -96,3 +96,8 @@
   .orbit { padding-top: 22px }
   .orbit-gallery { margin-top: 28px }
 }
+@media (max-width: 365px) {
+  .orbit-links { gap: 6px }
+  .orbit-links a:first-child { padding-inline: 12px; gap: 8px; font-size: 14px }
+  .orbit-controls span { width: 184px; font-size: 13px }
+}

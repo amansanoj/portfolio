@@ -249,7 +249,8 @@ test('case study and article covers open the full-resolution original with keybo
       await page.keyboard.press('Enter');
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
-      const original = dialog.locator('img').first();
+      // Wait for the lazy lens to replace its temporary Suspense image.
+      const original = dialog.locator('.viewer-lens-surface img').first();
       await expect(original).toHaveAttribute('src', new RegExp(path + 'cover\\.(jpg|png|webp)$'));
       await original.evaluate((element: HTMLImageElement) => element.decode());
       const ratios = await original.evaluate((element: HTMLImageElement) => {
