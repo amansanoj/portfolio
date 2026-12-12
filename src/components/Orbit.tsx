@@ -54,7 +54,7 @@ export function Orbit({ projects }: { projects: Project[] }) {
             dragged.current = true;
           }
           if (!start.reduced) {
-            const progress = Math.max(-1, Math.min(1, dx / (start.width * .94)));
+            const progress = Math.max(-1, Math.min(1, dx / (start.width * .88)));
             e.currentTarget.style.setProperty('--swipe', String(progress));
           }
         }}
@@ -80,7 +80,7 @@ export function Orbit({ projects }: { projects: Project[] }) {
         {slides.map((project, i) => {
           const half = Math.floor(count / 2);
           const offset = (i - index + half + count) % count - half;
-          const photo = <MediaPreview entry={project} variant="feature" sizes="(max-width: 700px) 74vw, (max-width: 900px) 48vw, (max-width: 1500px) 35vw, 540px" eager={!offset}/>;
+          const photo = <MediaPreview entry={project} variant="feature" sizes="(max-width: 700px) 75vw, (max-width: 900px) 46vw, (max-width: 1500px) 35vw, 540px" eager={!offset}/>;
           return <div className="orbit-slide" key={project.slug} data-position={offset} inert={Math.abs(offset) > 1} onDragStart={e => e.preventDefault()}>
             {offset ? <button type="button" tabIndex={-1} aria-label={'Show ' + project.title} onClick={() => select(i)}>{photo}</button>
               : <a className="orbit-active" style={projectTransition(project)} href={`/projects/${project.slug}/`} aria-label={project.title}>{photo}</a>}

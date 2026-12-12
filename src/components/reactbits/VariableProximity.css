@@ -1,10 +1,10 @@
-.proximity { letter-spacing: -.051em; word-spacing: .04em; }
+.proximity { letter-spacing: var(--display-space); word-spacing: .02em; }
 .proximity-word { white-space: nowrap; }
 .proximity-word i {
   display: inline-block;
   position: relative;
   font-style: normal;
-  font-weight: 550;
+  font-weight: 530;
 }
 .proximity-word i::before { content: attr(data-letter); visibility: hidden; user-select: none; }
 .proximity-word b {
@@ -15,7 +15,7 @@
 @media (prefers-reduced-motion: no-preference) {
 
   .proximity-word b {
-    font-weight: calc(550 + 150 * var(--near, 0));
+    font-weight: calc(530 + 110 * var(--near, 0));
     transform: translateY(calc(-.055em * var(--near, 0)));
     transition: font-weight 200ms ease-out, transform 250ms cubic-bezier(.2,.8,.2,1);
   }

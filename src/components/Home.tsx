@@ -51,7 +51,7 @@ function RecentWriting({ posts }: { posts: Post[] }) {
     <div className="landing-posts">
       {posts.slice(0, 3).map(post => <article key={post.slug}>
         <a className="journal-post-link" href={`/blog/${post.slug}/`}>
-          {post.media && <div className="journal-post-image"><MediaPreview entry={post} sizes="(max-width: 700px) min(26vw, 160px), 200px" /></div>}
+          {post.media && <div className="journal-post-image"><MediaPreview entry={post} sizes="(max-width: 700px) 24vw, 162px" /></div>}
           <div><time dateTime={post.date}>{formatDate.format(new Date(post.date))}</time><h3>{post.title}</h3></div>
         </a>
       </article>)}

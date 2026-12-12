@@ -11,7 +11,7 @@ const logos=languages.map(([title,icon])=>{
  const bounds = wideBounds[icon.slug] ?? [0, 0, 24, 24];
  // Match the visual weight of wide wordmarks to the neighboring square icons.
  const ratio = bounds[2] / bounds[3];
- const height = ratio > 2 ? .8 : 1;
+ const height = ratio > 2 ? .74 : ratio > 1.25 ? .94 : 1;
  return {title,node:<svg viewBox={bounds.join(' ')} style={{width: `${ratio * height}em`, height: `${height}em`}} fill="currentColor" role="img" aria-label={title}><title>{title}</title><path d={icon.path}/></svg>,hoverColor:'var(--secondary)'};
 });
 
@@ -32,12 +32,12 @@ export function LanguageLoop() {
           {logos.map(logo => <li key={logo.title}>{logo.node}</li>)}
         </ul>
       : <>
-          <LogoLoop logos={logos} speed={paused ? 0 : 25} direction="left" logoHeight={29}
-            gap={52} hoverSpeed={0} labels="hover" draggable fadeOut fadeOutWidth={.04}
+          <LogoLoop logos={logos} speed={paused ? 0 : 19} direction="left" logoHeight={27}
+            gap={46} hoverSpeed={0} labels="hover" draggable fadeOut fadeOutWidth={.075}
             intro={false} ariaLabel="Languages" />
           <button type="button" onClick={() => setPaused(value => !value)}
             aria-label={paused ? 'Resume technology strip' : 'Pause technology strip'}>
-            {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+            {paused ? <Play weight="fill" aria-hidden="true" /> : <Pause weight="fill" aria-hidden="true" />}
           </button>
         </>}
   </div>;
