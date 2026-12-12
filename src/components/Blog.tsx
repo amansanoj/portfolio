@@ -20,8 +20,8 @@ export function BlogDirectory({ posts }: { posts: Post[] }) {
       <p>Notes on security, software, and the things I learn while building.</p>
     </div>
     {posts.length ? <ul className="article-index">
-      {posts.map((post, index) => <li key={post.slug} className="article-index-entry post-entry">
-        <figure><MediaPreview entry={post} eager={index === 0} enlarge sizes={index === 0 ? '(max-width: 650px) 100vw, (max-width: 1200px) 55vw, 630px' : '(max-width: 650px) 105px, 230px'}/></figure>
+      {posts.map((post, index) => <li key={post.slug} className="article-index-entry post-entry" data-illustrated={Boolean(post.media)}>
+        {post.media && <figure><MediaPreview entry={post} eager={index === 0} enlarge sizes={index === 0 ? '(max-width: 650px) 100vw, (max-width: 1200px) 55vw, 630px' : '(max-width: 650px) 105px, 230px'}/></figure>}
         <div className="article-index-text">
           <PostByline post={post}/>
           <h2><a href={`/blog/${post.slug}/`}>{post.title}</a></h2>
@@ -39,9 +39,9 @@ export function PostPage({ post, posts }: { post: Post; posts: Post[] }) {
       <PostByline post={post}/>
       <h1>{post.title}</h1>
     </div>
-    <figure className="article-frontispiece">
+    {post.media && <figure className="article-frontispiece">
       <MediaPreview entry={post} variant="feature" eager enlarge sizes="(max-width: 1000px) 100vw, 900px"/>
-    </figure>
+    </figure>}
     <div className="post-body"><HtmlContent html={post.content} blog/></div>
     <EntryNavigation entries={posts} slug={post.slug} section="blog"/>
   </article>;

@@ -1,8 +1,13 @@
+import { useState } from 'react';
 import type { Project } from '../types';
 import { MediaPreview } from './MediaPreview';
 
 export function About({ projects }: { projects: Project[] }) {
-  const cardputer = projects.find(project => project.slug === 'cardputer-now-playing');
+  const workbench = ['cardputer-now-playing', 'macro-pad', 'neon-os']
+    .map(slug => projects.find(project => project.slug === slug))
+    .filter((project): project is Project => Boolean(project?.media?.original));
+  const [selected, setSelected] = useState(0);
+  const project = workbench[selected];
   return <article className="about-page journal-page">
     <div className="about-intro">
       <div className="about-opening">
@@ -10,10 +15,15 @@ export function About({ projects }: { projects: Project[] }) {
       <h1>I build software that connects to the physical world.</h1>
       <p className="about-lead">I’m Aman, a Computer Science student in Dubai. I work across native apps, web services, and embedded systems, with most of my current projects sitting somewhere between software and hardware.</p>
       </div>
-      {cardputer && <figure className="about-feature">
-        <MediaPreview entry={cardputer} eager enlarge sizes="(max-width: 740px) 95vw, (max-width: 1200px) 38vw, 460px"/>
-        <figcaption><a href={`/projects/${cardputer.slug}/`}>{cardputer.title}</a>
-          <span>An Apple Music controller for the M5Stack Cardputer-Adv.</span>
+      {project && <figure className="about-feature">
+        <MediaPreview key={project.slug} entry={project} eager enlarge sizes="(max-width: 740px) 95vw, (max-width: 1200px) 38vw, 460px"/>
+        <figcaption><a href={`/projects/${project.slug}/`}>{project.title}</a>
+          <span>{project.summary}</span>
+          <div className="workbench-selector" role="group" aria-label="Workbench photographs">
+            {workbench.map((entry, index) => <button key={entry.slug} type="button"
+              aria-label={`Show ${entry.title}`} aria-pressed={index === selected}
+              onClick={() => setSelected(index)}>{String(index + 1).padStart(2, '0')}</button>)}
+          </div>
         </figcaption>
       </figure>}
     </div>
