@@ -32,7 +32,7 @@ The GitHub Pages workflow syncs the published brand, checks TypeScript, runs the
 
 ## Art direction
 
-Add a full-resolution `cover.jpg`, `cover.png` or `cover.webp`. The original is available in the image viewer. The builder produces 16:10 WebP directory images at 384, 768 and 1200 pixels wide, 16:9 feature images at 640, 960 and 1440 pixels wide, and a 1200 × 630 sharing image for every entry. Posts and projects without a photograph receive deterministic illustrated covers.
+Add a full-resolution `cover.jpg`, `cover.png` or `cover.webp`. The original is available in the image viewer. The builder produces 16:10 WebP directory images at 384, 768 and 1200 pixels wide, 16:9 feature images at 640, 960 and 1440 pixels wide, and a 1200 × 630 sharing image from the supplied media. Entries without source imagery use a text-only layout. Their social cards share the portfolio’s NeonOS project photo.
 
 Optional `media.json` controls the preview composition:
 

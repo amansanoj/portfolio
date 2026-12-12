@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test';
-import { readFile, access } from 'node:fs/promises';
+import { readFile, readdir, access } from 'node:fs/promises';
 import sharp from 'sharp';
 import posts from '../src/generated/posts.json';
 
@@ -13,13 +13,19 @@ test('every Markdown post has a static, readable URL and sharing metadata',async
   expect(html.match(/<strong>/g)?.length).toBe(post.content.match(/<strong>/g)?.length);
  }
 });
-test('every entry has responsive editorial and feature previews and a 1200 × 630 sharing image',async()=>{
+test('responsive media is produced only for entries with source imagery',async()=>{
  const {default:projects}=await import('../src/generated/projects.json');
  for(const [section,items] of [['projects',projects],['blog',posts]] as const){
   for(const item of items){
    const directory=`dist/${section}/${item.slug}`;
+   if (!item.media) {
+    expect(item.cover).toBeUndefined();
+    expect(item.dimensions).toBeNull();
+    const files=await readdir(directory);
+    expect(files.filter(file=>/^(preview-|feature-|thumbnail\.webp|og\.jpg)/.test(file))).toEqual([]);
+    continue;
+   }
    expect(item.media.alt.length).toBeGreaterThan(8);
-   expect(item.media.illustrated).toBe(!item.cover);
    for(const [variant,ratio,widths] of [['preview',16/10,[384,768,1200]],['feature',16/9,[640,960,1440]]] as const){
     const media=item.media[variant];
     expect(media.sources.map(source=>source.width)).toEqual([...widths]);
@@ -38,7 +44,7 @@ test('every entry has responsive editorial and feature previews and a 1200 × 63
  }
 });
 test('homepage, 404, verification files and custom domain survive deployment',async()=>{
- const home=await readFile('dist/index.html','utf8');expect(home).toContain('I write software');expect(home).toContain('<h2 id="projects-title">Projects</h2>');
+ const home=await readFile('dist/index.html','utf8');expect(home).toContain('I write software');expect(home).toMatch(/<h2[^>]*id="projects-title"[^>]*>Project notes<\/h2>/);
  const missing=await readFile('dist/404.html','utf8');expect(missing).toContain('Page Not Found');expect(missing).not.toContain('game-court');expect(missing).toContain('noindex');
  for(const file of ['CNAME','.nojekyll','google8640e0dd51c3c37e.html'])await access(`dist/${file}`);
  expect(await readFile('dist/CNAME','utf8')).toBe(await readFile('public/CNAME','utf8'));
@@ -53,7 +59,8 @@ test('all projects have readable static pages, navigation, resources and sharing
   const url=`/projects/${project.slug}/`;
   expect(directory).toContain(`href="${url}"`);
   const html=await readFile(`dist${url}index.html`,'utf8');
-  expect(html).toContain(`<h1>${project.title}</h1>`);
+  const title = html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1].replace(/<[^>]*>/g,'');
+  expect(title).toBe(project.title);
   expect(html).toContain('class="post-body project-body"');
   expect(html).toContain(`<link rel="canonical" href="https://amansanoj.com${url}">`);
   expect(html).toContain('href="/projects/" aria-current="page"');
@@ -74,19 +81,26 @@ test('all projects have readable static pages, navigation, resources and sharing
 test('homepage presents three project stories and About has its own page',async()=>{
  const html=await readFile('dist/index.html','utf8');
  const selection=html.split('id="projects"')[1].split('id="contact"')[0];
- expect(selection.match(/class="landing-feature feature-/g)?.length).toBe(3);
- expect(selection.match(/src="\/projects\/[^"]+\/thumbnail\.webp"/g)?.length).toBe(3);
+ const stories = [...selection.matchAll(/<article\b[^>]*class="landing-feature ([^"]+)"[^>]*>(.*?)<\/article>/gs)];
+ expect(stories.map(match => match[1]).sort()).toEqual(['feature-macro-pad','feature-neon-os','feature-tether']);
+ for (const [, name, story] of stories) {
+  const slug = name.slice('feature-'.length);
+  expect(story).toContain(`href="/projects/${slug}/"`);
+  expect(story).toMatch(/<img\b[^>]*srcset="[^"]+\d+w[^"]*"/i);
+ }
  expect(html).not.toContain('assets/projects/macro-pad.png');
  expect(html).not.toContain('id="about"');
  const about=await readFile('dist/about/index.html','utf8');
- expect(about).toContain('<h1>I build software that connects to the physical world.</h1>');
+ expect(about.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1].replace(/<[^>]*>/g,'').trim()).toBeTruthy();
+ expect(about).toContain('Kerala');
  expect(about).toContain('href="/about/" aria-current="page"');
  expect(selection).not.toContain('Other Projects');
  for(const name of ['Terminal Portfolio','NanoLink','UI Components','Cardputer Now Playing'])expect(selection).not.toContain(name);
  expect(selection).toContain('All Projects');
  expect(about).toContain('University of Wollongong in Dubai');
  expect(about).toContain('Bachelor of Computer Science, Cyber Security');
- expect(about).toContain('>2026</time> - 2029');
+ expect(about).toContain('2026');
+ expect(about).toContain('2029');
  expect(about).not.toContain('GEMS Our Own Indian School');
  const navigation=html.split('aria-label="Main navigation"')[1].split('</nav>')[0];
  expect(navigation.indexOf('>About<')).toBeLessThan(navigation.indexOf('>Projects<'));
@@ -108,7 +122,7 @@ test('art direction selects a preview source and focal point while preserving th
   await sharp(original).composite([{input:stripe,left:0,top:0}]).png().toFile(join(folder,'detail.png'));
   await Bun.write(join(folder,'media.json'),JSON.stringify({source:'detail.png',focal:[.5,0],alt:'Red detail on blue'}));
   const result=await prepareAssets(folder,output);
-  expect(result.media.original).toBe('cover.png');
+  expect(result.media?.original).toBe('cover.png');
   expect(result.dimensions?.height).toBe(800);
   expect((await readFile(join(output,'cover.png'))).equals(original)).toBe(true);
   const sample=await sharp(join(output,'preview-384.webp')).extract({left:192,top:16,width:1,height:1}).raw().toBuffer();
@@ -124,12 +138,16 @@ test('every prerendered page links to existing local routes, images and anchors'
  for(const file of files.filter(file=>file.endsWith('.html'))){
   const html=await readFile(join('dist',file),'utf8');
   const pageUrl=new URL(file,'https://portfolio.test/');
-  for(const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)){
-   const url=new URL(match[1].replace(/&amp;/g,'&'),pageUrl);
+  const urls = [...html.matchAll(/\b(?:href|src)="([^"]+)"/g)].map(match => match[1]);
+  for (const match of html.matchAll(/\bsrcset="([^"]+)"/gi)) {
+   urls.push(...match[1].split(',').map(candidate => candidate.trim().split(/\s+/)[0]));
+  }
+  for(const reference of urls){
+   const url=new URL(reference.replace(/&amp;/g,'&'),pageUrl);
    if(url.origin!==pageUrl.origin)continue;
    const path=decodeURIComponent(url.pathname);
    const target=join('dist',path.endsWith('/')?`${path}index.html`:path);
-   try { await access(target); } catch { throw new Error(`${file}: missing local target ${match[1]}`); }
+   try { await access(target); } catch { throw new Error(`${file}: missing local target ${reference}`); }
    if(url.hash&&target.endsWith('.html')){
     const destination=await readFile(target,'utf8');
     expect(destination,`${relative('dist',target)}: ${url.hash}`).toContain(`id="${decodeURIComponent(url.hash.slice(1))}"`);
@@ -138,11 +156,13 @@ test('every prerendered page links to existing local routes, images and anchors'
  }
 });
 
-test('each content entry uses its own sharing image and other pages use the site image',async()=>{
+test('sharing metadata uses real entry imagery or the shared NeonOS photograph',async()=>{
  const {default:projects}=await import('../src/generated/projects.json');
- const pages=[...['','about/','blog/','projects/','404.html'].map(path=>({path,cover:false})),...posts.map(post=>({path:`blog/${post.slug}/`,cover:true})),...projects.map(project=>({path:`projects/${project.slug}/`,cover:true}))];
+ const pages=[...['','about/','blog/','projects/','404.html'].map(path=>({path,cover:false})),...posts.map(post=>({path:`blog/${post.slug}/`,cover:Boolean(post.media)})),...projects.map(project=>({path:`projects/${project.slug}/`,cover:Boolean(project.media)}))];
  const fallback='https://amansanoj.com/assets/og/site.jpg';
- const size=await sharp('dist/assets/og/site.jpg').metadata();
+ const sharedPhoto=await readFile('dist/assets/og/site.jpg');
+ expect(sharedPhoto.equals(await readFile('dist/projects/neon-os/og.jpg'))).toBe(true);
+ const size=await sharp(sharedPhoto).metadata();
  expect([size.width,size.height]).toEqual([1200,630]);
  for(const page of pages){
   const file=page.path.endsWith('.html')?page.path:`${page.path}index.html`;

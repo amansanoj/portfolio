@@ -3,7 +3,6 @@ import path from 'node:path';
 import sharp from 'sharp';
 import tokens from '../../public/assets/vendor/brand-tokens.json';
 import type { EntryMedia, ResponsiveImage } from '../../src/types';
-import { editorialCover } from './editorial-covers';
 
 type Backdrop = 'ink' | 'paper' | 'blue';
 interface ArtDirection {
@@ -96,8 +95,8 @@ export async function prepareAssets(folder: string, destination: string) {
   const cover = ['cover.jpg','cover.png','cover.webp'].find(name => files.includes(name));
   const source = art.source ?? cover;
   // Resolve EXIF orientation before composing focal crops; keep the original bytes for zoom.
-  const illustration = editorialCover(path.basename(folder));
-  const input = source ? await sharp(path.join(folder,source)).rotate().png().toBuffer() : illustration.buffer;
+  if (!source) return { cover, dimensions:null, media:null };
+  const input = await sharp(path.join(folder,source)).rotate().png().toBuffer();
   const [preview, feature] = await Promise.all([
     variants(destination,'preview',previewWidths,16/10,input,art),
     variants(destination,'feature',featureWidths,16/9,input,art),
@@ -110,8 +109,8 @@ export async function prepareAssets(folder: string, destination: string) {
   }
 
   const media: EntryMedia = {
-    alt: art.alt ?? (source ? path.basename(folder).replaceAll('-',' ') : illustration.alt),
-    original: cover ?? source, illustrated: !source, preview, feature,
+    alt: art.alt ?? path.basename(folder).replaceAll('-',' '),
+    original: cover ?? source, preview, feature,
   };
   let dimensions = null;
   if (cover) {

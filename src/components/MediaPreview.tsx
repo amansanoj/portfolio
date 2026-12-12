@@ -11,6 +11,7 @@ interface MediaPreviewProps {
 }
 
 export function MediaPreview({ entry, sizes, variant = 'preview', className, eager, enlarge }: MediaPreviewProps) {
+  if (!entry.media) return null;
   const base = `/${'date' in entry ? 'blog' : 'projects'}/${entry.slug}/`;
   const { width, height, sources } = entry.media[variant];
   const image = {

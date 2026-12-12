@@ -9,7 +9,6 @@ export interface EntryMedia {
   preview: ResponsiveImage;
   feature: ResponsiveImage;
   original?: string;
-  illustrated: boolean;
 }
 
 interface Entry {
@@ -19,7 +18,7 @@ interface Entry {
   summary: string;
   cover?: string;
   dimensions: { width: number; height: number; thumbnailWidth: number; thumbnailHeight: number } | null;
-  media: EntryMedia;
+  media: EntryMedia | null;
 }
 
 export interface Post extends Entry {
