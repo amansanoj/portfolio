@@ -1,0 +1,53 @@
+.collection-masthead { margin-bottom: clamp(1rem, 2.5vw, 2rem); }
+.collection-masthead p { margin-bottom: 0; }
+.collection-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.collection-toolbar :is(button,select,input), .collection-status button {
+  color: var(--foreground); font: inherit;
+}
+.collection-toolbar :is(button,select), .collection-status button { cursor: pointer; }
+.collection-search, .collection-select, .collection-views {
+  display: flex; align-items: center; min-width: 0;
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.collection-search { flex: 1 1 14rem; padding-inline-start: .75rem; gap: .5rem; }
+.collection-search input {
+  flex: 1; width: 0; min-height: 44px; border: 0; background: transparent; padding-inline-end: .5rem;
+}
+.collection-search input::-webkit-search-cancel-button { display: none; }
+.collection-search button, .collection-views button, .collection-status button {
+  background: transparent; border: 0; min-height: 44px; padding-inline: .75rem;
+}
+.collection-search button { min-width: 44px; display: grid; place-items: center; }
+.collection-select { padding-inline-start: .65rem; gap: .35rem; }
+.collection-select span { color: var(--muted-foreground); font-size: .82rem; }
+.collection-select select {
+  background: var(--background); border: 0; border-radius: inherit; min-height: 44px; padding-inline: .4rem;
+}
+.collection-views button { border-radius: inherit; }
+.collection-views button[aria-pressed=true] { background: var(--muted); box-shadow: inset 0 -2px var(--secondary); }
+.collection-toolbar :is(button, select, input):focus-visible, .collection-status button:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.collection-status { display: flex; align-items: center; gap: .5rem; min-height: 47px; }
+.collection-status button { text-decoration: underline; }
+.collection-empty { padding-block: 1rem; }
+@media (max-width: 700px) {
+  .collection-search { flex-basis: 100%; }
+  .collection-select { flex: 1; }
+  .collection-select select { flex: 1; min-width: 0; }
+}
+
+.journal-page:is(.project-collection, .blog-collection) {
+  padding-top: clamp(1rem, 3vw, 2.75rem);
+}
+.collection-masthead p { max-width: 46ch; text-wrap: pretty; }
+
+@media (max-width: 420px) {
+  .collection-select span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .collection-select { padding-inline-start: 0; }
+  .collection-toolbar { gap: .35rem; }
+  .collection-toolbar :is(select,button) { font-size: .875rem; }
+  .collection-views button { padding-inline: .6rem; }
+}

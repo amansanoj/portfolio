@@ -29,7 +29,7 @@ test('directory keeps a complete preview while a superseded image decodes', asyn
 test('category metadata drives both directory layouts', async ({ page }) => {
   await page.goto('/projects/');
   for (const category of ['Hardware', 'Web', 'Tools']) {
-    await page.getByRole('button', { name: category, exact: true }).click();
+    await page.getByLabel('Category').selectOption(category);
     const titles = projects.filter(p => p.category === category).map(p => p.title);
     for (const name of ['Gallery', 'Index']) {
       await page.getByRole('button', { name, exact: true }).click();

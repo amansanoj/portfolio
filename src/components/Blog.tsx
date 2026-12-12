@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { ArrowLeft, ArrowUpRight, MagnifyingGlass } from '@phosphor-icons/react';
+import { ArrowUpRight } from '@phosphor-icons/react';
+import { Collection, titleSort, useCollection, type CollectionControl } from './Collection';
 import type { Post } from '../types';
 import { HtmlContent } from './HtmlContent';
-import { EntryNavigation } from './EntryNavigation';
+import { CollectionBackLink, EntryNavigation } from './EntryNavigation';
 import { MediaPreview } from './MediaPreview';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -16,25 +16,18 @@ function PostByline({ post }: { post: Post }) {
 }
 
 export function BlogDirectory({ posts }: { posts: Post[] }) {
-  const [query, setQuery] = useState('');
-  const term = query.trim().toLowerCase();
-  const results = posts.filter(post =>
-    [post.title, post.summary, dateLabel(post.date)].join(' ').toLowerCase().includes(term),
-  );
+  const years = [...new Set(posts.map(post => post.date.slice(0, 4)))];
+  const controls: CollectionControl[] = [
+    { key: 'year', label: 'Year', options: [{ value: '', label: 'All years' }, ...years.map(year => ({value: year, label: year}))] },
+    { key: 'sort', label: 'Sort', options: [{value: 'newest', label: 'Newest'}, {value: 'oldest', label: 'Oldest'}, titleSort] },
+  ];
+  const model = useCollection(posts, controls, (post, state) => !state.get('year') || post.date.startsWith(state.get('year')!),
+    post => [post.summary, dateLabel(post.date), post.content.replace(/<[^>]*>/g, ' ')], 'oldest');
+  const { results } = model;
   return <section className="blog-collection journal-page">
-    <div className="collection-heading">
-      <div>
-        <h1>Blog</h1>
-        <p>Notes on security, software, and the things I learn while building.</p>
-      </div>
-      {posts.length > 0 && <div className="article-search">
-        <MagnifyingGlass aria-hidden="true" size={20}/>
-        <input type="search" aria-label="Search posts" placeholder="Search posts"
-          value={query} onChange={event => setQuery(event.currentTarget.value)}/>
-        <span role="status">{results.length} {results.length === 1 ? 'post' : 'posts'}</span>
-      </div>}
-    </div>
-    {results.length ? <ul className="article-index">
+    <Collection title="Blog" description="Notes on security, software, and the things I learn while building."
+      noun="post" controls={controls} model={model}>
+      <ul className="article-index">
       {results.map((post, index) => <li key={post.slug} className="article-index-entry post-entry" data-illustrated={Boolean(post.media)}>
         {post.media && <figure><MediaPreview entry={post} eager={index === 0} enlarge sizes={index === 0 ? '(max-width: 650px) 100vw, (max-width: 1200px) 55vw, 630px' : '(max-width: 650px) 105px, 230px'}/></figure>}
         <div className="article-index-text">
@@ -43,14 +36,15 @@ export function BlogDirectory({ posts }: { posts: Post[] }) {
           <p className="post-summary">{post.summary}</p>
         </div>
       </li>)}
-    </ul> : <p>{term ? 'No matching posts. Try another title or date.' : 'No posts yet.'}</p>}
+      </ul>
+    </Collection>
   </section>;
 }
 
 export function PostPage({ post, posts }: { post: Post; posts: Post[] }) {
   return <article className="journal-article journal-page">
     <div className="article-heading">
-      <a className="journal-back" href="/blog/"><ArrowLeft aria-hidden="true"/> All Posts</a>
+      <CollectionBackLink section="blog"/>
       <PostByline post={post}/>
       <h1>{post.title}</h1>
     </div>

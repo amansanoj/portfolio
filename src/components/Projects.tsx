@@ -1,11 +1,19 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Eye, List, SquaresFour } from '@phosphor-icons/react';
+import { ArrowRight, ArrowUpRight, Eye } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { projectCategories, type Project } from '../types';
+import { CollectionBackLink, EntryNavigation } from './EntryNavigation';
 import { HtmlContent } from './HtmlContent';
 import { imageCandidates, MediaPreview, projectTransition } from './MediaPreview';
+import { Collection, titleSort, useCollection, type CollectionControl } from './Collection';
 import './projects.css';
 
-const groups = ['All', ...projectCategories] as const;
+const controls: CollectionControl[] = [
+  { key: 'category', label: 'Category', options: [{value: '', label: 'All categories'},
+    ...projectCategories.map(category => ({value: category, label: category}))] },
+  { key: 'sort', label: 'Sort', options: [{value: 'default', label: 'Default'}, titleSort] },
+  { key: 'view', label: 'Project directory layout', segmented: true,
+    options: [{value: 'index', label: 'Index'}, {value: 'gallery', label: 'Gallery'}] },
+];
 const sizes = '(max-width: 720px) 92vw, (max-width: 1304px) 50vw, 654px';
 const path = (project: Project) => `/projects/${project.slug}/`;
 
@@ -95,46 +103,25 @@ function Index({ projects }: { projects: Project[] }) {
 }
 
 export function ProjectDirectory({ projects }: { projects: Project[] }) {
-  const [gallery, setGallery] = useState(false);
-  const [group, setGroup] = useState<(typeof groups)[number]>('All');
-  const visible = projects.filter(project => group === 'All' || project.category === group);
+  const model = useCollection(projects, controls,
+    (project, state) => !state.get('category') || project.category === state.get('category'),
+    project => [project.summary, project.kind, project.category ?? '', ...project.stack]);
+  const { results } = model;
+  const gallery = model.value(controls[2]) === 'gallery';
   return <section className="project-collection journal-page">
-    <div className="collection-heading">
-      <h1>Projects</h1>
-      <div className="collection-tools" role="group" aria-label="Project directory layout">
-        <button type="button" aria-pressed={!gallery} onClick={() => setGallery(false)}><List aria-hidden/>Index</button>
-        <button type="button" aria-pressed={gallery} onClick={() => setGallery(true)}><SquaresFour aria-hidden/>Gallery</button>
-      </div>
-    </div>
-    <div className="collection-tools project-filters" role="group" aria-label="Filter projects">
-      {groups.map(option => <button key={option} type="button" aria-pressed={group === option}
-        onClick={() => setGroup(option)}>{option}</button>)}
-    </div>
-    {gallery ? <ul className="project-gallery">
-      {visible.map((project,index) => <Plate project={project} eager={!index} key={project.slug}/>)}
-    </ul> : <Index key={group} projects={visible}/>}
+    <Collection title="Projects" noun="project" controls={controls} model={model}>
+      {gallery ? <ul className="project-gallery">
+        {results.map((project, index) => <Plate project={project} eager={!index} key={project.slug}/>)}
+      </ul> : <Index key={results.map(project => project.slug).join(',')} projects={results}/>}
+    </Collection>
   </section>;
-}
-
-function ContinueReading({ project, projects }: { project: Project; projects: Project[] }) {
-  const index = projects.indexOf(project);
-  return <nav className="more-projects" aria-label="Project navigation">
-    <a className="journal-back" href="/projects/"><ArrowLeft aria-hidden/> All Projects</a>
-    {[projects[index-1], projects[index+1]].map((item,i) => item &&
-      <a key={item.slug} className="neighbor" href={path(item)}>
-        {item.media && <span aria-hidden style={projectTransition(item)}>
-          <MediaPreview entry={item} sizes="(max-width: 720px) 24vw, 150px"/>
-        </span>}
-        <span><small>{i ? 'Next' : 'Previous'} project</small>{item.title}</span>
-      </a>)}
-  </nav>;
 }
 
 export function ProjectPage({ project, projects }: { project: Project; projects: Project[] }) {
   const opening = project.content.match(/^\s*(<p>[\s\S]*?<\/p>)/);
   const body = opening ? project.content.slice(opening[0].length) : project.content;
   return <article className="case-study journal-page">
-    <a className="journal-back" href="/projects/"><ArrowLeft aria-hidden/> All Projects</a>
+    <CollectionBackLink section="projects"/>
     <div className="product" data-category={project.category}>
       <div className="identity">
         <p className="journal-meta">{[project.kind, project.period].filter(Boolean).join(' · ')}</p>
@@ -152,6 +139,6 @@ export function ProjectPage({ project, projects }: { project: Project; projects:
       </figure>}
     </div>
     <div className="post-body project-body"><HtmlContent html={body} blog/></div>
-    <ContinueReading project={project} projects={projects}/>
+    <EntryNavigation entries={projects} slug={project.slug} section="projects"/>
   </article>;
 }

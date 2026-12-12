@@ -52,16 +52,16 @@ test('workbench selector updates the linked project', async ({ page }) => {
 
 test('project filters persist between views and All restores every entry', async ({ page }) => {
   await page.goto('/projects/');
-  const filters = page.getByRole('group', { name: 'Filter projects' });
+  const filters = page.getByLabel('Category');
   const entries = page.locator('main h2 a:visible');
   const total = await entries.count();
-  await filters.getByRole('button', { name: /Hardware/ }).click();
+  await filters.selectOption('Hardware');
   const hardware = await entries.allTextContents();
   expect(hardware.length).toBeGreaterThan(0);
   expect(hardware.length).toBeLessThan(total);
   await page.getByRole('button', { name: 'Gallery', exact: true }).click();
   await expect(entries).toHaveText(hardware);
-  await filters.getByRole('button', { name: /All/ }).click();
+  await filters.selectOption('');
   await expect(entries).toHaveCount(total);
 });
 
