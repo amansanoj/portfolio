@@ -1,145 +1,57 @@
-# Personal Website
+# Aman Sanoj’s engineering journal
 
-Portfolio and Markdown blog built with Vite, React, and Bun. Deployed as prerendered
-static HTML on GitHub Pages, with React hydrating the interactive components.
+The portfolio is built with Bun, React, TypeScript, Vite and Sharp. The production build prerenders the homepage, About, both directories, every Markdown entry and the 404 page. React hydrates the interactive controls.
 
 ## Development
+
+Use Bun 1.4.4 and the checked-in lockfile.
 
 ```sh
 bun install --frozen-lockfile
 bun run dev
 ```
 
+Restart the development server after changing content. To check the production version locally:
+
 ```sh
 bun run check
 bun run build
 bun run preview
 bun run test
+bunx playwright install chromium
+bun run test:e2e
 ```
 
-The portfolio content is in `src/components/Home.tsx`, React pages in `src/App.tsx`,
-and styles in `src/styles.css`. Existing page URLs and the design are preserved.
-After changing posts or projects during development, restart `bun run dev` to regenerate content.
+## Publishing
 
-## Publishing Posts
+Put articles in `posts/YYYY-MM-DD-post-slug/README.md` and case studies in `projects/project-slug/README.md`. Start each file with its title as a level-one Markdown heading. Keep inline media in the same folder and reference it by relative path. The folder names define the permanent URLs.
 
-Create `posts/YYYY-MM-DD-post-slug/README.md`, starting with `# Post Title`.
-Write Markdown below it. Images belong alongside the README, using relative paths.
-Push to `master`; the GitHub Action builds and deploys the complete site.
+Projects can provide `order`, `kind`, `period`, `stack` and `links` in `project.json`. Each resource link has a `label` and `url`. The homepage in `src/components/Home.tsx` features NeonOS, Macro Pad and Tether. The Projects directory includes every published project.
 
-Optional covers are named `cover.jpg`, `cover.png`, or `cover.webp`.
-The Bun content builder uses Sharp to apply EXIF orientation and generate:
+The GitHub Pages workflow syncs the published brand, checks TypeScript, runs the production build and build tests, and deploys pushes to `master`. It also runs on a schedule. Local development uses the vendored brand. The custom domain, verification file and canonical URLs are part of the deployed site.
 
-- A WebP thumbnail at one-quarter of the original width and height, without padding.
-- A 1200 × 630 OG image with the complete image centered and remaining space filled
-  using `color.hex.dark.base.primary` from the brand tokens.
+## Art direction
 
-The original cover opens in the image dialog. Generated content lives in
-`src/generated/` and `public/blog/`, both ignored by Git. Do not edit `dist/`.
+Add a full-resolution `cover.jpg`, `cover.png` or `cover.webp`. The original is available in the image viewer. The builder produces 16:10 WebP directory images at 384, 768 and 1200 pixels wide, 16:9 feature images at 640, 960 and 1440 pixels wide, and a 1200 × 630 sharing image for every entry. Posts and projects without a photograph receive deterministic illustrated covers.
 
-## Components and Design
-
-Colors, fonts, and radius tokens come from `@amansanoj/brand` in
-`public/assets/vendor/brand-globals.css`. No palette substitutions are applied.
-Light and Dark preferences are saved locally, with a synchronous theme
-initializer to avoid a theme flash. Icons use Phosphor duotone.
-
-Magic UI components are installed as React source from upstream commit
-`1ac985adca3cdfab9b1739253fd14209687c4e9c` in `src/components/magicui/`:
-Highlighter, Blur Fade, Progressive Blur, Scroll Progress, Animated Theme Toggler, Backlight, and Lens. Their MIT license
-is retained in `public/assets/vendor/magicui-LICENSE.md`. Local adjustments keep
-our token colors, multiline highlights, article-based reading progress, and
-non-replaying resize behavior. Image blur uses inline wrappers so Markdown
-paragraphs remain valid HTML. The image dialog uses the supplied Magic UI Lens component unchanged.
-
-Touch and reduced-motion users get immediate image display. Visible content
-never disappears to start an entrance. The subtle cursor motion, image dialog,
-reading-progress bar and bottom blur are retained.
-
-## Deployment
-
-The Action uses Bun with its frozen lockfile, checks TypeScript, builds with Vite,
-and prerenders `/`, `/about/`, `/blog/`, `/projects/`, each post and project, and `404.html` before deploying `dist/`.
-GitHub Pages must use **GitHub Actions** as its deployment source.
-Posts remain readable without JavaScript, and social crawlers receive per-page
-metadata. Public files include `CNAME`, `.nojekyll`, `.well-known/`, and the Google
-verification file. Preserve these when changing domains or deployment settings.
-
-Browser regression tests: run `bunx playwright install chromium`, then `bun run test:e2e` against a production build. Tests cover theme persistence, hydration, image zoom, post routes, highlights, and the 404 page.
-
-The theme control uses a top-to-bottom View Transition only when the resolved theme changes. Reduced motion and unsupported browsers switch instantly; First load follows the operating system; the control then switches between Light and Dark.
-
-Content images and covers use Magic UI Backlight with a 20px blur and 22% glow intensity. The source image stays crisp; list thumbnails and the zoom dialog do not receive a glow.
-
-
-
-Cursors are native, with `zoom-in` on clickable images. Magnification stays inside the image dialog.
-
-## Publishing Projects
-
-Each project lives in `projects/project-slug/README.md`, beginning with `# Project Title`.
-Use Markdown for the overview, implementation details, and images. Optional `cover.jpg`,
-`cover.png`, or `cover.webp` files receive the same thumbnail and OG variants as blog covers.
-
-An optional `project.json` controls the directory order and project details:
+Optional `media.json` controls the preview composition:
 
 ```json
 {
-  "order": 1,
-  "kind": "macOS App & Firmware",
-  "stack": ["SwiftUI", "C++", "ESP32"],
-  "links": [{"label": "GitHub", "url": "https://github.com/amansanoj/macro-pad"}]
+  "alt": "NeonOS running on an ESP32 next to its OLED display",
+  "fit": "cover",
+  "focal": [0.55, 0.48]
 }
 ```
 
-`period` can provide a date range for older projects. Push changes to `master` to
-publish `/projects/project-slug/`. Generated files in `public/projects/` are ignored.
-The homepage contains three projects; `/projects/` contains all project entries.
+Focal coordinates run from zero to one across the oriented original. For a screenshot with important details at its edges, use `"fit": "contain"`. Select `ink`, `paper`, `blue` or `edge` as the background and optional fractional padding from zero to 0.2. Use `source` for an alternative local preview filename and `alternate` for a second feature rendition. The Macro Pad entry demonstrates a real two-profile comparison.
 
-## Cover Images
+Generated JSON, responsive media and prerendered pages live under ignored output directories. Edit the Markdown, source media and metadata to publish changes.
 
-Blog and project covers use the same build pipeline and image viewer. Add a
-`cover.jpg`, `cover.png`, or `cover.webp` alongside either README and push to
-`master`. The site Action automatically detects the cover, generates the
-quarter-size WebP thumbnail and 1200 × 630 OG image, and includes the sharing
-metadata. Generated assets are deployed without being committed to the source.
+## Design and accessibility
 
-New covers should be 4:5 portrait or 4:3 landscape. Directory thumbnails preserve
-the original ratio. Detail-page covers are centered, fit the available width,
-and are limited to 70% of the viewport height (up to 640px). Existing covers in
-other proportions still render without cropping. Source image files are never
-modified by the build. The full original opens in the image dialog.
+Colors, semantic roles, radius and typography come from `@amansanoj/brand`. The deployment script verifies the package archive before refreshing the vendored CSS and tokens. The web build serves licensed Instrument Sans and Geist locally in WOFF2 format. The source font files also support offline social image generation.
 
-## Brand Updates
+Native links and form controls support browsing, project selection and reading before hydration. The theme switch follows the OS until a reader selects a preference. The magnifier is available inside the full-size image dialog, with touch and keyboard support. The site retains article highlights, reading progress, visible focus states and reduced-motion behavior.
 
-The site vendors the CSS and JSON from `@amansanoj/brand`. Deployment runs
-`bun scripts/sync-brand.ts` before building, checks the npm archive's SHA-512
-integrity, and uses the latest stable release when it is newer than the local
-copy. Both CSS and JSON update together; the site has no local palette overrides.
-
-A daily scheduled build picks up published brand updates automatically. A push
-or manual run of **Build and Deploy Site** also checks for a newer release.
-Local development uses the checked-in copy without needing registry access.
-
-Blog and project emphasis uses one Rough Notation stroke per text line in
-`--secondary-200` at 85% opacity in light mode, and the more saturated
-`--secondary-500` at 60% opacity in dark mode.
-Emphasized text keeps the paragraph’s normal weight and uses `--foreground`;
-its color does not switch when the marker
-appears. Browser tests check stroke counts, alignment, and AA text contrast.
-
-## About and Sharing Previews
-
-About lives in `src/components/About.tsx` at `/about/`. The homepage has a wider
-project-led layout in `src/components/Home.tsx` and `src/landing.css`. Its hero
-uses React Bits CardSwap. Its language band uses LogoLoop and Simple Icons.
-Hero and large project presentations use responsive
-image sources so small screens load the thumbnail and larger displays can use the
-original cover. Images preserve their proportions and open the existing viewer.
-Directory pages retain the shared `ProjectPreview` layout.
-
-The shared 1200 × 630 OG image is generated by `scripts/lib/site-og.ts` at
-`/assets/og/site.jpg`. It uses brand tokens and locally vendored Instrument Sans
-and Geist fonts (with their OFL licenses), so generation needs no font download.
-Every prerendered page gets Open Graph and Twitter image metadata. Pages with
-covers retain their own OG image; all other pages use the shared image.
+Component sources, design decisions and the React Bits catalog review are documented in [the design review](docs/portfolio-v3.md). Third-party licenses are kept in `public/assets/vendor/`.

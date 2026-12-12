@@ -1,8 +1,5 @@
 import { createContext, useContext, useRef, useState, useEffect, type ImgHTMLAttributes, type ReactNode, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
-import { useReducedMotion } from 'motion/react';
-import { BlurFade } from './magicui/blur-fade';
-import { Backlight } from './magicui/backlight';
 const DialogLens = lazy(() => import('./DialogLens').then(module => ({ default: module.DialogLens })));
 const Context = createContext<(src:string,alt:string,opener:HTMLElement)=>void>(()=>{});
 export function useImageViewer(){return useContext(Context);}
@@ -18,14 +15,8 @@ export function ImageViewerProvider({children}:{children:ReactNode}) {
     <p className="viewer-caption">{image.alt}</p>
   </dialog>,document.body)}</Context.Provider>;
 }
-export function SafeBlurFade({children}:{children:ReactNode}) {
-  const reduce=useReducedMotion();
-  const ref=useRef<HTMLSpanElement>(null); const [enabled,setEnabled]=useState(false);
-  useEffect(()=>{if(matchMedia('(hover: hover) and (pointer: fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&(ref.current?.getBoundingClientRect().top??0)>innerHeight+40)setEnabled(true);},[]);
-  return <span ref={ref} className="image-entrance">{enabled&&!reduce?<BlurFade className="block" inView inViewMargin="40px" duration={.5} blur="4px" offset={4} direction="up">{children}</BlurFade>:children}</span>;
-}
 export function ViewableImage({thumbnail=false,fullSrc,...props}:ImgHTMLAttributes<HTMLImageElement>&{thumbnail?:boolean;fullSrc?:string}) {
   const open=useContext(Context); const isCover=props.className?.split(' ').includes('post-cover');
   if(thumbnail)return <button className="image-view-trigger post-cover-link" type="button" aria-haspopup="dialog" aria-label={`Enlarge image: ${props.alt||'Image'}`} onClick={event=>open(fullSrc||String(props.src||''),props.alt||'',event.currentTarget)}><img {...props}/></button>;
-  return <SafeBlurFade><button className={`image-view-trigger${isCover?' is-cover':''}`} type="button" aria-haspopup="dialog" aria-label={`Enlarge image: ${props.alt||'Image'}`} onClick={e=>open(fullSrc||String(props.src||''),props.alt||'',e.currentTarget)}><Backlight><img {...props}/></Backlight></button></SafeBlurFade>;
+  return <span className="image-entrance"><button className={`image-view-trigger${isCover?' is-cover':''}`} type="button" aria-haspopup="dialog" aria-label={`Enlarge image: ${props.alt||'Image'}`} onClick={e=>open(fullSrc||String(props.src||''),props.alt||'',e.currentTarget)}><img {...props}/></button></span>;
 }
