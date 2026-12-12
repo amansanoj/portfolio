@@ -1,87 +1,46 @@
+import { useState } from 'react';
 import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
 
-import { DriftControl } from './DriftControl';
-import { ScrollExpand } from './reactbits/ScrollExpand';
-import { Workbench } from './Workbench';
+import { LanguageLoop } from './LanguageLoop';
+import { Orbit } from './Orbit';
 import type { Post, Project } from '../types';
-import { ViewableImage } from './ImageViewer';
-import { MediaPreview } from './MediaPreview';
+import { MediaPreview, projectTransition } from './MediaPreview';
 
 const formatDate = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 });
 
-function CaseLink({ project }: { project: Project }) {
-  return <a className="journal-link" href={`/projects/${project.slug}/`}>
-    Read the {project.title} case study <ArrowRight aria-hidden="true" />
-  </a>;
-}
-
-function ProfileComparison({ project }: { project: Project }) {
-  const sizes = '(max-width: 780px) 94vw, (max-width: 1350px) 63vw, 820px';
-  const base = `/projects/${project.slug}/`;
-  return <fieldset className="journal-comparison">
-    <legend>Active application profile</legend>
-    <div className="journal-comparison-grid">
-      <input id="profile-default" className="journal-choice" type="radio" name="profile" defaultChecked />
-      <label htmlFor="profile-default">Default</label>
-      <figure className="journal-profile">
-        <MediaPreview entry={project} variant="feature" enlarge sizes={sizes} className="landing-cover" />
-        <figcaption>Key 1 launches Safari with the default assignment.</figcaption>
-      </figure>
-      <input id="profile-editor" className="journal-choice" type="radio" name="profile" />
-      <label htmlFor="profile-editor">VSCodium</label>
-      <figure className="journal-profile">
-        <ViewableImage thumbnail className="landing-cover" src={`${base}profiles-640.webp`}
-          srcSet={`${base}profiles-640.webp 640w, ${base}profiles-960.webp 960w, ${base}profiles-1440.webp 1440w`}
-          sizes={sizes} fullSrc={`${base}profiles.png`} width={640} height={360} loading="lazy"
-          alt="VSCodium profile overriding Key 1 to open the Macro Pad issue tracker" />
-        <figcaption>With VSCodium active, the same key opens the project’s issue tracker.</figcaption>
-      </figure>
-    </div>
-  </fieldset>;
-}
+const selected = [
+  ['macro-pad', 'Four Bluetooth keys that adapt to the active Mac app.'],
+  ['tether', 'Synchronized playback and chat for watch parties.'],
+  ['neon-os', 'An Apple Home bridge for Bluetooth lighting.'],
+  ['cardputer-now-playing', 'A pocket display and keyboard remote for Apple Music.'],
+] as const;
 
 function SelectedWork({ projects }: { projects: Project[] }) {
-  const find = (slug: string) => projects.find(project => project.slug === slug);
-  const macro = find('macro-pad'), tether = find('tether'), neon = find('neon-os');
+  const [active, setActive] = useState<string>(selected[0][0]);
   return <section id="projects" className="landing-work" aria-labelledby="projects-title">
-    <div className="journal-section-heading"><h2 id="projects-title">Selected builds</h2><a className="journal-link" href="/projects/">All Projects <ArrowRight aria-hidden="true" /></a></div>
-    {macro && <article className="landing-feature feature-macro-pad">
-      <div className="journal-story-copy">
-        <p className="journal-meta">ESP32 · CoreBluetooth · SwiftUI</p>
-        <h3><a href="/projects/macro-pad/">Macro Pad</a></h3>
-        <p>Four switches report their presses over Bluetooth. The Mac looks up the active application and decides what each press does.</p>
-        <CaseLink project={macro} />
-      </div>
-      <ProfileComparison project={macro} />
-    </article>}
-    <div className="journal-pair">
-      {tether && <article className="landing-feature feature-tether">
-        <ScrollExpand><figure className="journal-story-media">
-          <MediaPreview entry={tether} variant="feature" enlarge className="landing-cover" sizes="(max-width: 700px) 94vw, (max-width: 1350px) 52vw, 690px" />
-          <figcaption>The watch room pairs a shared playback timeline with chat.</figcaption>
-        </figure></ScrollExpand>
-        <div className="journal-story-copy">
-          <p className="journal-meta">TypeScript · WebSockets · HLS</p>
-          <h3><a href="/projects/tether/">Tether</a></h3>
-          <p>Each player reports its position to one server clock. Tether compares the timestamps and adjusts playback speed to bring a room back in sync.</p>
-          <DriftControl />
-          <CaseLink project={tether} />
-        </div>
-      </article>}
-      {neon && <article className="landing-feature feature-neon-os">
-        <div className="journal-story-copy">
-          <p className="journal-meta">C++ · HomeSpan · NimBLE</p>
-          <h3><a href="/projects/neon-os/">NeonOS</a></h3>
-          <p>An ESP32 translates Apple Home’s power, brightness, and color settings into Bluetooth commands. A small OLED shows the requested state on the board.</p>
-        </div>
-        <ScrollExpand><figure className="journal-story-media">
-          <MediaPreview entry={neon} variant="feature" enlarge className="landing-cover" sizes="(max-width: 700px) 94vw, (max-width: 1350px) 39vw, 500px" />
-          <figcaption className="journal-signal"><span>Apple Home</span><span aria-hidden="true">→</span><span>ESP32</span><span aria-hidden="true">→</span><span>BLE light</span></figcaption>
-        </figure></ScrollExpand>
-        <CaseLink project={neon} />
-      </article>}
+    <div className="journal-section-heading">
+      <h2 id="projects-title">Selected builds</h2>
+      <a className="journal-link" href="/projects/">All Projects <ArrowRight aria-hidden="true" /></a>
+    </div>
+    <div className="build-index">
+      {selected.map(([slug, description]) => {
+        const project = projects.find(item => item.slug === slug);
+        if (!project) return null;
+        return <a key={slug} href={`/projects/${slug}/`} className="build-entry"
+          data-active={slug === active} onFocus={() => setActive(slug)}
+          onPointerEnter={() => setActive(slug)}>
+          <span className="build-picture" aria-hidden="true" style={projectTransition(project)}>
+            <MediaPreview entry={project} variant="feature" sizes="(max-width: 760px) 28vw, (max-width: 1440px) 48vw, 680px" />
+          </span>
+          <div>
+            <h3>{project.title}</h3>
+            <p>{description}</p>
+          </div>
+          <ArrowUpRight aria-hidden="true" />
+        </a>;
+      })}
     </div>
   </section>;
 }
@@ -92,7 +51,7 @@ function RecentWriting({ posts }: { posts: Post[] }) {
     <div className="landing-posts">
       {posts.slice(0, 3).map(post => <article key={post.slug}>
         <a className="journal-post-link" href={`/blog/${post.slug}/`}>
-          {post.media && <div className="journal-post-image"><MediaPreview entry={post} sizes="(max-width: 700px) 116px, (max-width: 1350px) 31vw, 400px" /></div>}
+          {post.media && <div className="journal-post-image"><MediaPreview entry={post} sizes="(max-width: 700px) 28vw, 200px" /></div>}
           <div><time dateTime={post.date}>{formatDate.format(new Date(post.date))}</time><h3>{post.title}</h3></div>
         </a>
       </article>)}
@@ -102,7 +61,8 @@ function RecentWriting({ posts }: { posts: Post[] }) {
 
 export function Home({ projects, posts }: { projects: Project[]; posts: Post[] }) {
   return <div className="landing">
-    <Workbench projects={projects} />
+    <Orbit projects={projects} />
+    <LanguageLoop />
     <SelectedWork projects={projects} />
     <RecentWriting posts={posts} />
     <section className="landing-background" aria-labelledby="background-title">
