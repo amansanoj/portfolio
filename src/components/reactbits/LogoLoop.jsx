@@ -5,8 +5,8 @@ import './LogoLoop.css';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-const SMOOTH_TAU = 0.25;
-const GLIDE_TAU = 0.8;
+const SMOOTH_TAU = 0.16;
+const GLIDE_TAU = 0.48;
 const DRAG_THRESHOLD = 6;
 const MAX_FLING = 4000;
 const INTRO_TIME = 0.7;

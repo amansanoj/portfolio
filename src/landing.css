@@ -132,7 +132,7 @@ main:has(> .landing) {
   border-radius: var(--media-radius);
 }
 .build-picture img { width: 100%; display: block; height: auto; }
-.build-entry[data-active=true] .build-picture {
+.build-entry[data-preview=true] .build-picture {
   opacity: 1;
   z-index: 1;
   pointer-events: auto;
@@ -143,18 +143,18 @@ main:has(> .landing) {
     background: linear-gradient(var(--border),var(--border)) 1px center / 1px calc(100% - 2rem) no-repeat;
   }
   .build-entry { padding-left: clamp(18px,1.9vw,30px); }
-  .build-entry div::before {
+  .build-index::before {
     content: '';
     position: absolute;
-    inset: .1rem auto .1rem calc(-1 * clamp(18px,1.9vw,30px));
+    inset: 0 auto auto 0;
     width: var(--rail);
+    height: var(--rail-height,0);
+    transform: translateY(var(--rail-y,0));
     border-radius: 3px;
     background: var(--secondary);
-    transform: scaleY(0);
   }
-  .build-entry[data-active=true] div::before { transform: scaleY(1); }
   .build-entry svg { align-self: flex-start; margin-top: clamp(3px,.42vw,7px); font-size: 1.15rem; }
-  .build-entry[data-active=true] .build-picture {
+  .build-entry[data-preview=true] .build-picture {
     box-shadow: 0 12px 32px -18px rgb(0 0 0 / .3);
   }
 }
@@ -221,21 +221,28 @@ main:has(> .landing) {
 .landing-socials { display: flex; grid-column: 2; gap: 1.5rem; margin-top: .65rem; }
 @media (prefers-reduced-motion: no-preference) {
   @media (min-width: 761px) and (hover: hover) {
-    /* Keep the outgoing photo behind the incoming one until it covers the frame. */
-    .build-picture { transition: opacity .12s .24s; }
-    .build-entry[data-active=true] .build-picture { transition: opacity .29s var(--figure-ease); }
-    .build-picture img { transition: transform .5s var(--figure-ease); }
-    .build-entry[data-active=false] .build-picture img { transform: scale(1.025); }
-    .build-entry div::before { transition: transform .28s var(--figure-ease); }
+    .build-index::before {
+      transition: transform var(--standard) var(--ease-out), height var(--standard) var(--ease-out);
+    }
+    /* Outgoing layers stay opaque until the incoming reveal covers them. */
+    .build-entry[data-preview=false] .build-picture { transition: opacity 0s var(--standard) }
+    .build-index[data-direction=up] { --reveal: inset(100% 0 0); --drift: -2% }
+    .build-entry[data-preview=true] .build-picture img {
+      animation: unveil var(--standard) var(--ease-out) both;
+    }
+    @keyframes unveil {
+      from { clip-path: var(--reveal, inset(0 0 100%)); transform: translateY(var(--drift,2%)) scale(1.04); }
+      to { clip-path: inset(0); transform: none; }
+    }
   }
-  .build-entry h3, .journal-post-link h3 { transition: color .24s; }
-  .build-entry svg, .journal-link svg, .contact-email svg, .journal-post-link img { transition: transform .35s var(--figure-ease); }
+  .build-entry h3, .journal-post-link h3 { transition: color var(--micro); }
+  .build-entry svg, .journal-link svg, .contact-email svg, .journal-post-link img { transition: transform var(--standard) var(--figure-ease); }
   .build-entry[data-active=true] svg { transform: translate(2px,-2px) scale(1.08); }
   .journal-post-link:is(:focus-visible,:hover) img { transform: scale(1.035); }
   .journal-link:hover svg { transform: translateX(3px); }
   .contact-email:hover svg { transform: translate(3px,-3px); }
   .landing:has(.build-entry:is(:focus,:hover)) .orbit .orbit-active img { view-transition-name: none; }
-  html:not([data-magicui-theme-vt]) .build-entry:is(:focus,:hover) .build-picture {
+  html:not([data-magicui-theme-vt]) .build-entry[data-active=true]:is(:focus,:hover) .build-picture {
     view-transition-name: var(--project-transition);
   }
 }
@@ -270,4 +277,32 @@ main:has(> .landing) {
   .build-entry h3 { text-wrap: balance; }
   .build-entry p { margin-top: .25rem; }
   .journal-section-heading .journal-link { font-size: .8rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-languages button, .build-picture, .journal-post-image {
+    transition: scale var(--micro) var(--ease-out), background-color var(--micro);
+  }
+  .landing-languages button:active,
+  .journal-post-link:active .journal-post-image { scale: .96 }
+  .landing-socials svg, .journal-footer a { transition: transform var(--micro) var(--ease-out) }
+  .landing-socials a:hover svg { transform: translate(2px,-2px) }
+  .journal-footer a[href="#top"]:hover { transform: translateY(-2px) }
+  @media (hover:none), (max-width:760px) {
+    .build-entry:active .build-picture { scale: .965 }
+  }
+  @supports (animation-timeline: view()) {
+    .landing-work .journal-section-heading, .landing-writing .journal-post-link,
+    .landing-background h2, .landing-contact .contact-email {
+      animation: meet-page linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+    .landing-writing .journal-post-link { --rise: 9px }
+    .landing-background h2 { --rise: 20px }
+    @keyframes meet-page {
+      from { translate: 0 var(--rise,14px); opacity: .86 }
+      to { translate: 0 0; opacity: 1 }
+    }
+  }
 }
