@@ -324,3 +324,13 @@ main:has(> .journal-page) {
   .case-heading .case-introduction p { font-size: clamp(1.125rem,1.55vw,1.4rem); }
   .case-heading h1 { text-wrap: balance; font-size: clamp(4rem,6.4vw,6rem); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-magicui-theme-vt]) :is(.photo-print[data-active=true], .project-inspector-preview figure, .case-hero) {
+    view-transition-name: var(--project-transition, none);
+  }
+  html:not([data-magicui-theme-vt])::view-transition-group(*) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(.22,.75,.18,1);
+  }
+}

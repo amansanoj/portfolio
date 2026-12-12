@@ -54,3 +54,14 @@ test('prerendered project and writing links work before hydration', async ({ bro
   await expect(page).toHaveURL(/\/projects\/macro-pad\/$/);
   await context.close();
 });
+
+test('the selected project photo carries its identity into the case study', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const photo = page.locator('.photo-print[data-active=true]');
+  await expect(photo).toHaveCSS('view-transition-name', 'product-neon-os');
+  await page.locator('.photo-caption a').click();
+  await expect(page.locator('.case-hero')).toHaveCSS('view-transition-name', 'product-neon-os');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.case-hero')).toHaveCSS('view-transition-name', 'none');
+});

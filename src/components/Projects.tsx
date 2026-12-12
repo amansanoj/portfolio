@@ -3,7 +3,7 @@ import { ScrollExpand } from './reactbits/ScrollExpand';
 import type { Project } from '../types';
 import { EntryNavigation } from './EntryNavigation';
 import { HtmlContent } from './HtmlContent';
-import { MediaPreview } from './MediaPreview';
+import { MediaPreview, projectTransition } from './MediaPreview';
 
 const directorySizes = '(max-width: 650px) 100vw, (max-width: 1200px) 48vw, 560px';
 
@@ -33,7 +33,7 @@ export function ProjectDirectory({ projects }: { projects: Project[] }) {
         </li>)}
       </ul>
       <div className="project-inspector-preview" key={selected.slug}>
-        {selected.media && <figure><MediaPreview entry={selected} enlarge eager sizes="(max-width:720px) 100vw, 49vw"/></figure>}
+        {selected.media && <figure style={projectTransition(selected)}><MediaPreview entry={selected} enlarge eager sizes="(max-width:720px) 100vw, 49vw"/></figure>}
         <div>
           <p className="journal-meta">{selected.stack.join(' / ')}</p>
           <h3><a href={`/projects/${selected.slug}/`}>{selected.title}</a></h3>
@@ -66,7 +66,7 @@ export function ProjectPage({ project, projects }: { project: Project; projects:
       <h1>{project.title}</h1>
       {opening && <div className="case-introduction"><HtmlContent html={opening[1]} blog/></div>}
     </div>
-    {project.media && <ScrollExpand><figure className="case-hero">
+    {project.media && <ScrollExpand><figure className="case-hero" style={projectTransition(project)}>
       <MediaPreview entry={project} variant="feature" enlarge eager sizes="(max-width: 1200px) 100vw, 1160px" className="project-cover"/>
     </figure></ScrollExpand>}
     <div className="case-layout">

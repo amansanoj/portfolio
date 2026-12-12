@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Post, Project } from '../types';
 import { ViewableImage } from './ImageViewer';
 
@@ -28,4 +29,9 @@ export function MediaPreview({ entry, sizes, variant = 'preview', className, eag
     return <ViewableImage thumbnail fullSrc={base + entry.media.original} {...image}/>;
   }
   return <img {...image}/>;
+}
+
+// Match only pictures of the same product across normal document navigations.
+export function projectTransition(project: Project) {
+  return { '--project-transition': `product-${project.slug}` } as CSSProperties;
 }

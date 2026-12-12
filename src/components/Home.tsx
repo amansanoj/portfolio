@@ -3,15 +3,15 @@ import { useRef, useState } from 'react';
 import { VariableProximity } from './reactbits/VariableProximity';
 import type { Post, Project } from '../types';
 import { ViewableImage } from './ImageViewer';
-import { MediaPreview } from './MediaPreview';
+import { MediaPreview, projectTransition } from './MediaPreview';
 
 const formatDate = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 });
 
 function CaseLink({ project }: { project: Project }) {
-  return <a className="journal-link" href={`/projects/${project.slug}/`} aria-label={`Read the ${project.title} case study`}>
-    Read case study <ArrowRight aria-hidden="true" />
+  return <a className="journal-link" href={`/projects/${project.slug}/`}>
+    Read the {project.title} case study <ArrowRight aria-hidden="true" />
   </a>;
 }
 
@@ -59,7 +59,7 @@ function PhotoHero({ projects }: { projects: Project[] }) {
             release();
           }} onLostPointerCapture={release} onPointerCancel={release}>
           {photographs.map((project, index) => <figure key={project.slug} aria-hidden={index !== selected}
-            className="journal-plate photo-print" data-active={index === selected}>
+            style={projectTransition(project)} className="journal-plate photo-print" data-active={index === selected}>
             <MediaPreview entry={project} variant="feature" eager={index === 0} sizes="(max-width: 720px) 79vw, (max-width: 1400px) 52vw, 730px" />
           </figure>)}
         </div>
