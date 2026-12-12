@@ -164,3 +164,45 @@ test('each centered photo and its controls fit, including after a full forward w
     await expect(track.locator('.orbit-active')).toHaveAttribute('href', '/projects/cardputer-now-playing/');
   }
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`homepage headings and email fit at compact and wide sizes in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
+    const email = page.locator('#contact a[href="mailto:me@amansanoj.com"]');
+    await expect(email).toContainText('me@amansanoj.com');
+    for (const width of [320, 375, 390, 700, 701, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 850 });
+      await page.evaluate(() => document.fonts.ready);
+      // The shell clips overflow, so checking document.scrollWidth alone misses cut-off text.
+      const clipped = await page.locator('main :is(h1,h2,h3), #contact a').evaluateAll(nodes =>
+        nodes.filter(node => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const box = node.getBoundingClientRect();
+          return [...range.getClientRects()].some(rect =>
+            rect.width > 0 && (rect.left < Math.max(0, box.left) - 1 || rect.right > Math.min(innerWidth, box.right) + 1)
+          );
+        }).map(node => node.textContent)
+      );
+      expect(clipped, `Clipped at ${width}px`).toEqual([]);
+      await expect(email).toBeVisible();
+      const lines = await email.evaluate(node => {
+        const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+        const tops = new Set<number>();
+        for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+          if (!text.textContent?.trim() || text.parentElement?.closest('svg')) continue;
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          for (const rect of range.getClientRects()) tops.add(Math.round(rect.top));
+        }
+        return tops.size;
+      });
+      expect(lines, `Email wrapped at ${width}px`).toBe(1);
+    }
+    await email.click({ trial: true });
+    await email.focus();
+    await expect(email).toBeFocused();
+  });
+}

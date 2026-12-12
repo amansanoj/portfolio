@@ -79,7 +79,8 @@ test('bottom blur remains unchanged while the theme wipe is in flight',async({pa
    return animation;
   };
  });
- await page.goto('/');await page.evaluate(()=>document.fonts.ready);
+ await page.goto('/blog/2026-11-09-the-emudhra-certificate-compromise-why-updating-your-browser-isnt-enough/');
+ await page.evaluate(()=>document.fonts.ready);
  await page.locator('main img').first().evaluate((image:HTMLImageElement)=>image.decode());
  await expect(page.locator('.bottom-blur')).toHaveClass(/is-visible/);
  const clip={x:0,y:744,width:1000,height:56};
@@ -98,7 +99,9 @@ test('bottom blur remains unchanged while the theme wipe is in flight',async({pa
 });
 
 test('bottom blur fades continuously toward the footer and reverses on scroll up',async({page})=>{
- await page.setViewportSize({width:1000,height:800});await page.goto('/');
+ await page.setViewportSize({width:1000,height:800});await page.goto('/projects/macro-pad/');
+ await expect(page.locator('.bottom-blur')).toHaveClass(/is-visible/);
+ await page.evaluate(()=>document.fonts.ready);
  const strength=()=>page.locator('.bottom-blur > div').first().evaluate(element=>Number(getComputedStyle(element).opacity));
  const scrollToFraction=async(fraction:number)=>{
   await page.evaluate(fraction=>{const footer=document.querySelector('footer')!;const rect=footer.getBoundingClientRect();const distance=Math.min(300,rect.height+100);const target=innerHeight-rect.height+distance*fraction;scrollTo({top:scrollY+rect.top-target,behavior:'instant'});},fraction);
@@ -410,6 +413,9 @@ test('direct route loads hydrate the original heading and activate delayed featu
       await page.unroute('**/assets/*.js');
       // The server renders the light theme control and the client reconciles it after hydration.
       await expect(page.locator('#theme')).toHaveAttribute('aria-label', /Theme: dark/);
+      const reading = path.startsWith('/blog/') && path !== '/blog/'
+        || path.startsWith('/projects/') && path !== '/projects/';
+      await expect(page.locator('.bottom-blur')).toHaveCount(reading ? 1 : 0);
       if (path === '/') {
         await expect(page.getByRole('button', { name: 'Pause technology strip' })).toBeAttached();
       } else if (path === '/projects/') {
