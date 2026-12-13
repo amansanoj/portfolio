@@ -5,24 +5,39 @@ export const email = 'me@amansanoj.com';
 
 function CopyAction({ kind }: { kind: 'email' | 'link' }) {
   const [message, setMessage] = useState('');
+  const [manual, setManual] = useState('');
   const timer = useRef<number>(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   const Icon = message === 'Copied' ? Check : kind === 'email' ? Copy : LinkSimple;
   const label = 'Copy ' + kind;
   async function copy() {
     const text = kind === 'email' ? email : location.origin + location.pathname;
+    clearTimeout(timer.current);
+    setManual('');
     try {
       await navigator.clipboard.writeText(text);
       setMessage('Copied');
     } catch {
-      setMessage('Select to copy');
+      setManual(text);
+      setMessage('Copy manually');
+      return;
     }
-    clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setMessage(''), 4000);
   }
-  return <button className={'copy-' + kind} type="button" onClick={copy} aria-label={label}>
+  return <><button className={'copy-' + kind} type="button" onClick={copy} aria-label={label}>
     <Icon aria-hidden/><span role="status">{message || label}</span>
-  </button>;
+  </button>
+    {manual && <input className="manual-copy" readOnly value={manual} aria-label={kind + ' to copy manually'}
+      ref={field => { if (field) { field.focus(); field.select(); } }}
+      onClick={event => event.currentTarget.select()}
+      onKeyDown={event => {
+        if (event.key === 'Escape') {
+          (event.currentTarget.previousElementSibling as HTMLElement).focus();
+          setManual('');
+          setMessage('');
+        }
+      }}/>}
+  </>;
 }
 
 export const CopyEmail = () => <CopyAction kind="email"/>;

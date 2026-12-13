@@ -425,9 +425,9 @@ test('direct route loads hydrate the original heading and activate delayed featu
         await page.getByRole('button', { name: 'Gallery' }).click();
         await expect(page.locator('.project-gallery')).toBeVisible();
       } else if (path === '/about/') {
-        const choice = page.getByRole('button', { name: /Show Macro Pad/ });
-        await choice.click();
-        await expect(choice).toHaveAttribute('aria-pressed', 'true');
+        await page.locator('.global-trigger').click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await page.keyboard.press('Escape');
       } else if (path === '/blog/') {
         await page.getByRole('searchbox').fill('NeetCode');
         await expect(page.locator('main h2 a')).toHaveCount(1);

@@ -2,7 +2,7 @@ import { EntryMetadata, EntrySummary, EntryThumbnail, EntryTitle, MetadataLinks 
 import { Collection, compareDate, facet, titleSort, useCollection, type CollectionControl } from './Collection';
 import type { Post } from '../types';
 import { ShareLink } from './CopyAction';
-import { HtmlContent } from './HtmlContent';
+import type { HtmlContent as Renderer } from './HtmlContent';
 import { CollectionBackLink, EntryNavigation } from './EntryNavigation';
 import { MediaPreview } from './MediaPreview';
 
@@ -62,13 +62,14 @@ export function BlogDirectory({ posts }: { posts: Post[] }) {
   </section>;
 }
 
-export function PostPage({ post, posts }: { post: Post; posts: Post[] }) {
+export function PostPage({ post, posts, HtmlContent }: { HtmlContent: typeof Renderer; post: Post; posts: Post[] }) {
   return <article className="journal-article journal-page">
     <div className="article-heading">
       <div className="entry-actions"><CollectionBackLink section="blog"/><ShareLink/></div>
       <PostByline post={post}/>
       <h1>{post.title}</h1>
       <PostTopics post={post}/>
+      <a className="article-author" rel="author" href="/about/">Aman Sanoj</a>
     </div>
     {post.media && <figure className="article-frontispiece">
       <MediaPreview entry={post} variant="feature" eager enlarge sizes="(max-width: 1000px) 100vw, 900px"/>

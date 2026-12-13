@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { projectCategories, type Project } from '../types';
 import { CollectionBackLink, EntryNavigation } from './EntryNavigation';
 import { ShareLink } from './CopyAction';
-import { HtmlContent } from './HtmlContent';
+import type { HtmlContent as Renderer } from './HtmlContent';
 import { imageCandidates, MediaPreview, projectTransition } from './MediaPreview';
 import { Collection, compareDate, facet, titleSort, useCollection, type CollectionControl } from './Collection';
 import './projects.css';
@@ -129,7 +129,7 @@ export function ProjectDirectory({ projects }: { projects: Project[] }) {
   </section>;
 }
 
-export function ProjectPage({ project, projects }: { project: Project; projects: Project[] }) {
+export function ProjectPage({ project, projects, HtmlContent }: { HtmlContent: typeof Renderer; project: Project; projects: Project[] }) {
   const opening = project.content.match(/^\s*(<p>[\s\S]*?<\/p>)/);
   const body = opening ? project.content.slice(opening[0].length) : project.content;
   return <article className="case-study journal-page">

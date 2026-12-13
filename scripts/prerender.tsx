@@ -1,3 +1,5 @@
+import { origin, modified, structured } from './lib/seo';
+import sharp from 'sharp';
 import { renderToString } from 'react-dom/server';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { loadApp, posts, projects, route } from '../src/App';
@@ -6,19 +8,38 @@ const theme = await readFile('dist/theme-init.js', 'utf8');
 const template = (await readFile('dist/index.html', 'utf8'))
   .replace('<script src="/theme-init.js"></script>', () => `<script>${theme}</script>`)
   .replace('<script type="module"', '<script type="module" fetchpriority="low"');
-const origin='https://amansanoj.com';
+
+// Both historical .ico files are actually transparent PNGs. iOS needs opaque artwork.
+await sharp('public/favicon.png').resize(180).flatten({background: 'white'}).png().toFile('dist/apple-touch-icon.png');
+const urls: string[] = [];
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 for(const path of ['/','/about/','/blog/','/projects/','/404.html',...projects.map(p=>`/projects/${p.slug}/`),...posts.map(p=>`/blog/${p.slug}/`)]){
  const page=route(path),post=page.post, project=page.project, entry=post||project;
- const title=entry?`${entry.title} - Aman Sanoj`:page.home?'Aman Sanoj':page.about?'About - Aman Sanoj':page.list?'Blog - Aman Sanoj':page.projectList?'Projects - Aman Sanoj':'Page Not Found - Aman Sanoj';
- const description=entry?.summary||(path==='/404.html'?'This page could not be found. Return to Aman Sanoj’s homepage, projects, or blog.':page.home?'Aman Sanoj develops macOS apps, web applications, and ESP32 firmware. Explore Macro Pad, Tether, and NeonOS.':page.about?'Aman Sanoj is a software developer and Computer Science student at the University of Wollongong in Dubai.':page.projectList?'Apps, web services, and hardware projects by Aman Sanoj.':'Posts on software, electronics, and self-hosting by Aman Sanoj.');
+ const title=entry?`${entry.title} - Aman Sanoj`:page.home?'Aman Sanoj – Software and Electronics':page.about?'About - Aman Sanoj':page.list?'Cybersecurity and Software Blog - Aman Sanoj':page.projectList?'Software and Hardware Projects - Aman Sanoj':'Page Not Found - Aman Sanoj';
+ const description=entry?.summary||(path==='/404.html'?'This page could not be found. Return to Aman Sanoj’s homepage, projects, or blog.':page.home?'Aman Sanoj develops macOS apps, web applications, and ESP32 firmware. Explore Macro Pad, Tether, and NeonOS.':page.about?'Aman Sanoj is a software developer and Computer Science student at the University of Wollongong in Dubai.':page.projectList?'Apps, web services, and hardware projects by Aman Sanoj.':'Articles on cybersecurity, software, electronics, and self-hosting by Aman Sanoj.');
  let meta=`<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:type" content="${post?'article':'website'}"><meta property="og:url" content="${origin}${path}">`;
  if(path==='/404.html')meta+='<meta name="robots" content="noindex">';else meta+=`<link rel="canonical" href="${origin}${path}">`;
  const image=entry?.media?`${origin}${path}og.jpg`:`${origin}/assets/og/site.jpg`;
  const imageAlt=entry?.media?.alt ?? 'Aman Sanoj’s NeonOS prototype with an ESP32 and OLED on a breadboard.';
  meta+=`<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="${escape(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${escape(imageAlt)}">`;
- const html=template.replace('<!--page-meta-->',meta).replace('<div id="root"></div>',`<div id="root">${renderToString(await loadApp(path))}</div>`);
+ meta+=`<meta name="author" content="Aman Sanoj"><meta property="og:site_name" content="Aman Sanoj"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}">`;
+ if (path !== '/404.html') {
+   const date = entry && modified(entry);
+   urls.push(`<url><loc>${escape(origin+path)}</loc>${date ? '<lastmod>'+date+'</lastmod>' : ''}</url>`);
+   if (post) {
+     meta+=`<meta property="article:published_time" content="${post.date}"><meta property="article:author" content="${origin}/about/">`;
+     if (date) meta+=`<meta property="article:modified_time" content="${date}">`;
+   }
+   meta+=`<script type="application/ld+json">${structured(path,title,description,image,entry,date)}</script>`;
+ }
+ const markup=renderToString(await loadApp(path));
+ const html=template.replace('<!--page-meta-->',()=>meta).replace('<div id="root"></div>',()=>`<div id="root">${markup}</div>`);
  const target=path.endsWith('.html')?`dist${path}`:`dist${path}index.html`;
  await mkdir(target.slice(0,target.lastIndexOf('/')),{recursive:true});await writeFile(target,html);
 }
 console.log(`Prerendered ${posts.length+projects.length+5} static pages`);
+
+await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join('\n')}
+</urlset>\n`);

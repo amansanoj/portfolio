@@ -102,3 +102,11 @@ pull request check compares two static builds. Download its artifact and
 open index.html locally. To reproduce it, serve the base and proposed
 dist directories at 127.0.0.1 ports 4301 and 4303, install Playwright Chromium
 and run `node scripts/visual-review.mjs ../review`. Captures stay outside Git.
+
+## Search discovery
+
+Prerendering emits canonical metadata and JSON-LD in the initial HTML. The sitemap contains the public trailing-slash routes only. Filtered directories share the base directory canonical. The 404 page is excluded and marked noindex.
+
+The Pages checkout includes Git history so the build can date changes to article and case study folders. Shallow and exported builds omit unverified modification dates. Project repository activity remains separate. The tab icons are the original black and white AS files from commit `3adee9a`, served with their actual PNG type. The build exports an opaque Apple touch version from the black icon.
+
+After publishing, confirm access to the amansanoj.com property in Google Search Console. If necessary, add the HTTPS URL-prefix property and verify with the existing HTML file or meta tag if the supplied verification value matches. Otherwise install the new verification value from Search Console. Submit `https://amansanoj.com/sitemap.xml` under Sitemaps. Use URL Inspection on the home page, About, an article and a case study to check crawling and Google's chosen canonical.

@@ -43,12 +43,12 @@
 .collection-toolbar > .collection-select { width: clamp(8.5rem, 15vw, 12rem); }
 .collection-filter-button { flex: none; gap: .38rem; padding: 0 .6rem; }
 .collection-filter-button span:last-child:not(.filter-label) { color: var(--muted-foreground); }
-.collection-filter-button:has(+ :popover-open) { border-color: var(--secondary); }
+.collection-filter-button:has(+ :popover-open) { background: var(--muted); }
 .collection-views { position: relative; isolation: isolate; flex: none; }
 .collection-views::before {
   content: ""; position: absolute; z-index: -1; inset: 3px auto 3px 3px;
   width: 38px; border-radius: calc(var(--radius) - 2px); background: var(--muted);
-  box-shadow: inset 0 -2px var(--secondary); pointer-events: none;
+  pointer-events: none;
 }
 .collection-views:has(button:last-child[aria-pressed=true])::before { transform: translateX(44px); }
 .collection-views button {
@@ -76,7 +76,7 @@
 .collection-empty { padding-block: 1rem; }
 .collection-filter-panel {
   inset: var(--filter-top, 6rem) var(--filter-right, 12px) var(--filter-bottom, auto) auto;
-  width: min(20rem, calc(100vw - 24px)); box-sizing: border-box; margin: 0;
+  width: min(20rem, calc(100% - 24px)); box-sizing: border-box; margin: 0;
   max-height: min(50dvh, var(--filter-room, 50dvh));
   padding: .65rem; border: 1px solid var(--border); border-radius: var(--radius);
   color: var(--foreground); background: var(--background);

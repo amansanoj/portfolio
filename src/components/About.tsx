@@ -1,44 +1,15 @@
 import { Activity } from './Activity';
-import { useState } from 'react';
-import type { Project } from '../types';
-import { ArrowUpRight } from '@phosphor-icons/react';
-import { MediaPreview } from './MediaPreview';
 
-export function About({ projects }: { projects: Project[] }) {
-  const captions: Record<string, string> = {
-    'cardputer-now-playing': 'My Mac sends the album art to this little screen. The keyboard sends playback commands back.',
-    'macro-pad': 'I built four Bluetooth switches whose jobs change with the app I’m using on my Mac.',
-    'neon-os': 'I put an ESP32 between Apple Home and a Bluetooth light so they could talk to each other.',
-  };
-  const workbench = ['cardputer-now-playing', 'macro-pad', 'neon-os']
-    .map(slug => projects.find(project => project.slug === slug))
-    .filter((project): project is Project => Boolean(project?.media?.original));
-  const [selected, setSelected] = useState(0);
-  const project = workbench[selected];
+export function About() {
   return <article className="about-page journal-page">
     <div className="about-intro">
       <div className="about-opening">
         <p className="about-kicker">Kerala <span aria-hidden="true">→</span> Dubai</p>
-        <h1>I’m Aman<span>.</span></h1>
-        <p className="about-lead">I started making websites at 12. Now my code controls a Bluetooth light and puts the song I’m playing on a tiny screen.</p>
-        <p>I’m a part-time developer from Kerala, studying Computer Science and Cyber Security at the University of Wollongong in Dubai.</p>
+        <h1>I’m Aman</h1>
       </div>
-      {project && <figure className="about-feature">
-        <MediaPreview key={project.slug} entry={project} eager enlarge sizes="(max-width: 740px) 95vw, (max-width: 1200px) 38vw, 460px"/>
-        <figcaption>
-          <div aria-live="polite" aria-atomic="true">
-            <a href={`/projects/${project.slug}/`}>{project.title} <ArrowUpRight aria-hidden="true"/></a>
-            <span>{captions[project.slug]}</span>
-          </div>
-          <div className="workbench-selector" role="group" aria-label="Workbench photographs">
-            {workbench.map((entry, index) => <button key={entry.slug} type="button"
-              aria-label={`${String(index + 1).padStart(2, '0')} Show ${entry.title}`} aria-pressed={index === selected}
-              onClick={() => setSelected(index)}>
-              <MediaPreview entry={entry} sizes="76px"/>
-            </button>)}
-          </div>
-        </figcaption>
-      </figure>}
+      <div>
+        <p className="about-lead">I started making websites at 12. Today I’m a part-time developer studying Computer Science and Cyber Security at the University of Wollongong in Dubai.</p>
+      </div>
     </div>
 
     <div className="about-content">

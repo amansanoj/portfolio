@@ -35,7 +35,7 @@
   margin: 0;
   color: var(--primary);
 }
-.orbit h1::after { content: "."; color: var(--secondary) }
+
 .orbit > p {
   margin: 15px auto 24px;
   font-size: clamp(19px,1.58vw,24px);

@@ -40,14 +40,11 @@ test('project index responds to keyboard selection and preserves links in galler
   await expect(page.locator('.project-gallery h2 a').filter({ hasText: 'Tether' })).toHaveAttribute('href', '/projects/tether/');
 });
 
-test('workbench selector updates the linked project', async ({ page }) => {
+test('About keeps the biography and contextual links without repeating the gallery', async ({ page }) => {
   await page.goto('/about/');
-  const selector = page.getByRole('group', { name: 'Workbench photographs' });
-  const button = selector.getByRole('button', { name: 'Show Macro Pad' });
-  await button.focus();
-  await page.keyboard.press('Enter');
-  await expect(button).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.about-feature figcaption a')).toHaveAttribute('href', '/projects/macro-pad/');
+  await expect(page.locator('.workbench-selector, .about-feature')).toHaveCount(0);
+  await page.getByRole('link', {name:'Macro Pad'}).click();
+  await expect(page).toHaveURL(/\/projects\/macro-pad\/$/);
 });
 
 test('project filters persist between views and All restores every entry', async ({ page }) => {

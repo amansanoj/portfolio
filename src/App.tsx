@@ -30,17 +30,23 @@ async function loadPage(page: ReturnType<typeof route>) {
   }
   if (page.about) {
     const { About } = await import('./components/About');
-    return <About projects={projects}/>;
+    return <About/>;
   }
   if (page.projectList || page.project) {
-    const { ProjectDirectory, ProjectPage } = await import('./components/Projects');
+    const [{ ProjectDirectory, ProjectPage }, renderer] = await Promise.all([
+      import('./components/Projects'),
+      page.project ? import('./components/HtmlContent') : null,
+    ]);
     return page.project
-      ? <ProjectPage project={page.project} projects={projects}/>
+      ? <ProjectPage HtmlContent={renderer!.HtmlContent} project={page.project} projects={projects}/>
       : <ProjectDirectory projects={projects}/>;
   }
   if (page.list || page.post) {
-    const { BlogDirectory, PostPage } = await import('./components/Blog');
-    return page.post ? <PostPage post={page.post} posts={posts}/> : <BlogDirectory posts={posts}/>;
+    const [{ BlogDirectory, PostPage }, renderer] = await Promise.all([
+      import('./components/Blog'),
+      page.post ? import('./components/HtmlContent') : null,
+    ]);
+    return page.post ? <PostPage HtmlContent={renderer!.HtmlContent} post={page.post} posts={posts}/> : <BlogDirectory posts={posts}/>;
   }
   const { NotFound } = await import('./components/NotFound');
   return <NotFound/>;
