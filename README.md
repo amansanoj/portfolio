@@ -57,6 +57,8 @@ Native links and form controls support browsing, project selection and reading b
 
 Component sources, design decisions and the React Bits catalog review are documented in [the design review](docs/portfolio-v3.md). Third-party licenses are kept in `public/assets/vendor/`.
 
+The editorial inventory and Stage 5 research notes are in [the handoff](docs/stage-5-handoff.md). The separate [Stage 4.5 history plan](docs/stage-4.5-history-plan.md) records measured repository sizes, dates and identities that need review, and the deferred history-cleanup procedure.
+
 Article folders can include a `post.json` with a `topic` string and a `tags` array of strings. Reuse established labels when they describe the article accurately. The Blog filters use those labels and the publication year from the folder name.
 
 Projects can add a `completed` field in `YYYY-MM` format when the completion month is documented. The build separately refreshes `lastUpdated` from the default branch of each project’s GitHub repository. An optional `lastUpdated` date in project metadata is reserved for independently verified updates when repository activity is unavailable. CI uses `GITHUB_TOKEN` and restores the last successful date cache. The verified seed provides an offline baseline for a fresh checkout. Both activity sorts leave undated projects after dated projects.

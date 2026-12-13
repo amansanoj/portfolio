@@ -1,24 +1,10 @@
-# Portfolio 3.0 visual review
+# Portfolio 3.0 review record
 
-Both versions were served from their static production builds and opened with Chromium on the same Cloud computer. Screenshots use system light or dark mode and reduced motion to make the frames repeatable.
+This records a historical comparison of the Portfolio 3.0 build with its production predecessor. Both versions were served from static production builds and opened with Chromium on the same computer. Screenshots used system light or dark mode and reduced motion. The capture files were removed in the Stage 4.5 repository cleanup because they were review artifacts, not production assets. The measurements below describe that local review and are not measurements of the current site.
 
-## Homepage comparison
+## Page coverage
 
-- [Desktop, light](home-desktop-light.webp)
-- [Desktop, dark](home-desktop-dark.webp)
-- [Mobile, light](home-mobile-light.webp)
-- [Mobile, dark](home-mobile-dark.webp)
-
-## Page captures
-
-Each sheet includes the homepage, project directory, Macro Pad, Tether, NeonOS, blog directory, a long article, a short article, About, and 404.
-
-- [1440px, light](pages-1440-light.webp)
-- [1440px, dark](pages-1440-dark.webp)
-- [768px, light](pages-768-light.webp)
-- [768px, dark](pages-768-dark.webp)
-- [375px, light](pages-375-light.webp)
-- [375px, dark](pages-375-dark.webp)
+The historical visual review covered homepage, project directory, Macro Pad, Tether, NeonOS, blog directory, long and short articles, About, and 404 at desktop and mobile sizes in both themes. The image sheets are no longer retained.
 
 ## Production build comparison
 
