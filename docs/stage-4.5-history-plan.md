@@ -131,7 +131,7 @@ The baseline build produced 21 prerendered routes. The original package scripts 
 - Production build and build tests: passed; 15 passed, 0 failed. Build rendered five Mermaid project diagrams and generated 21 static routes.
 - Browser suite before cleanup: 85 passed, 1 failed in `tests/browser/motion.spec.ts` (“Gallery supplies the only shared photo for its case study and supports Back”), timing out while waiting for a `::view-transition-old/new(...)` name. After cleanup: 85 passed, 1 failed in `tests/browser/site.spec.ts` (“direct route loads hydrate the original heading and activate delayed features”) because two lazy search scripts were reported as failed requests; running that case alone reproduced the failure. These two runs fail at different browser checks. No app source or test code changed in this pass. The remaining appearance, navigation, search, theme, responsive, accessibility, SEO, image, Mermaid, and route checks passed in those runs.
 - GitHub Actions deploy workflow builds with Bun 1.4.4, syncs brand tokens, refreshes public GitHub activity, runs `check` and `test`, then publishes GitHub Pages. The existing E2E suite is not run by that deploy workflow.
-- The public production URL returned HTTP 200 during this audit. Deployment of the cleanup revision is recorded after the change is pushed.
+- GitHub Actions run [49110936518](https://github.com/amansanoj/portfolio/actions/runs/49110936518) for commit `c151e1e` completed successfully, including the Pages deploy job. After deployment, `https://amansanoj.com/` and `/sitemap.xml` returned HTTP 200; the sitemap contained 20 canonical URLs. The action build/test passed; the separate local Playwright caveat above remains.
 
 ## Remaining approval point
 
