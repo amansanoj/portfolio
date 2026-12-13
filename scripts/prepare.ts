@@ -43,12 +43,15 @@ const posts=[];
 for (const entry of (await directories('posts')).sort((a,b)=>b.name.localeCompare(a.name))) {
   const slug=entry.name;
   if(!/^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw new Error(`Invalid post directory: ${slug}`);
-  const date=slug.slice(0,10);
-  if(new Date(date).toISOString().slice(0,10)!==date)throw new Error(`Invalid date: ${slug}`);
+  const slugDate=slug.slice(0,10);
+  const validDate = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
+  if(!validDate(slugDate))throw new Error(`Invalid date: ${slug}`);
   const folder=path.join('posts',slug);
-  let metadata: Pick<import('../src/types').Post, 'topic' | 'tags'> = {};
+  let metadata: Partial<Pick<import('../src/types').Post, 'date' | 'topic' | 'tags'>> = {};
   try { metadata = JSON.parse(await readFile(path.join(folder, 'post.json'), 'utf8')); }
   catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+  const date=metadata.date === undefined ? slugDate : metadata.date;
+  if (!validDate(date)) throw new Error(`${slug}: invalid publication date`);
   if (metadata.topic !== undefined && (typeof metadata.topic !== 'string' || !metadata.topic.trim())) {
     throw new Error(`${slug}: topic must be nonempty text`);
   }
@@ -60,6 +63,7 @@ for (const entry of (await directories('posts')).sort((a,b)=>b.name.localeCompar
   const words = article.content.replace(/<[^>]+>/g,' ').trim().split(/\s+/).length;
   posts.push({slug,date,topic:metadata.topic,tags:metadata.tags,...article,readingMinutes:Math.max(1,Math.ceil(words/220)),...await prepareAssets(folder,path.join('public/blog',slug))});
 }
+posts.sort((a,b)=>b.date.localeCompare(a.date)||b.slug.localeCompare(a.slug));
 await writeFile('src/generated/posts.json',JSON.stringify(posts,null,2));
 
 await rm('public/projects',{recursive:true,force:true});

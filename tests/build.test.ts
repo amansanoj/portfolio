@@ -6,6 +6,10 @@ import posts from '../src/generated/posts.json';
 
 test('every Markdown post has a static, readable URL and sharing metadata',async()=>{
  const directory=await readFile('dist/blog/index.html','utf8');
+ const disclosure=posts.find(post=>post.slug==='2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal');
+ expect(disclosure?.date).toBe('2026-06-02');
+ expect(disclosure?.content).not.toContain('Originally published on May 22, 2026.');
+ expect(posts.map(post=>post.date)).toEqual(posts.map(post=>post.date).sort().reverse());
  for(const slug of ['2026-07-11-transferring-files-to-an-iphone-with-vlc','2026-07-19-recovering-my-iphone-after-a-beta-update']){
   expect(posts.some(post=>post.slug===slug)).toBe(false);
   expect(directory).not.toContain(`href="/blog/${slug}/"`);

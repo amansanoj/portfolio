@@ -148,7 +148,3 @@ For systems managing educational records, these checks protect information that 
 - [OWASP Insecure Direct Object Reference Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html)
 
 The disclosure chronology and recognition are documented in my original correspondence with CERT-In.
-
----
-
-Originally published on May 22, 2026. Subsequently expanded to include remediation confirmation, formal recognition and additional historical context. Technical reproduction details and student information have been withheld.
