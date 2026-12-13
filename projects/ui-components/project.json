@@ -1,5 +1,6 @@
 {
   "order": 9,
+  "directorySummary": "A React UI library and playground built around shared brand tokens.",
   "category": "Tools",
   "kind": "React Library",
   "stack": [

@@ -1,5 +1,5 @@
 import { restoreCollectionPosition, saveCollectionPosition } from '../lib/collection-return';
-import { Faders, MagnifyingGlass, X } from '@phosphor-icons/react';
+import { CaretDown, Faders, List, MagnifyingGlass, SquaresFour, X } from '@phosphor-icons/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 type Option = { value: string; label: string };
@@ -85,17 +85,17 @@ export function compareDate(a: string | undefined, b: string | undefined, order:
 }
 
 function Choice({ control, model }: { control: CollectionControl; model: ReturnType<typeof useCollection> }) {
-  return <label className="collection-select">
+  return <label className="collection-select" data-field={control.key}>
     <span>{control.label}</span>
     <select aria-label={control.label} value={model.value(control)} onChange={event => model.write(control.key, event.currentTarget.value)}>
       {control.options.map(option => <option value={option.value} key={option.value}>{option.label}</option>)}
     </select>
+    <CaretDown size={14} aria-hidden/>
   </label>;
 }
 
-export function Collection({ title, description, noun, controls, model, children }: {
+export function Collection({ title, noun, controls, model, children }: {
   title: string;
-  description?: string;
   noun: string;
   controls: CollectionControl[];
   model: ReturnType<typeof useCollection>;
@@ -109,7 +109,6 @@ export function Collection({ title, description, noun, controls, model, children
   return <>
     <div className="collection-masthead">
       <h1>{title}</h1>
-      {description && <p>{description}</p>}
     </div>
     <div className="collection-toolbar" role="search" aria-label={`Browse ${noun}s`}>
       <div className="collection-search">
@@ -124,8 +123,8 @@ export function Collection({ title, description, noun, controls, model, children
       {controls.filter(control => !control.filter && !control.segmented).map(control =>
         <Choice key={control.key} control={control} model={model}/>)}
       {!!filters.length && <>
-        <button ref={filterButton} className="collection-filter-button" type="button" popoverTarget={panelId}>
-          <Faders size={18} aria-hidden/> Filters {activeFilters.length > 0 && <span>{activeFilters.length}</span>}
+        <button ref={filterButton} className="collection-filter-button" type="button" title="Filters" popoverTarget={panelId}>
+          <Faders size={18} aria-hidden/> <span className="filter-label">Filters</span> {activeFilters.length > 0 && <span>{activeFilters.length}</span>}
         </button>
         <div id={panelId} popover="auto" className="collection-filter-panel"
           aria-label={`Filter ${noun}s`}
@@ -133,7 +132,12 @@ export function Collection({ title, description, noun, controls, model, children
             if (event.newState !== 'open') return;
             const anchor = filterButton.current?.getBoundingClientRect();
             if (!anchor) return;
-            event.currentTarget.style.setProperty('--filter-top', `${anchor.bottom + 8}px`);
+            const below = innerHeight - anchor.bottom;
+            const above = anchor.top;
+            const opensAbove = below < 260 && above > below;
+            event.currentTarget.style.setProperty('--filter-top', opensAbove ? 'auto' : `${anchor.bottom + 8}px`);
+            event.currentTarget.style.setProperty('--filter-bottom', opensAbove ? `${innerHeight - anchor.top + 8}px` : 'auto');
+            event.currentTarget.style.setProperty('--filter-room', `${Math.max(0, (opensAbove ? above : below) - 20)}px`);
             event.currentTarget.style.setProperty('--filter-right', `clamp(12px, ${innerWidth - anchor.right}px, max(12px, calc(100vw - 20rem - 12px)))`);
           }}>
           <div className="collection-filter-heading">
@@ -146,8 +150,10 @@ export function Collection({ title, description, noun, controls, model, children
       {controls.filter(control => control.segmented).map(control => (
         <div className="collection-views" role="group" aria-label={control.label} key={control.key}>
           {control.options.map(option => <button type="button" key={option.value}
-            aria-pressed={model.value(control) === option.value}
-            onClick={() => model.write(control.key, option.value)}>{option.label}</button>)}
+            aria-pressed={model.value(control) === option.value} aria-label={option.label} title={option.label}
+            onClick={() => model.write(control.key, option.value)}>
+            {option.value === 'gallery' ? <SquaresFour size={19} aria-hidden/> : <List size={19} aria-hidden/>}
+          </button>)}
         </div>
       ))}
     </div>

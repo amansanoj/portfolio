@@ -43,12 +43,12 @@ export function BlogDirectory({ posts }: { posts: Post[] }) {
     (a, b, order) => compareDate(a.date, b.date, order));
   const { results } = model;
   return <section className="blog-collection journal-page">
-    <Collection title="Blog" description="Notes on security, software, and the things I learn while building."
+    <Collection title="Blog"
       noun="post" controls={controls} model={model}>
       <ul className="article-index">
         {results.map((post, index) => <li key={post.slug} className="article-index-entry post-entry" data-illustrated={Boolean(post.media)}>
           <EntryThumbnail entry={post} eager={index === 0}
-            sizes={index === 0 ? '(max-width: 650px) 100vw, (max-width: 1200px) 55vw, 630px' : '(max-width: 650px) 105px, 230px'}/>
+            sizes="(max-width: 650px) 25vw, 200px"/>
           <div className="article-index-text">
             <PostByline post={post}/>
             <EntryTitle href={`/blog/${post.slug}/`} title={post.title}/>

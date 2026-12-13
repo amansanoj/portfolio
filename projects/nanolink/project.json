@@ -1,5 +1,6 @@
 {
   "order": 8,
+  "directorySummary": "A URL-shortening API built with Bun, Hono and SQLite.",
   "category": "Web",
   "kind": "Web API",
   "stack": [

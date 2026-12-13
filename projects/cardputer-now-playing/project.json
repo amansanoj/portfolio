@@ -1,5 +1,6 @@
 {
   "order": 4,
+  "directorySummary": "An Apple Music display and remote for the M5Stack Cardputer-Adv.",
   "category": "Hardware",
   "kind": "Hardware & macOS Bridge",
   "stack": [

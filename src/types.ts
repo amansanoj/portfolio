@@ -35,6 +35,7 @@ export interface Project extends Entry {
   kind: string;
   period: string;
   completed?: string;
+  directorySummary?: string;
   lastUpdated?: string;
   stack: string[];
   links: Array<{ label: string; url: string }>;
