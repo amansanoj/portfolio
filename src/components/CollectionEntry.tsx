@@ -28,3 +28,24 @@ export function EntryThumbnail({ entry, sizes, eager, compact = false }: {
     <MediaPreview entry={entry} sizes={sizes} eager={eager} enlarge={!compact}/>
   </figure>;
 }
+
+export function MetadataLink({ section, field, value, children }: {
+  section: 'projects' | 'blog';
+  field: 'topic' | 'tag' | 'category' | 'tech';
+  value: string;
+  children?: ReactNode;
+}) {
+  return <a className="metadata-link" href={`/${section}/?${new URLSearchParams({ [field]: value })}`}>
+    {children ?? value}
+  </a>;
+}
+
+export function MetadataLinks({ section, items }: {
+  section: 'projects' | 'blog';
+  items: { field: 'topic' | 'tag' | 'category' | 'tech'; value: string }[];
+}) {
+  return items.map(({ field, value }, index) => <span key={`${field}:${value}`}>
+    {index > 0 && <span aria-hidden> · </span>}
+    <MetadataLink section={section} field={field} value={value}/>
+  </span>);
+}

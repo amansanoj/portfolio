@@ -80,3 +80,9 @@
   .collection-toolbar > .collection-select { flex: 1 1 5rem; }
   .collection-filter-button { padding-inline: .5rem; }
 }
+
+@media (max-width: 420px) {
+  .project-collection .collection-toolbar > .collection-select:has(option[value=oldest]:checked) {
+    flex-basis: 10rem;
+  }
+}

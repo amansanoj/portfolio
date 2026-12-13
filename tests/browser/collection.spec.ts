@@ -1,3 +1,4 @@
+import projects from '../../src/generated/projects.json' with { type: 'json' };
 import { expect, test } from '@playwright/test';
 
 test('project search, category, sort and view survive detail navigation', async ({ page }) => {
@@ -67,11 +68,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
 }
 
 test('project facets compose with search and sort, and the explicit return restores state', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/projects/?category=Hardware&tech=C%2B%2B&sort=title-desc&view=gallery&q=ESP32');
   await expect(page.locator('main h2 a')).toHaveText(['NeonOS', 'Macro Pad', 'Cardputer Now Playing']);
   await page.locator('main h2 a').last().scrollIntoViewIfNeeded();
-  const scroll = await page.evaluate(() => scrollY);
   await page.locator('main h2 a').last().click();
+  const scroll = await page.evaluate(() => JSON.parse(sessionStorage.getItem('/projects/position')!).y as number);
+  expect(scroll).toBeGreaterThan(0);
   await page.getByRole('link', { name: 'All Projects' }).first().click();
   await expect(page.getByRole('searchbox')).toHaveValue('ESP32');
   await expect.poll(async () => Math.abs(await page.evaluate(() => scrollY) - scroll)).toBeLessThan(5);
@@ -111,10 +114,28 @@ test('invalid collection values fall back and reset removes the owned parameters
   await expect(page.getByRole('button', { name: 'Index' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Reset' }).click();
   await expect(page).toHaveURL(/\/projects\/$/);
-  await page.getByLabel('Sort').selectOption('oldest');
-  await expect(page.locator('main h2 a').first()).toHaveText('Falak Academy');
-  await page.getByLabel('Sort').selectOption('newest');
-  await expect(page.locator('main h2 a').first()).toHaveText('GardenX');
+  const dated = projects.filter(project => project.lastUpdated)
+    .sort((a, b) => a.lastUpdated!.localeCompare(b.lastUpdated!));
+  const undated = projects.filter(project => !project.lastUpdated);
+  for (const [order, entries] of [['oldest', dated], ['newest', [...dated].reverse()]] as const) {
+    await page.getByLabel('Sort').selectOption(order);
+    await expect(page.locator('main h2 a')).toHaveText([...entries, ...undated].map(project => project.title));
+  }
   await page.goto('/blog/2026-07-11-transferring-files-to-an-iphone-with-vlc/');
   await expect(page.getByRole('link', { name: 'All Posts' })).toHaveAttribute('href', '/blog/');
+});
+
+test('metadata links open the correct project and article filters', async ({ page }) => {
+  await page.goto('/projects/tether/');
+  await page.getByRole('link', { name: 'Web', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Remove category filter' })).toBeVisible();
+  await page.locator('.project-register h2 a').filter({ hasText: 'Tether' }).click();
+  await page.getByRole('link', { name: 'TypeScript', exact: true }).click();
+  await expect(page).toHaveURL(/tech=TypeScript/);
+  await page.goto('/blog/2026-07-11-transferring-files-to-an-iphone-with-vlc/');
+  await page.getByRole('link', { name: 'iPhone', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Remove tag filter' })).toBeVisible();
+  await page.getByRole('link', { name: 'Devices', exact: true }).first().click();
+  await expect(page.getByRole('button', { name: 'Remove topic filter' })).toBeVisible();
+  await expect(page.locator('main h2 a')).toHaveCount(2);
 });

@@ -12,7 +12,10 @@ export function collectionReturn(section: 'projects' | 'blog') {
   return base;
 }
 
-export function saveCollectionPosition() {
+export function saveCollectionPosition(event: MouseEvent) {
+  const link = event.target instanceof Element ? event.target.closest('a') : null;
+  if (!link || link.origin !== location.origin || !link.pathname.startsWith(location.pathname) ||
+      link.pathname === location.pathname) return;
   try {
     const key = location.pathname;
     sessionStorage.setItem(key + 'position', JSON.stringify({ search: location.search, y: scrollY }));

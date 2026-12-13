@@ -14,3 +14,5 @@ test-results/
 public/projects/
 
 public/assets/og/
+
+.cache/

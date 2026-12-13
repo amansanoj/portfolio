@@ -23,11 +23,11 @@ export function useCollection<T extends { title: string }>(
     const read = () => setState(new URLSearchParams(location.search));
     read();
     restoreCollectionPosition();
-    window.addEventListener('pagehide', saveCollectionPosition);
+    document.addEventListener('click', saveCollectionPosition, true);
     window.addEventListener('popstate', read);
     return () => {
       window.removeEventListener('popstate', read);
-      window.removeEventListener('pagehide', saveCollectionPosition);
+      document.removeEventListener('click', saveCollectionPosition, true);
     };
   }, []);
   const value = (control: CollectionControl) => {

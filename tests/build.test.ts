@@ -179,3 +179,21 @@ test('sharing metadata uses real entry imagery or the shared NeonOS photograph',
   expect(html).toContain('<meta property="og:image:height" content="630">');
  }
 });
+
+test('repository dates use the default branch and retain cached values on API failure', async () => {
+ const { projectRepository, refreshProjectDates } = await import('../scripts/lib/project-dates');
+ const cached = { 'owner/cached': '2025-01-01T00:00:00.000Z' };
+ const calls: string[] = [];
+ const request = (async (url: string, options: RequestInit) => {
+  calls.push(url);
+  expect(options.headers).toMatchObject({ Authorization: 'Bearer test-token' });
+  if (!url.includes('/fresh/')) return new Response(null, { status: 404 });
+  return Response.json([{ commit: { committer: { date: '2026-01-02T03:04:05Z' } } }]);
+ }) as typeof fetch;
+ expect(projectRepository([{ label: 'GitHub', url: 'https://github.com/Owner/Fresh' }])).toBe('owner/fresh');
+ expect(projectRepository([{ label: 'GitHub', url: 'https://github.com/amansanoj/portfolio' }])).toBeUndefined();
+ expect(projectRepository([{ label: 'Notes', url: 'https://github.com/amansanoj/portfolio-v1/blob/main/notes' }])).toBeUndefined();
+ expect(await refreshProjectDates(['owner/fresh', 'owner/cached', 'owner/missing'], cached, request, 'test-token'))
+  .toEqual({ ...cached, 'owner/fresh': '2026-01-02T03:04:05.000Z' });
+ expect(calls).toContain('https://api.github.com/repos/owner/fresh/commits?per_page=1');
+});

@@ -225,3 +225,14 @@
 
 .article-index-entry[data-illustrated=false] .entry-topics { grid-column: 2; }
 .entry-topics { overflow-wrap: anywhere; }
+
+.metadata-link {
+  position: relative;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: .18em;
+}
+.metadata-link:is(:hover, :focus-visible) { color: var(--foreground); text-decoration-color: currentColor; }
+.project-register .metadata-link { z-index: 2; }
+.article-heading .entry-topics { margin-top: .7rem; }

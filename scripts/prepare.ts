@@ -3,9 +3,11 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { projectCategories, type Project } from '../src/types';
 import { marked } from 'marked';
+import seedDates from './project-dates.seed.json';
+import { projectRepository, refreshProjectDates, type ActivityCache } from './lib/project-dates';
 import { prepareAssets } from './lib/content-images';
 
-type ProjectMetadata = Partial<Pick<Project, 'category' | 'kind' | 'period' | 'completed' | 'order' | 'stack' | 'links'>>;
+type ProjectMetadata = Partial<Pick<Project, 'category' | 'kind' | 'period' | 'completed' | 'lastUpdated' | 'order' | 'stack' | 'links'>>;
 
 async function readContent(folder: string) {
   const source = await readFile(path.join(folder,'README.md'),'utf8');
@@ -76,9 +78,22 @@ for(const entry of await directories('projects')) {
   if(metadata.order!==undefined&&(!Number.isFinite(metadata.order)))throw new Error(`${slug}: order must be a number`);
   if(metadata.stack&&(!Array.isArray(metadata.stack)||metadata.stack.some(item=>typeof item!=='string')))throw new Error(`${slug}: stack must be an array of strings`);
   if(metadata.links&&(!Array.isArray(metadata.links)||metadata.links.some(link=>typeof link.label!=='string'||!link.label.trim()||typeof link.url!=='string'||! /^(https:\/\/|\/(?!\/))/.test(link.url))))throw new Error(`${slug}: links require a label and HTTPS or site-relative URL`);
-  projects.push({slug,completed:metadata.completed,category:metadata.category,...await readContent(folder),...await prepareAssets(folder,path.join('public/projects',slug)),kind:metadata.kind||'',period:metadata.period||'',stack:metadata.stack||[],links:metadata.links||[],order:metadata.order??1000});
+  projects.push({slug,lastUpdated:metadata.lastUpdated,completed:metadata.completed,category:metadata.category,...await readContent(folder),...await prepareAssets(folder,path.join('public/projects',slug)),kind:metadata.kind||'',period:metadata.period||'',stack:metadata.stack||[],links:metadata.links||[],order:metadata.order??1000});
 }
 projects.sort((a,b)=>a.order-b.order||a.title.localeCompare(b.title));
+const cachePath = '.cache/project-dates.json';
+let cachedDates: ActivityCache = {};
+try { cachedDates = JSON.parse(await readFile(cachePath, 'utf8')); }
+catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+const repos = projects.map(project => projectRepository(project.links));
+const activity = await refreshProjectDates(repos.filter(repo => repo !== undefined), { ...seedDates, ...cachedDates });
+await mkdir('.cache', { recursive: true });
+await writeFile(cachePath, JSON.stringify(activity, null, 2));
+projects.forEach((project, index) => {
+  const repo = repos[index];
+  const date = (repo && activity[repo]) || project.lastUpdated;
+  project.lastUpdated = date && Number.isFinite(Date.parse(date)) ? new Date(date).toISOString() : undefined;
+});
 await writeFile('src/generated/projects.json',JSON.stringify(projects,null,2));
 console.log(`Prepared ${posts.length} posts and ${projects.length} projects with image variants`);
 

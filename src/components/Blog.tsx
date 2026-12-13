@@ -1,4 +1,4 @@
-import { EntryMetadata, EntrySummary, EntryThumbnail, EntryTitle } from './CollectionEntry';
+import { EntryMetadata, EntrySummary, EntryThumbnail, EntryTitle, MetadataLinks } from './CollectionEntry';
 import { Collection, compareDate, facet, titleSort, useCollection, type CollectionControl } from './Collection';
 import type { Post } from '../types';
 import { HtmlContent } from './HtmlContent';
@@ -12,6 +12,16 @@ function PostByline({ post }: { post: Post }) {
   return <EntryMetadata className="post-byline">
     <time className="post-date" dateTime={post.date}>{dateLabel(post.date)}</time>
     <span>{post.readingMinutes} min read</span>
+  </EntryMetadata>;
+}
+
+function PostTopics({ post }: { post: Post }) {
+  if (!post.topic && !post.tags?.length) return null;
+  return <EntryMetadata className="entry-topics">
+    <MetadataLinks section="blog" items={[
+      ...(post.topic ? [{ field: 'topic' as const, value: post.topic }] : []),
+      ...(post.tags ?? []).map(value => ({ field: 'tag' as const, value })),
+    ]}/>
   </EntryMetadata>;
 }
 
@@ -43,7 +53,7 @@ export function BlogDirectory({ posts }: { posts: Post[] }) {
             <PostByline post={post}/>
             <EntryTitle href={`/blog/${post.slug}/`} title={post.title}/>
             <EntrySummary>{post.summary}</EntrySummary>
-            {(post.topic || post.tags?.length) && <EntryMetadata className="entry-topics">{[post.topic, ...(post.tags ?? [])].filter(Boolean).join(' · ')}</EntryMetadata>}
+            <PostTopics post={post}/>
           </div>
         </li>)}
       </ul>
@@ -57,6 +67,7 @@ export function PostPage({ post, posts }: { post: Post; posts: Post[] }) {
       <CollectionBackLink section="blog"/>
       <PostByline post={post}/>
       <h1>{post.title}</h1>
+      <PostTopics post={post}/>
     </div>
     {post.media && <figure className="article-frontispiece">
       <MediaPreview entry={post} variant="feature" eager enlarge sizes="(max-width: 1000px) 100vw, 900px"/>
