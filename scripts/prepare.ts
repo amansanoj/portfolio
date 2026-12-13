@@ -1,3 +1,4 @@
+import { highlightShell } from './lib/highlight-shell';
 import { readdir, readFile, writeFile, mkdir, rm, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -5,15 +6,24 @@ import { projectCategories, type Project } from '../src/types';
 import { marked } from 'marked';
 import seedDates from './project-dates.seed.json';
 import { projectRepository, refreshProjectDates, type ActivityCache } from './lib/project-dates';
+import { refreshPersonalActivity, type ActivitySnapshot } from './lib/personal-activity';
 import { prepareAssets } from './lib/content-images';
 
 type ProjectMetadata = Partial<Pick<Project, 'category' | 'kind' | 'period' | 'directorySummary' | 'completed' | 'lastUpdated' | 'order' | 'stack' | 'links'>>;
+
+// Overlap the public activity check with image preparation. Keep its cache
+// independent from the per-repository dates used for directory sorting.
+const personalPath = '.cache/personal-activity.json';
+let cachedActivity: ActivitySnapshot | null = null;
+try { cachedActivity = JSON.parse(await readFile(personalPath, 'utf8')); }
+catch { /* A missing or malformed snapshot is a cold start. */ }
+const pendingActivity = refreshPersonalActivity(cachedActivity);
 
 async function readContent(folder: string) {
   const source = await readFile(path.join(folder,'README.md'),'utf8');
   const heading = source.match(/^\s*# ([^\n]+)\n/);
   if (!heading) throw new Error(`Start ${folder}/README.md with # Project or Post Title`);
-  let content = await marked.parse(source.slice(heading[0].length));
+  let content = highlightShell(await marked.parse(source.slice(heading[0].length)));
   // Reserve space for local images before they load, including animated demos.
   for (const match of [...content.matchAll(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/g)]) {
     const file=path.resolve(folder,match[1]);
@@ -89,6 +99,10 @@ const repos = projects.map(project => projectRepository(project.links));
 const activity = await refreshProjectDates(repos.filter(repo => repo !== undefined), { ...seedDates, ...cachedDates });
 await mkdir('.cache', { recursive: true });
 await writeFile(cachePath, JSON.stringify(activity, null, 2));
+const snapshot = await pendingActivity;
+// Overwrite revoked snapshots even when no replacement exists.
+await writeFile(personalPath, JSON.stringify(snapshot));
+await writeFile('src/generated/activity.json', JSON.stringify(snapshot?.item ?? null, null, 2));
 projects.forEach((project, index) => {
   const repo = repos[index];
   const date = (repo && activity[repo]) || project.lastUpdated;

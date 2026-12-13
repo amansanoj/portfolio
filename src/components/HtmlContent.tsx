@@ -1,5 +1,7 @@
 import parse, { attributesToProps, domToReact, Element, type DOMNode, type HTMLReactParserOptions } from 'html-react-parser';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { LinkSimple } from '@phosphor-icons/react';
+import { longRead } from '../lib/reading';
 import { useReducedMotion } from 'motion/react';
 import { ViewableImage } from './ImageViewer';
 import { Highlighter } from './magicui/highlighter';
@@ -51,7 +53,7 @@ function CodeBlock({ children, language }: { children: ReactNode; language?: str
 
   return <div className="journal-code">
     <div className="journal-code-tools">
-      <span>{language === 'text' ? 'Plain text' : language || 'Code'}</span>
+      <span>{language === 'text' ? 'Plain text' : language === 'bash' ? 'Bash' : language || 'Code'}</span>
       {ready && <button type="button" aria-label="Copy code" onClick={copy}>Copy</button>}
       <span role="status">{message}</span>
     </div>
@@ -59,11 +61,69 @@ function CodeBlock({ children, language }: { children: ReactNode; language?: str
   </div>;
 }
 
-export function HtmlContent({ html, blog = false, highlight = blog }: { html: string; blog?: boolean; highlight?: boolean }) {
+type Section = { id: string; label: string };
+
+function headingText(node: Element): string {
+  return node.children.map(child => child.type === 'text' ? child.data
+    : child instanceof Element ? headingText(child) : '').join('');
+}
+
+function TableOfContents({ sections }: { sections: Section[] }) {
+  const [current, setCurrent] = useState('');
+  useEffect(() => {
+    const headings = sections.map(section => document.getElementById(section.id)!);
+    let frame = 0;
+    function update() {
+      frame = 0;
+      // Near the end there may be too little space to scroll a heading to the top.
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const line = atEnd ? innerHeight : Math.max(96, innerHeight * .26);
+      const active = headings.filter(heading => heading.getBoundingClientRect().top <= line).pop();
+      setCurrent(active?.id ?? '');
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.body);
+    addEventListener('resize', schedule);
+    addEventListener('scroll', schedule, { passive: true });
+    update();
+    return () => {
+      observer.disconnect();
+      removeEventListener('resize', schedule);
+      removeEventListener('scroll', schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, [sections]);
+  return <nav aria-label="On this page" className="reading-toc">
+    <span>On this page</span>
+    <ol>{sections.map(({ id, label }) => <li key={id}>
+      <a href={'#' + id} aria-current={id === current ? 'location' : undefined}>{label}</a>
+    </li>)}</ol>
+  </nav>;
+}
+
+export function HtmlContent({ html, variant }: { html: string; variant: 'article' | 'project' | 'opening' }) {
+  const sections: Section[] = [];
+  const ids = new Set<string>();
   const options: HTMLReactParserOptions = { replace(node) {
     if (!(node instanceof Element)) return;
-    if (highlight && node.name === 'strong') return <Emphasis>{domToReact(node.children as DOMNode[], options)}</Emphasis>;
-    if (!blog) return;
+    if (node.name === 'strong') return <Emphasis>{domToReact(node.children as DOMNode[], options)}</Emphasis>;
+    if (node.name === 'h2' || node.name === 'h3') {
+      const Heading = node.name;
+      const label = headingText(node).trim();
+      const slug = label.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+      const base = node.attribs.id || 'section-' + (slug || 'heading');
+      let id = base;
+      for (let n = 2; ids.has(id); n++) id = base + '-' + n;
+      ids.add(id);
+      if (Heading === 'h2') sections.push({ id, label });
+      return <Heading id={id} aria-label={label} tabIndex={-1}>
+        {domToReact(node.children as DOMNode[], options)}
+        <a className="heading-anchor" aria-label={'Link to ' + label} href={'#' + id}><LinkSimple aria-hidden/></a>
+      </Heading>;
+    }
     if (node.name === 'p' && node.children.length === 1) {
       const child = node.children[0];
       if (child instanceof Element && child.name === 'img') {
@@ -80,5 +140,9 @@ export function HtmlContent({ html, blog = false, highlight = blog }: { html: st
       return <CodeBlock language={language}>{domToReact(node.children as DOMNode[], options)}</CodeBlock>;
     }
   } };
-  return <>{parse(html, options)}</>;
+  const content = parse(html, options);
+  if (variant === 'opening') return <>{content}</>;
+  const body = <div className={variant === 'article' ? 'post-body' : 'post-body project-body'}>{content}</div>;
+  if (variant !== 'article' || sections.length < 3 || !longRead(html)) return body;
+  return <div className="reading-layout"><TableOfContents sections={sections}/>{body}</div>;
 }

@@ -30,6 +30,11 @@ jobs:
           path: .cache/project-dates.json
           key: project-dates-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: project-dates-
+      - uses: actions/cache@v4
+        with:
+          path: .cache/personal-activity.json
+          key: personal-activity-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: personal-activity-
       - run: bun run check
       - run: bun run test
       - uses: actions/configure-pages@v5

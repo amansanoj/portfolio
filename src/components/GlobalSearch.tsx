@@ -1,0 +1,96 @@
+import { MagnifyingGlass, X } from '@phosphor-icons/react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
+import './search.css';
+
+type Engine = typeof import('../lib/site-search');
+
+export function GlobalSearch() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [engine, setEngine] = useState<Engine | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState('');
+  const [index, setIndex] = useState(0);
+  const results = engine?.search(query) ?? [];
+
+  function open(from: HTMLElement | null) {
+    if (document.querySelector('dialog[open]')) return;
+    opener.current = from;
+    // Keep focus inside the initiating gesture for the iOS software keyboard.
+    flushSync(() => setVisible(true));
+    dialog.current?.showModal();
+    input.current?.focus();
+    setFailed(false);
+    void import('../lib/site-search').then(setEngine, () => setFailed(true));
+  }
+
+  useEffect(() => {
+    setMounted(true);
+    function shortcut(event: KeyboardEvent) {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey ||
+          event.key.toLowerCase() !== 'k' || event.isComposing) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (dialog.current?.open) dialog.current.close();
+      else open(document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+        ? document.activeElement : trigger.current);
+    }
+    document.addEventListener('keydown', shortcut);
+    return () => document.removeEventListener('keydown', shortcut);
+  }, []);
+
+  return <>
+    <button type="button" ref={trigger} className="global-trigger" aria-label="Search site"
+      style={mounted ? undefined : { visibility: 'hidden' }} aria-haspopup="dialog"
+      title="Search site (Ctrl or ⌘ + K)" aria-keyshortcuts="Control+k Meta+k"
+      onClick={() => open(trigger.current)}>
+      <MagnifyingGlass size={19} aria-hidden/><kbd aria-hidden>⌘ K</kbd>
+    </button>
+    {visible && createPortal(<dialog className="site-search" ref={dialog} aria-label="Search site"
+      onClose={() => {
+        setVisible(false);
+        setQuery('');
+        setIndex(0);
+        opener.current?.focus({ preventScroll: true });
+      }}
+      onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+      <div className="site-search-field">
+        <MagnifyingGlass size={21} aria-hidden/>
+        <input type="text" role="combobox" ref={input} aria-label="Search site" aria-expanded="true"
+          aria-controls="site-results" aria-activedescendant={results[index] ? 'site-hit-' + index : undefined}
+          aria-autocomplete="list" autoComplete="off" autoCapitalize="none" spellCheck={false}
+          placeholder="Search projects, articles, pages…" value={query}
+          onChange={event => {
+            setQuery(event.currentTarget.value);
+            setIndex(0);
+            document.getElementById('site-results')?.scrollTo(0, 0);
+          }}
+          onKeyDown={event => {
+            if (event.nativeEvent.isComposing || !results.length) return;
+            if (event.key === 'Enter') document.getElementById('site-hit-' + index)?.click();
+            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+            event.preventDefault();
+            const next = (index + (event.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length;
+            setIndex(next);
+            document.getElementById('site-hit-' + next)?.scrollIntoView({ block: 'nearest' });
+          }}/>
+        <button type="button" aria-label="Close search" onClick={() => dialog.current?.close()}><X size={18}/></button>
+      </div>
+      <div role="status">{failed ? 'Search unavailable. Reload the page to retry.'
+        : !engine ? 'Loading…' : !results.length ? 'No matches. Try a project name, topic or technology.'
+        : !query.trim() ? 'Go to' : results.length + (results.length === 1 ? ' result' : ' results')}</div>
+      <div role="listbox" id="site-results" aria-label="Search results">
+        {results.map((item, i) => <a role="option" key={item.href} id={'site-hit-' + i} tabIndex={-1}
+          aria-selected={i === index} href={item.href} onClick={() => dialog.current?.close()}
+          onPointerMove={event => { if (event.pointerType === 'mouse') setIndex(i); }}>
+          <span>{item.title}</span><small>{item.kind}</small>
+        </a>)}
+      </div>
+    </dialog>, document.body)}
+  </>;
+}

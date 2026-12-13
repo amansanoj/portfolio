@@ -1,3 +1,5 @@
+import { ContactLinks } from './JournalShell';
+import { email } from './CopyAction';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
 
@@ -110,9 +112,9 @@ export function Home({ projects, posts }: { projects: Project[]; posts: Post[] }
       <div><p>I started programming at 12 with websites. Today I build native apps, web services, and electronics while studying Cyber Security at the University of Wollongong in Dubai.</p><a className="journal-link" href="/about/">More about me <ArrowRight aria-hidden="true" /></a></div>
     </section>
     <section id="contact" className="landing-contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">Contact</h2>
-      <a className="contact-email" href="mailto:me@amansanoj.com">me@amansanoj.com <ArrowUpRight aria-hidden="true" /></a>
-      <div className="landing-socials"><a href="https://github.com/amansanoj">GitHub <ArrowUpRight aria-hidden="true" /></a><a href="https://www.linkedin.com/in/amansanoj">LinkedIn <ArrowUpRight aria-hidden="true" /></a></div>
+      <h2 id="contact-title">Get in touch</h2>
+      <a className="contact-email" href={'mailto:' + email}>{email} <ArrowUpRight aria-hidden="true" /></a>
+      <div className="landing-socials"><ContactLinks/></div>
     </section>
   </div>;
 }

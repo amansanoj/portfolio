@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Eye } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { projectCategories, type Project } from '../types';
 import { CollectionBackLink, EntryNavigation } from './EntryNavigation';
+import { ShareLink } from './CopyAction';
 import { HtmlContent } from './HtmlContent';
 import { imageCandidates, MediaPreview, projectTransition } from './MediaPreview';
 import { Collection, compareDate, facet, titleSort, useCollection, type CollectionControl } from './Collection';
@@ -132,7 +133,7 @@ export function ProjectPage({ project, projects }: { project: Project; projects:
   const opening = project.content.match(/^\s*(<p>[\s\S]*?<\/p>)/);
   const body = opening ? project.content.slice(opening[0].length) : project.content;
   return <article className="case-study journal-page">
-    <CollectionBackLink section="projects"/>
+    <div className="entry-actions"><CollectionBackLink section="projects"/><ShareLink/></div>
     <div className="product" data-category={project.category}>
       <div className="identity">
         <p className="journal-meta"><ProjectKind project={project}/>
@@ -143,7 +144,7 @@ export function ProjectPage({ project, projects }: { project: Project; projects:
           }).format(new Date(project.lastUpdated))}</time>
         </EntryMetadata>}
         <h1>{project.title}</h1>
-        {opening && <div className="case-introduction"><HtmlContent html={opening[1]} blog/></div>}
+        {opening && <div className="case-introduction"><HtmlContent html={opening[1]} variant="opening"/></div>}
         {!!project.links.length && <div className="project-resources">
           {project.links.map(link => <a key={link.url} href={link.url}>{link.label} {link.url.startsWith('/') ? <ArrowRight aria-hidden/> : <ArrowUpRight aria-hidden/>}</a>)}
         </div>}
@@ -155,7 +156,7 @@ export function ProjectPage({ project, projects }: { project: Project; projects:
         <MediaPreview entry={project} variant="feature" enlarge eager sizes="(max-width: 959px) 92vw, (max-width: 1304px) 50vw, 654px" className="project-cover"/>
       </figure>}
     </div>
-    <div className="post-body project-body"><HtmlContent html={body} blog/></div>
+    <HtmlContent html={body} variant="project"/>
     <EntryNavigation entries={projects} slug={project.slug} section="projects"/>
   </article>;
 }

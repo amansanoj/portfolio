@@ -1,9 +1,15 @@
+import { Activity } from './Activity';
 import { useState } from 'react';
 import type { Project } from '../types';
 import { ArrowUpRight } from '@phosphor-icons/react';
 import { MediaPreview } from './MediaPreview';
 
 export function About({ projects }: { projects: Project[] }) {
+  const captions: Record<string, string> = {
+    'cardputer-now-playing': 'My Mac sends the album art to this little screen. The keyboard sends playback commands back.',
+    'macro-pad': 'I built four Bluetooth switches whose jobs change with the app I’m using on my Mac.',
+    'neon-os': 'I put an ESP32 between Apple Home and a Bluetooth light so they could talk to each other.',
+  };
   const workbench = ['cardputer-now-playing', 'macro-pad', 'neon-os']
     .map(slug => projects.find(project => project.slug === slug))
     .filter((project): project is Project => Boolean(project?.media?.original));
@@ -12,16 +18,17 @@ export function About({ projects }: { projects: Project[] }) {
   return <article className="about-page journal-page">
     <div className="about-intro">
       <div className="about-opening">
-        <p className="about-kicker">About me</p>
-        <h1>From websites at 12 to <span>electronics</span> in Dubai.</h1>
-        <p className="about-lead">I’m Aman, a Computer Science student from Kerala. I like writing software that makes something happen off screen, whether it’s switching on a light or showing the song I’m playing on a tiny display.</p>
+        <p className="about-kicker">Kerala <span aria-hidden="true">→</span> Dubai</p>
+        <h1>I’m Aman<span>.</span></h1>
+        <p className="about-lead">I started making websites at 12. Now my code controls a Bluetooth light and puts the song I’m playing on a tiny screen.</p>
+        <p>I’m a part-time developer from Kerala, studying Computer Science and Cyber Security at the University of Wollongong in Dubai.</p>
       </div>
       {project && <figure className="about-feature">
         <MediaPreview key={project.slug} entry={project} eager enlarge sizes="(max-width: 740px) 95vw, (max-width: 1200px) 38vw, 460px"/>
         <figcaption>
           <div aria-live="polite" aria-atomic="true">
             <a href={`/projects/${project.slug}/`}>{project.title} <ArrowUpRight aria-hidden="true"/></a>
-            <span>{project.summary}</span>
+            <span>{captions[project.slug]}</span>
           </div>
           <div className="workbench-selector" role="group" aria-label="Workbench photographs">
             {workbench.map((entry, index) => <button key={entry.slug} type="button"
@@ -35,42 +42,26 @@ export function About({ projects }: { projects: Project[] }) {
     </div>
 
     <div className="about-content">
+      <Activity/>
       <section aria-labelledby="about-background">
-        <h2 id="about-background">Background</h2>
-        <div>
-          <p>I’m from Kerala and now live in the UAE. I started programming at 12 through web development, then moved into backend systems, native apps, and electronics as the projects became more ambitious.</p>
-          <p>At school, a classmate and I built <a href="/projects/gardenx/">GardenX</a> to replace the farm’s paper-based sales records, and I built <a href="/projects/falak-academy/">Falak Academy</a> for student-led courses. They taught me to understand the actual workflow before deciding what the software should look like.</p>
-          <p>Away from a screen, I play chess and listen to music.</p>
-        </div>
-      </section>
-
-      <section aria-labelledby="about-now">
-        <h2 id="about-now">Right Now</h2>
-        <div>
-          <p>I’m studying Cyber Security at the University of Wollongong in Dubai. Outside class, I use Swift, Go, TypeScript, and C++ to build native apps, web services, and firmware for the ESP32.</p>
-          <p>Recent projects include <a href="/projects/macro-pad/">Macro Pad</a>, a Bluetooth controller with a native macOS app; <a href="/projects/tether/">Tether</a>, a synchronized watch-party server; and <a href="/projects/neon-os/">NeonOS</a>, firmware that connects a Bluetooth light to Apple Home.</p>
-          <p>I also use the <a href="/blog/">blog</a> to document security issues, experiments, and the parts of a build that are worth explaining properly.</p>
-        </div>
-      </section>
-
-      <section aria-labelledby="about-education">
-        <h2 id="about-education">Education</h2>
-        <div className="education-list">
-          <article>
-            <p className="education-period"><time dateTime="2026">2026</time> - 2029</p>
-            <h3>University of Wollongong in Dubai</h3>
-            <p>Bachelor of Computer Science, Cyber Security</p>
-          </article>
-        </div>
-      </section>
-
-      <section aria-labelledby="about-links">
-        <h2 id="about-links">Elsewhere</h2>
-        <div className="about-links">
-          <a href="https://github.com/amansanoj">GitHub</a>
-          <a href="https://www.linkedin.com/in/amansanoj">LinkedIn</a>
-          <a href="mailto:me@amansanoj.com">me@amansanoj.com</a>
-        </div>
+        <h2 id="about-background">How I got here</h2>
+        <ol className="chapters">
+          <li>
+            <h3>At the school farm</h3>
+            <p>Our school farm kept orders, stock and payments in paper ledgers. AbdulRahman Maniar and I built <a href="/projects/gardenx/">GardenX</a> so the people taking orders and selling produce at the counter could use the same records.</p>
+            <p>We also built <a href="/projects/falak-academy/">Falak Academy</a> for teachers and students to publish their own courses. Both projects taught me to watch how people work before deciding what to build.</p>
+          </li>
+          <li>
+            <h3>From websites to hardware</h3>
+            <p>I got into backend systems, native apps and electronics. For <a href="/projects/tether/">Tether</a>, I worked on keeping everyone in a watch party in sync. For <a href="/projects/macro-pad/">Macro Pad</a>, I had to decide which parts belonged on the ESP32 and which belonged on the Mac.</p>
+          </li>
+          <li>
+            <h3>Cyber Security in Dubai</h3>
+            <p className="study-period">Bachelor of Computer Science, Cyber Security · 2026–2029</p>
+            <p>I’m studying Cyber Security at the University of Wollongong in Dubai. I write about what I learn, including <a href="/blog/2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal/">how I reported an authorization bug</a> while checking my exam application.</p>
+            <p>Outside of programming, I play chess and listen to music. The music made its way back into my code with <a href="/projects/cardputer-now-playing/">a pocket-sized Apple Music controller</a>.</p>
+          </li>
+        </ol>
       </section>
     </div>
   </article>;

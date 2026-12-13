@@ -184,11 +184,6 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
 .about-content h2 { margin: 3px 0 0; font-size: 16px; }
 .about-content p:first-child { margin-top: 0; }
 .about-content p:last-child { margin-bottom: 0; }
-.education-list { display: grid; gap: 28px; }
-.education-list :is(h3, h4) { margin: 2px 0 5px; font-size: 17px; }
-.education-list p { margin: 4px 0; font-size: 15px; }
-.education-list .education-period { margin: 0; color: var(--secondary); font-size: 13px; }
-.about-links { display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: 15px; }
 @media (max-width: 640px) {
   .about-intro { padding: 34px 0 36px; }
   .about-content > section { grid-template-columns: 1fr; gap: 12px; padding: 25px 0; }
@@ -247,14 +242,12 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
 .journal-header nav { width: auto; flex-wrap: nowrap; gap: clamp(10px, 2vw, 30px); }
 .journal-header nav a[aria-current="page"] { text-decoration-color: var(--secondary); text-decoration-thickness: 2px; }
 .site-shell > .journal-footer { display: flex; gap: 1rem 2rem; align-items: center; border-top: 1px solid var(--border); padding-block: 20px 28px; font-size: 13px; }
-.journal-footer span:first-child { margin-right: auto; }
 .journal-footer a { color: var(--foreground); text-decoration-thickness: 1px; }
 @media (max-width: 480px) {
   .site-shell > .journal-header { min-height: 60px; }
   .journal-header .home > span:last-child { display: none; }
   .journal-header nav { gap: clamp(10px,3.6vw,15px); }
   .site-shell > .journal-footer { gap: 0 16px; }
-  .journal-footer:has(a[href^="mailto"]) > span { width: 100%; }
 }
 
 /* Native same-origin navigation keeps normal history and anchor behaviour. */

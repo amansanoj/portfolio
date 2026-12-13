@@ -59,3 +59,18 @@ Component sources, design decisions and the React Bits catalog review are docume
 Article folders can include a `post.json` with a `topic` string and a `tags` array of strings. Reuse established labels when they describe the article accurately. The Blog filters use those labels and the publication year from the folder name.
 
 Projects can add a `completed` field in `YYYY-MM` format when the completion month is documented. The build separately refreshes `lastUpdated` from the default branch of each project’s GitHub repository. An optional `lastUpdated` date in project metadata is reserved for independently verified updates when repository activity is unavailable. CI uses `GITHUB_TOKEN` and restores the last successful date cache. The verified seed provides an offline baseline for a fresh checkout. Both activity sorts leave undated projects after dated projects.
+
+## Personal activity and review
+
+About uses the newest eligible public commit by commit date from up to 50
+GitHub search results for amansanoj. GitHub indexing and the daily build
+schedule can delay updates. The build checks the account ID and verifies
+the SHA without credentials. A transient outage can reuse a verified local
+snapshot for up to seven days. Access failures discard the snapshot.
+The browser only updates the displayed time. Project dates remain independent.
+
+For changes to the masthead, About or reading layout, the Visual review
+pull request check compares two static builds. Download its artifact and
+open index.html locally. To reproduce it, serve the base and proposed
+dist directories at 127.0.0.1 ports 4301 and 4303, install Playwright Chromium
+and run `node scripts/visual-review.mjs ../review`. Captures stay outside Git.

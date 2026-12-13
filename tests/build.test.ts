@@ -1,3 +1,4 @@
+import './personal-activity.test';
 import { test, expect } from 'bun:test';
 import { readFile, readdir, access } from 'node:fs/promises';
 import sharp from 'sharp';

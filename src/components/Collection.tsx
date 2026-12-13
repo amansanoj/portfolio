@@ -1,3 +1,4 @@
+import { searchTerms } from '../lib/search-terms';
 import { restoreCollectionPosition, saveCollectionPosition } from '../lib/collection-return';
 import { CaretDown, Faders, List, MagnifyingGlass, SquaresFour, X } from '@phosphor-icons/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -53,7 +54,7 @@ export function useCollection<T extends { title: string }>(
     setState(url.searchParams);
   };
   const query = state.get('q') ?? '';
-  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const terms = searchTerms(query);
   const validated = new URLSearchParams(controls.map(control => [control.key, value(control)]));
   const results = entries.filter(entry => {
     if (!matches(entry, validated)) return false;

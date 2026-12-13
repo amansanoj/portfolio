@@ -1,6 +1,7 @@
 import { EntryMetadata, EntrySummary, EntryThumbnail, EntryTitle, MetadataLinks } from './CollectionEntry';
 import { Collection, compareDate, facet, titleSort, useCollection, type CollectionControl } from './Collection';
 import type { Post } from '../types';
+import { ShareLink } from './CopyAction';
 import { HtmlContent } from './HtmlContent';
 import { CollectionBackLink, EntryNavigation } from './EntryNavigation';
 import { MediaPreview } from './MediaPreview';
@@ -64,7 +65,7 @@ export function BlogDirectory({ posts }: { posts: Post[] }) {
 export function PostPage({ post, posts }: { post: Post; posts: Post[] }) {
   return <article className="journal-article journal-page">
     <div className="article-heading">
-      <CollectionBackLink section="blog"/>
+      <div className="entry-actions"><CollectionBackLink section="blog"/><ShareLink/></div>
       <PostByline post={post}/>
       <h1>{post.title}</h1>
       <PostTopics post={post}/>
@@ -72,7 +73,28 @@ export function PostPage({ post, posts }: { post: Post; posts: Post[] }) {
     {post.media && <figure className="article-frontispiece">
       <MediaPreview entry={post} variant="feature" eager enlarge sizes="(max-width: 1000px) 100vw, 900px"/>
     </figure>}
-    <div className="post-body"><HtmlContent html={post.content} blog/></div>
+    <HtmlContent html={post.content} variant="article"/>
+    <RelatedReading post={post} posts={posts}/>
     <EntryNavigation entries={posts} slug={post.slug} section="blog"/>
   </article>;
+}
+
+function RelatedReading({ post, posts }: { post: Post; posts: Post[] }) {
+  // Immediate neighbours already have their own links below.
+  const here = posts.findIndex(entry => entry.slug === post.slug);
+  const related = posts.map((entry, index) => {
+    const tags = entry.tags?.filter(tag => post.tags?.includes(tag)).length ?? 0;
+    // Software spans daily practice and project stories. Only suggest a
+    // second build story or an explicit tag match within that broad topic.
+    const bothBuilds = [post, entry].every(item => /^Building\s/i.test(item.title));
+    const topic = post.topic && entry.topic === post.topic && (post.topic !== 'Software' || bothBuilds);
+    return { entry, score: Math.abs(index - here) > 1 ? 2 * tags + (topic ? 1 : 0) : 0 };
+  }).filter(item => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 2);
+  if (!related.length) return null;
+  return <nav className="related-reading" aria-labelledby="related-title">
+    <h2 id="related-title">Related reading</h2>
+    <ul>{related.map(({ entry }) => <li key={entry.slug}>
+      <a href={`/blog/${entry.slug}/`}>{entry.title}</a>
+    </li>)}</ul>
+  </nav>;
 }
