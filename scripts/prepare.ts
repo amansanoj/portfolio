@@ -6,18 +6,12 @@ import { projectCategories, type Project } from '../src/types';
 import { marked } from 'marked';
 import seedDates from './project-dates.seed.json';
 import { projectRepository, refreshProjectDates, type ActivityCache } from './lib/project-dates';
-import { refreshPersonalActivity, type ActivitySnapshot } from './lib/personal-activity';
+import { updateActivity } from './refresh-activity';
 import { prepareAssets } from './lib/content-images';
 
 type ProjectMetadata = Partial<Pick<Project, 'category' | 'kind' | 'period' | 'directorySummary' | 'completed' | 'lastUpdated' | 'order' | 'stack' | 'links'>>;
 
-// Overlap the public activity check with image preparation. Keep its cache
-// independent from the per-repository dates used for directory sorting.
-const personalPath = '.cache/personal-activity.json';
-let cachedActivity: ActivitySnapshot | null = null;
-try { cachedActivity = JSON.parse(await readFile(personalPath, 'utf8')); }
-catch { /* A missing or malformed snapshot is a cold start. */ }
-const pendingActivity = refreshPersonalActivity(cachedActivity);
+const pendingActivity = process.env.PERSONAL_ACTIVITY_PREPARED ? undefined : updateActivity();
 
 async function readContent(folder: string) {
   const source = await readFile(path.join(folder,'README.md'),'utf8');
@@ -99,10 +93,7 @@ const repos = projects.map(project => projectRepository(project.links));
 const activity = await refreshProjectDates(repos.filter(repo => repo !== undefined), { ...seedDates, ...cachedDates });
 await mkdir('.cache', { recursive: true });
 await writeFile(cachePath, JSON.stringify(activity, null, 2));
-const snapshot = await pendingActivity;
-// Overwrite revoked snapshots even when no replacement exists.
-await writeFile(personalPath, JSON.stringify(snapshot));
-await writeFile('src/generated/activity.json', JSON.stringify(snapshot?.item ?? null, null, 2));
+await pendingActivity;
 projects.forEach((project, index) => {
   const repo = repos[index];
   const date = (repo && activity[repo]) || project.lastUpdated;

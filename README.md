@@ -62,12 +62,40 @@ Projects can add a `completed` field in `YYYY-MM` format when the completion mon
 
 ## Personal activity and review
 
-About uses the newest eligible public commit by commit date from up to 50
-GitHub search results for amansanoj. GitHub indexing and the daily build
-schedule can delay updates. The build checks the account ID and verifies
-the SHA without credentials. A transient outage can reuse a verified local
-snapshot for up to seven days. Access failures discard the snapshot.
-The browser only updates the displayed time. Project dates remain independent.
+About displays the newest verified commit the build discovers for
+`amansanoj` (account ID 72658023), ordered by Git committer timestamp.
+Commit search can find work across owners but indexes default branches.
+Public events can reveal recent pushes to other refs, but GitHub delays
+and caps that feed. GraphQL contributions with authentication discover
+additional repositories, subject to GitHub's contribution rules.
+Direct REST histories on discovered repositories and branches can find
+commits before search indexes them. The same authorship and anonymous
+SHA checks apply to forks, archived repositories and the portfolio itself.
+
+Production uses the read-only public-repository fine-grained PAT named
+`portfolio-prod-public-activity-ro`. Create it with a one-year expiration
+and store the value as the repository Actions secret
+`PORTFOLIO_PROD_PUBLIC_ACTIVITY_RO`. Only the activity refresh step exports
+the environment variable of the same name. To rotate, create a replacement
+with the same access and expiration policy, update the secret, verify a
+workflow run and revoke the old credential. An unavailable or rejected
+token leaves a smaller anonymous REST budget.
+
+GitHub offers no exhaustive account-wide index of all commits across every
+public ref. The scan uses up to 100 search results, three pages each of
+public events and personal repositories, up to 100 contribution repositories,
+the first 100 branches per discovered repository, and up to 15 authored
+commits per history. Request budgets and a 35-second discovery deadline
+can reduce that coverage. Anonymous verification tries up to 12 candidates.
+A seven-day cache supplies candidate discovery during outages. Cached
+candidates still require a successful anonymous verification in the
+current build and are labeled when only the cache surfaced them. If
+visibility cannot be verified, the site shows only the profile link.
+
+Pages refreshes on pushes to master and every six hours. Each scheduled
+run rebuilds the static Pages artifact. A separately served activity
+snapshot could avoid rebuilding, but would require another published
+endpoint and a browser fetch. Project timestamps remain independent.
 
 For changes to the masthead, About or reading layout, the Visual review
 pull request check compares two static builds. Download its artifact and

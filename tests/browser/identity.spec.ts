@@ -39,7 +39,7 @@ test('activity stays local and ages without another build', async ({ page }) => 
   await expect(page.locator('.activity-profile')).toHaveAttribute('href', 'https://github.com/amansanoj');
   const commit = page.locator('.latest-commit');
   if (item) {
-    await expect(commit).toHaveAttribute('href', item.url);
+    await expect(commit.locator('small a')).toHaveAttribute('href', item.url);
     await expect(commit).toContainText(item.sha.slice(0, 7));
     await expect(commit.locator('time')).toHaveText('2 hours ago');
     await page.clock.fastForward(3600000);
@@ -47,3 +47,21 @@ test('activity stays local and ages without another build', async ({ page }) => 
   } else await expect(commit).toHaveCount(0);
   expect(requests).toEqual([]);
 });
+
+for (const width of [320, 1440]) for (const colorScheme of ['light', 'dark'] as const) {
+  test(`activity hierarchy and wrapping at ${width}px in ${colorScheme}`, async ({ page }) => {
+    test.skip(!activity, 'The build could not verify a public activity item');
+    await page.setViewportSize({ width, height: 850 });
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/about/');
+    const repo = page.locator('.activity-repository');
+    const subject = page.locator('.activity-subject');
+    await expect(repo).toHaveAttribute('href', 'https://github.com/' + activity.repo);
+    await repo.evaluate(el => { el.firstChild!.textContent = 'organization-with-a-long-name/' + 'project'.repeat(22); });
+    await subject.evaluate(el => { el.textContent = 'A long commit subject with supporting details '.repeat(12); });
+    const font = (locator: typeof repo) => locator.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    expect(await font(repo)).toBeGreaterThan(await font(subject));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect(await subject.evaluate(el => el.clientHeight)).toBeGreaterThan(30);
+  });
+}

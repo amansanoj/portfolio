@@ -3,6 +3,7 @@ on:
   push:
     branches: [master]
   schedule:
+    - cron: '17 10,16,22 * * *'
     - cron: '17 4 * * *'
   workflow_dispatch:
 permissions:
@@ -35,8 +36,16 @@ jobs:
           path: .cache/personal-activity.json
           key: personal-activity-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: personal-activity-
+      - name: Refresh public GitHub activity
+        run: bun scripts/refresh-activity.ts
+        env:
+          PORTFOLIO_PROD_PUBLIC_ACTIVITY_RO: ${{ secrets.PORTFOLIO_PROD_PUBLIC_ACTIVITY_RO }}
       - run: bun run check
+        env:
+          PERSONAL_ACTIVITY_PREPARED: '1'
       - run: bun run test
+        env:
+          PERSONAL_ACTIVITY_PREPARED: '1'
       - uses: actions/configure-pages@v5
         with:
           enablement: true

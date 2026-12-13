@@ -1,107 +1,140 @@
-// Never send a token to the verification endpoint. Even an overprivileged
-// local token must not turn a private commit into a public activity item.
-const query = new URLSearchParams({
-  q: 'author:amansanoj is:public -repo:amansanoj/portfolio merge:false',
-  sort: 'committer-date', order: 'desc', per_page: '50',
-});
-const search = `https://api.github.com/search/commits?${query}`;
-const maxAge = 7 * 24 * 60 * 60 * 1000;
+const login = 'amansanoj';
+const accountId = 72658023;
+const api = 'https://api.github.com';
+const headers = { Accept: 'application/vnd.github+json' };
 
+export type PublicActivity = { repo: string; message: string; sha: string; date: string; url: string };
+export type ActivitySnapshot = { item: PublicActivity; verifiedAt: number; cached?: boolean };
+type Repository = { full_name: string; private?: boolean; visibility?: string };
 type Commit = {
   sha: string;
-  author?: { id: number; login: string; type: string };
-  committer?: { login: string; type: string };
+  author?: { id: number; login: string };
   commit?: { message: string; committer?: { date: string } };
-  parents: unknown[];
+  repository?: Repository;
 };
-type Hit = Commit & { repository: { full_name: string; private: boolean; visibility?: string } };
-export type PublicActivity = { repo: string; message: string; sha: string; date: string; url: string };
-export type ActivitySnapshot = { item: PublicActivity; verifiedAt: number };
+type Event = { repo?: { name: string }; public?: boolean; type?: string; payload?: { head?: string; ref?: string } };
 
-function validReference(repo: string, sha: string) {
-  return typeof repo === 'string' && /^[\w-]+\/(?!\.{1,2}$)[\w.-]+$/.test(repo) &&
-    !/^amansanoj\/portfolio$/i.test(repo) && typeof sha === 'string' && /^[a-f0-9]{40}$/.test(sha);
-}
+const validRepo = (repo: string) => /^[\w-]+\/[\w.-]+$/.test(repo) && !/\/\.{1,2}$/.test(repo);
+const validSha = (sha: string) => /^[a-f0-9]{40}$/.test(sha);
+const publicRepo = (repo?: Repository) => repo?.private === false && (repo.visibility ?? 'public') === 'public';
+const list = <T>(value: unknown): T[] => Array.isArray(value) ? value : [];
 
-function eligible(repo: string, hit: Commit, now: number): PublicActivity | null {
-  if (!validReference(repo, hit?.sha)) return null;
-  if (hit.author?.id !== 72658023 || hit.author.login?.toLowerCase() !== 'amansanoj' ||
-      hit.author.type !== 'User' || hit.committer?.type === 'Bot' || hit.committer?.login?.endsWith('[bot]') ||
-      !Array.isArray(hit.parents) || hit.parents.length > 1) return null;
-  const timestamp = Date.parse(hit.commit?.committer?.date ?? '');
-  if (!Number.isFinite(timestamp) || timestamp > now || typeof hit.commit?.message !== 'string') return null;
-  // Publish only the subject. Never persist author emails, bodies or diffs.
-  const message = hit.commit.message.split(/[\r\n]/, 1)[0].trim();
-  if (!message ||
-      /^merge (?:branch|pull request|remote-tracking)/i.test(message) ||
-      /^(?:chore|ci|build|deps|maintenance)(?:\([^)]+\))?!?:/i.test(message) ||
-      /^(?:auto-?)?(?:regenerate|generated)\b/i.test(message) ||
-      /^(?:bump .+ (?:from|to) |update (?:dependencies|.*lockfile|.*\.lock)\b)/i.test(message) ||
-      /\bdependabot\b|renovate\[bot\]/i.test(message)) return null;
-  return { repo, message, sha: hit.sha, date: new Date(timestamp).toISOString(),
-    url: `https://github.com/${repo}/commit/${hit.sha}` };
-}
-
-function readSnapshot(cache: ActivitySnapshot | null, now: number) {
-  if (!cache?.item || !Number.isFinite(cache.verifiedAt) ||
-      cache.verifiedAt > now || now - cache.verifiedAt > maxAge) return null;
-  const { repo, sha, message, date } = cache.item;
-  if (typeof message !== 'string' || typeof date !== 'string') return null;
-  // Sanitize cached identifiers before interpolating an API or HTML link.
-  if (!validReference(repo, sha) || !Number.isFinite(Date.parse(date))) return null;
-  return { verifiedAt: cache.verifiedAt, item: { repo, message, sha, date,
-    url: `https://github.com/${repo}/commit/${sha}` } };
+function eligible(repo: string, commit: Commit): PublicActivity | null {
+  if (!validRepo(repo) || !validSha(commit.sha) || commit.author?.id !== accountId ||
+      commit.author.login?.toLowerCase() !== login) return null;
+  const date = Date.parse(commit.commit?.committer?.date ?? '');
+  const message = commit.commit?.message?.split(/\r?\n/, 1)[0];
+  if (!Number.isFinite(date) || typeof message !== 'string') return null;
+  return { repo, message, sha: commit.sha, date: new Date(date).toISOString(),
+    url: `https://github.com/${repo}/commit/${commit.sha}` };
 }
 
 export async function refreshPersonalActivity(
-  cache: ActivitySnapshot | null, request = fetch, token = process.env.GITHUB_TOKEN, now = Date.now(),
+  cache: ActivitySnapshot | null, request = fetch,
+  token = process.env.PORTFOLIO_PROD_PUBLIC_ACTIVITY_RO, now = Date.now(),
 ): Promise<ActivitySnapshot | null> {
-  const previous = readSnapshot(cache, now);
-  const signal = AbortSignal.timeout(5500);
-  const headers = { Accept: 'application/vnd.github+json' };
-  let candidates: PublicActivity[];
-  try {
-    const result = await request(search, {
-      signal, redirect: 'error', headers: { ...headers, ...(token && { Authorization: `Bearer ${token}` }) },
+  const signal = AbortSignal.timeout(35000);
+  let credential = token;
+  async function json(path: string, authenticated = true, body?: object) {
+    const send = (credential?: string) => request(api + path, {
+      headers: { ...headers, ...(credential && { Authorization: `Bearer ${credential}` }),
+        ...(body && { 'Content-Type': 'application/json' }) },
+      redirect: 'error', signal: authenticated ? signal : AbortSignal.timeout(1500), ...(body && { method: 'POST', body: JSON.stringify(body) }),
     });
-    if (!result.ok) throw Error('Search unavailable');
-    const data = await result.json();
-    if (!Array.isArray(data?.items) || data.incomplete_results) throw Error('Incomplete search');
-    candidates = (data.items as Hit[])
-      .filter(hit => hit?.repository?.private === false && (hit.repository.visibility ?? 'public') === 'public')
-      .map(hit => eligible(hit.repository.full_name, hit, now))
-      .filter((item): item is PublicActivity => item !== null)
-      .sort((a, b) => b.date.localeCompare(a.date));
-  } catch {
-    // Even if search fails, check cached visibility when the API is reachable.
-    candidates = previous ? [previous.item] : [];
+    try {
+      const usedCredential = authenticated ? credential : undefined;
+      let response = await send(usedCredential);
+      if (usedCredential && [401, 403, 429].includes(response.status)) {
+        credential = undefined;
+        if (!body) response = await send();
+      }
+      if (response.ok) return await response.json();
+    } catch { /* Independent sources can continue; verification still fails closed. */ }
+    return null;
   }
 
-  // A search result may be stale after a repository becomes private. Confirm
-  // access by SHA anonymously, without requesting file contents or patches.
-  const unavailable = new Set<string>();
-  let checks = 0;
-  for (const { repo, sha } of candidates) {
-    if (unavailable.has(repo)) continue;
-    if (++checks > 3) break;
-    try {
-      const response = await request(`https://api.github.com/repos/${repo}/commits?sha=${sha}&per_page=1`,
-        { headers, signal, redirect: 'manual' });
-      const limited = response.status === 403 && response.headers.get('x-ratelimit-remaining') === '0';
-      if (response.status >= 500 || response.status === 429 || limited) throw Error('Temporary failure');
-      if (!response.ok) {
-        unavailable.add(repo);
-        continue;
-      }
-      const [commit] = await response.json();
-      const item = commit?.sha === sha && eligible(repo, commit, now);
-      if (item) return { item, verifiedAt: now };
-      unavailable.add(repo);
-    } catch {
-      // Never reuse an item removed from successful public search results.
-      return previous && candidates.some(c => c.repo === previous.item.repo && c.sha === previous.item.sha)
-        && !unavailable.has(previous.item.repo) ? previous : null;
+  const query = new URLSearchParams({ q: `author:${login} is:public`, sort: 'committer-date', order: 'desc', per_page: '100' });
+  const [search, events, owned, contributions] = await Promise.all([
+    json('/search/commits?' + query),
+    Promise.all([1, 2, 3].map(page => json(`/users/${login}/events/public?per_page=100&page=${page}`))),
+    Promise.all([1, 2, 3].map(page => json(`/users/${login}/repos?sort=pushed&per_page=100&page=${page}`))),
+    token ? json('/graphql', true, { query: `{ user(login: "${login}") { contributionsCollection {
+      commitContributionsByRepository(maxRepositories: 100) { repository { nameWithOwner isPrivate } }
+    } } }` }) : null,
+  ]);
+  const repositories = new Map<string, Set<string>>();
+  const candidates = new Map<string, PublicActivity>();
+  function add(repo: string, ref?: string) {
+    if (!validRepo(repo)) return;
+    if (!repositories.has(repo)) repositories.set(repo, new Set());
+    if (ref) repositories.get(repo)!.add(ref);
+  }
+  function collect(repo: string, commits: Commit[]) {
+    for (const commit of commits) {
+      const item = eligible(repo, commit);
+      if (item) candidates.set(repo.toLowerCase() + ':' + item.sha, item);
     }
+  }
+  for (const event of events.flatMap(page => list<Event>(page))) {
+    if (event.public !== true || !event.repo) continue;
+    add(event.repo.name, event.type === 'PushEvent' ? event.payload?.head ?? event.payload?.ref : undefined);
+  }
+  if (cache?.item && now - cache.verifiedAt <= 7 * 86400000 && cache.verifiedAt <= now &&
+      validRepo(cache.item.repo) && validSha(cache.item.sha) && Number.isFinite(Date.parse(cache.item.date))) {
+    candidates.set(cache.item.repo.toLowerCase() + ':' + cache.item.sha, cache.item);
+  }
+  for (const commit of list<Commit>(search?.items)) {
+    if (!commit.repository || !publicRepo(commit.repository)) continue;
+    add(commit.repository.full_name);
+    collect(commit.repository.full_name, [commit]);
+  }
+  for (const repo of owned.flatMap(page => list<Repository>(page))) if (publicRepo(repo)) add(repo.full_name);
+  for (const { repository } of list<{ repository: { nameWithOwner: string; isPrivate: boolean } }>(
+    contributions?.data?.user?.contributionsCollection?.commitContributionsByRepository)) {
+    if (repository.isPrivate === false) add(repository.nameWithOwner);
+  }
+
+  // Fetch default histories and recent push refs before enumerating branches.
+  // The smaller anonymous budget reserves requests for public verification.
+  let budget = credential ? 380 : 38;
+  let anonymousBudget = 38;
+  async function discover(path: string) {
+    if (budget <= 0 || (!credential && anonymousBudget-- <= 0)) return null;
+    budget--;
+    return json(path);
+  }
+  async function history(repo: string, ref?: string) {
+    const params = new URLSearchParams({ author: login, per_page: '15' });
+    if (ref) params.set('sha', ref);
+    collect(repo, list<Commit>(await discover(`/repos/${repo}/commits?${params}`)));
+  }
+  async function batch<T>(items: T[], action: (item: T) => Promise<void>) {
+    for (let offset = 0; offset < items.length && budget > 0 && !signal.aborted; offset += 8) {
+      await Promise.all(items.slice(offset, offset + 8).map(action));
+    }
+  }
+  const refs = [...repositories];
+  await batch(refs.flatMap(([repo, heads]) => [...heads].map(head => ({ repo, head }))),
+    ({ repo, head }) => history(repo, head));
+  await batch(refs, ([repo]) => history(repo));
+  await batch(refs, async ([repo, heads]) => {
+    const branches = list<{ name: string; commit: { sha: string } }>(
+      await discover(`/repos/${repo}/branches?per_page=100`));
+    for (const branch of branches) {
+      if (budget <= 0 || signal.aborted) break;
+      if (!heads.has(branch.commit.sha)) await history(repo, branch.name);
+    }
+  });
+
+  const ordered = [...candidates.values()].sort((a, b) => b.date.localeCompare(a.date));
+  for (const candidate of ordered.slice(0, 12)) {
+    // Exact-SHA list lookup avoids downloading patches. Anonymous visibility
+    // and account ownership must be established in this build, even for cache.
+    const commits = list<Commit>(await json(
+      `/repos/${candidate.repo}/commits?sha=${candidate.sha}&per_page=1`, false));
+    const match = commits.find(commit => commit.sha === candidate.sha);
+    const item = match && eligible(candidate.repo, match);
+    if (item) return { item, verifiedAt: now, cached: candidate === cache?.item };
   }
   return null;
 }

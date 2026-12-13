@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, GitCommit } from '@phosphor-icons/react';
+import { ArrowUpRight } from '@phosphor-icons/react';
 import data from '../generated/activity.json';
 
-type Commit = { repo: string; message: string; sha: string; url: string; date: string };
+type Commit = { repo: string; message: string; sha: string; url: string; date: string; cached?: boolean };
 const activity: Commit | null = data;
-const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
 function Timestamp({ date }: { date: string }) {
@@ -26,18 +26,24 @@ function Timestamp({ date }: { date: string }) {
       document.removeEventListener('visibilitychange', update);
     };
   }, [date]);
-  return <time title={dateLabel} dateTime={date}>{label}</time>;
+  return <time title={dateLabel + ' UTC'} dateTime={date}>{label}</time>;
 }
 
 export function Activity() {
   return <section className="activity" aria-labelledby="building">
     <h2 id="building">Currently building</h2>
     <div>
-      {activity && <a className="latest-commit" href={activity.url}>
-        <span><GitCommit aria-hidden/> {activity.repo} <ArrowUpRight aria-hidden/></span>
-        <strong>{activity.message}</strong>
-        <small>Public commit <code>{activity.sha.slice(0,7)}</code> · <Timestamp date={activity.date}/></small>
-      </a>}
+      {activity && <div className="latest-commit">
+        <a className="activity-repository" href={`https://github.com/${activity.repo}`}>
+          {activity.repo} <ArrowUpRight aria-hidden/>
+        </a>
+        <p className="activity-subject">{activity.message}</p>
+        <small>
+          <a href={activity.url} aria-label={`Commit ${activity.sha.slice(0, 7)}`}>
+            <code>{activity.sha.slice(0, 7)}</code> <ArrowUpRight aria-hidden/>
+          </a> · <Timestamp date={activity.date}/>{activity.cached && ' · Previously discovered'}
+        </small>
+      </div>}
       <a className="activity-profile" href="https://github.com/amansanoj">My GitHub activity <ArrowUpRight aria-hidden/></a>
     </div>
   </section>;
