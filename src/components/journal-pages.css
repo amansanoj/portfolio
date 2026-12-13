@@ -38,9 +38,7 @@
 .journal-page figure > img,
 .journal-page figure > button,
 .journal-page figure > button > img { width: 100%; height: auto; display: block; }
-.collection-heading { display: grid; grid-template-columns: 1fr minmax(15rem, 33%); align-items: end; column-gap: 3rem; border-bottom: 1px solid var(--foreground); padding-bottom: clamp(20px, 3.5vw, 44px); margin-bottom: clamp(22px, 3vw, 40px); }
 .journal-page h1 { margin: 0; color: var(--primary); font-size: clamp(3.3rem, 7vw, 6.75rem); line-height: 1.07; letter-spacing: var(--display-space); font-weight: 600; overflow-wrap: anywhere; }
-.collection-heading > p { margin: 0 0 .15rem; max-width: 32ch; font-size: clamp(1rem,1.55vw,1.25rem); line-height: 1.45; color: var(--muted-foreground); }
 .project-gallery, .article-index { list-style: none; padding: 0; margin: 0; }
 .project-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(30px,5vw,70px) clamp(18px,3vw,44px); }
 .project-gallery .project-plate { min-width: 0; }
@@ -70,7 +68,7 @@
 .post-byline { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4em 1em; }
 .post-byline .post-date { font-size: inherit; color: inherit; }
 .post-byline span { padding-left: 1em; border-left: 1px solid var(--border); }
-.journal-back { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; margin-bottom: 1rem; }
+.journal-back { display: inline-flex; align-items: center; gap: .5em; text-decoration: none; min-height: 44px; font-size: .88rem; margin-bottom: 1rem; }
 .article-heading, .article-frontispiece { max-width: 900px; margin-inline: auto; }
 .article-heading h1 { font-size: clamp(2rem,4.9vw,4.25rem); line-height: 1.12; letter-spacing: var(--display-space); text-wrap: balance; }
 .journal-page .article-frontispiece { margin: clamp(24px,3vw,42px) auto; }
@@ -87,7 +85,6 @@
 .entry-navigation a:is(:focus-visible,:hover) { text-decoration: underline; }
 .entry-navigation a span { font: 400 .8rem/1.4 var(--font-body); color: var(--muted-foreground); }
 @media (max-width: 650px) {
-  .collection-heading { grid-template-columns: 1fr; gap: .8rem; }
   .article-index-entry { grid-template-columns: minmax(72px, 24%) minmax(0,1fr); align-items: start; }
   .article-index-entry:first-child { grid-template-columns: minmax(0,1fr); }
   .blog-collection .article-index-entry:first-child h2 { font-size: clamp(1.6rem, 7vw, 2.1rem); }
@@ -132,12 +129,9 @@
   transform-origin: 50% 60%;
 }
 .scroll-expand:focus-within .scroll-expand-media { clip-path: none; transform: none; }
-.collection-tools { display: flex; align-items: center; gap: .375rem; margin: -.45rem 0 1rem; }
-.collection-tools button, .project-register button {
+.project-register button {
   font: inherit; background: transparent; color: var(--foreground); border: 0; cursor: pointer;
 }
-.collection-tools button { font-size: .95rem; min-height: 44px; padding: 0 1rem; border-bottom: 2px solid transparent; }
-.collection-tools button[aria-pressed="true"] { border-color: var(--secondary); color: var(--secondary); }
 .project-inspector { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.08fr); gap: clamp(24px,5vw,72px); align-items: start; }
 .project-register { list-style: none; padding: 0; margin: 0; }
 .project-register li { display: grid; grid-template-columns: minmax(0,1fr) auto; padding: .85rem 0; align-items: baseline; border-top: 1px solid var(--border); }
@@ -170,34 +164,15 @@
 
 
 /* Archive search and linked article titles */
-.blog-collection .collection-heading { border: 0; padding-bottom: 0; margin-bottom: clamp(1.75rem,3.25vw,3rem); }
 
-.blog-collection .collection-heading p { margin: .9rem 0 0; max-width: 41ch; line-height: 1.45; text-wrap: balance; }
-.article-search {
-  display: flex;
-  gap: .65rem;
-  align-items: center;
-  border-bottom: 1px solid var(--border);
-  color: var(--muted-foreground);
-  font-size: .84rem;
-}
-.article-search:focus-within { border-bottom-color: var(--secondary); color: var(--secondary); }
-.article-search input {
-  flex: 1;
-  min-width: 0;
-  min-height: 48px;
-  background: none;
-  border: 0;
-  font: 400 1rem/1.5 var(--font-body);
-  color: var(--foreground);
-}
-.article-search input::placeholder { color: var(--muted-foreground); }
-.article-index-entry h2 svg, .about-feature a svg {
+.collection-entry-link svg, .about-feature a svg {
   font-size: .7em;
   vertical-align: .1em;
   color: var(--secondary);
 }
-.article-index-entry h2 a:is(:hover,:focus-visible) svg { transform: translate(12%,-12%); }
+@media (prefers-reduced-motion: no-preference) {
+  .collection-entry-link:is(:hover,:focus-visible) svg { transform: translate(12%,-12%); }
+}
 .about-feature > .image-view-trigger {
   --matte: clamp(5px, .65vw, 9px);
   padding: var(--matte);
@@ -210,14 +185,12 @@
 .article-index-entry figure:focus-within { outline: 2px solid var(--secondary); outline-offset: 3px; }
 .article-index-entry .image-view-trigger:focus-visible { outline: none; }
 .article-index-entry[data-illustrated=false] .post-byline { gap: .2rem; }
-.article-heading .journal-back { gap: .5rem; text-decoration: none; }
-.article-heading .journal-back:hover { text-decoration: underline; }
+.journal-back:hover { text-decoration: underline; }
 .journal-article .entry-navigation { max-width: 900px; margin-inline: auto; }
 .journal-article .post-body { overflow-wrap: anywhere; }
 .journal-article .post-body h2 { text-wrap: balance; }
 .journal-article .post-body a { text-underline-offset: .2em; }
 @media (max-width: 650px) {
-  .blog-collection .collection-heading { gap: 1.3rem; }
   .article-index-entry[data-illustrated=false] .post-byline { flex-direction: row; gap: 1em; }
 }
 
@@ -249,3 +222,17 @@
   .about-feature > button { animation: reel-enter .35s ease-out; }
   @keyframes reel-enter { from { opacity: .5; transform: perspective(800px) translateY(7px) rotateX(6deg); } }
 }
+
+.article-index-entry[data-illustrated=false] .entry-topics { grid-column: 2; }
+.entry-topics { overflow-wrap: anywhere; }
+
+.metadata-link {
+  position: relative;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: .18em;
+}
+.metadata-link:is(:hover, :focus-visible) { color: var(--foreground); text-decoration-color: currentColor; }
+.project-register .metadata-link { z-index: 2; }
+.article-heading .entry-topics { margin-top: .7rem; }

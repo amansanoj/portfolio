@@ -55,3 +55,7 @@ Colors, semantic roles, radius and typography come from `@amansanoj/brand`. The 
 Native links and form controls support browsing, project selection and reading before hydration. The theme switch follows the OS until a reader selects a preference. The magnifier is available inside the full-size image dialog, with touch and keyboard support. The site retains article highlights, reading progress, visible focus states and reduced-motion behavior.
 
 Component sources, design decisions and the React Bits catalog review are documented in [the design review](docs/portfolio-v3.md). Third-party licenses are kept in `public/assets/vendor/`.
+
+Article folders can include a `post.json` with a `topic` string and a `tags` array of strings. Reuse established labels when they describe the article accurately. The Blog filters use those labels and the publication year from the folder name.
+
+Projects can add a `completed` field in `YYYY-MM` format when the completion month is documented. The build separately refreshes `lastUpdated` from the default branch of each project’s GitHub repository. An optional `lastUpdated` date in project metadata is reserved for independently verified updates when repository activity is unavailable. CI uses `GITHUB_TOKEN` and restores the last successful date cache. The verified seed provides an offline baseline for a fresh checkout. Both activity sorts leave undated projects after dated projects.

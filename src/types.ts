@@ -23,6 +23,8 @@ interface Entry {
 
 export interface Post extends Entry {
   date: string;
+  topic?: string;
+  tags?: string[];
   readingMinutes: number;
 }
 
@@ -32,6 +34,8 @@ export interface Project extends Entry {
   category?: typeof projectCategories[number];
   kind: string;
   period: string;
+  completed?: string;
+  lastUpdated?: string;
   stack: string[];
   links: Array<{ label: string; url: string }>;
   order: number;

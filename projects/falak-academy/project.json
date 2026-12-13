@@ -2,6 +2,7 @@
   "order": 6,
   "category": "Web",
   "kind": "School Course Platform",
+  "completed": "2024-08",
   "period": "June 2024 - August 2024",
   "stack": [
     "Next.js",

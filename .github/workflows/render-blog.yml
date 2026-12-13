@@ -14,6 +14,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +25,11 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Sync Published Brand Tokens
         run: bun scripts/sync-brand.ts
+      - uses: actions/cache@v4
+        with:
+          path: .cache/project-dates.json
+          key: project-dates-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: project-dates-
       - run: bun run check
       - run: bun run test
       - uses: actions/configure-pages@v5

@@ -1,16 +1,7 @@
-.journal-page:is(.project-collection,.case-study) { padding-top: clamp(1rem,3vw,2.75rem); }
-.project-collection .collection-heading {
-  display:flex; align-items:baseline; justify-content:space-between;
-  flex-wrap:wrap; gap:0 1rem; padding:0; border:none; margin:0;
-}
-.project-collection h1,.product h1 {
+.journal-page.case-study { padding-top: clamp(1rem,3vw,2.75rem); }
+.product h1 {
   font:600 clamp(3rem,7vw,6.5rem)/1.04 var(--font-display);
   margin:0; letter-spacing:var(--display-space); text-wrap:balance;
-}
-.project-collection .collection-tools { gap:1rem; margin:0; }
-.project-collection .project-filters { margin:.6rem 0 1.1rem; gap:clamp(.6rem,2vw,2rem); }
-.project-collection .collection-tools button {
-  padding:0; min-width:44px; display:flex; align-items:center; gap:.4rem;
 }
 .project-collection .project-inspector { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
 .project-register li.post-entry {
@@ -35,11 +26,8 @@
 .project-inspector-preview > .project-reveal { padding:0; }
 .project-inspector-preview .project-reveal figure { margin-bottom:1.4rem; animation:none; }
 .project-reveal h3 a,.neighbor,.journal-page.case-study .journal-back { text-decoration:none; }
-.project-reveal h3 svg,.project-plate h2 svg { font-size:.62em; }
 .project-reveal h3 a:hover,.neighbor:hover,.case-study .journal-back:hover { color:var(--secondary); text-decoration:underline; }
 .project-reveal:not(:has(figure)) h3 { font-size:clamp(2.5rem,5vw,5rem); }
-.project-collection .journal-meta,.product .journal-meta { color:var(--secondary); font-weight:550; }
-.project-register li:not([data-selected=true]) .journal-meta { color:var(--muted-foreground); }
 .compact-preview { display:none; }
 .project-collection .project-gallery { grid-template-columns:minmax(0,1fr); }
 .project-gallery li.project-plate {
@@ -50,7 +38,6 @@
 .project-gallery li:nth-child(even) figure { order:1; }
 .project-gallery li:not(:has(figure)) .project-plate-text { grid-column:1/-1; }
 .project-gallery .project-plate h2 { font-size:clamp(2rem,4vw,4rem); text-wrap:balance; }
-.case-study .journal-back { gap:.5em; }
 .product {
   display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);
   align-items:center; gap:2rem 4%; margin:1rem 0 clamp(2.5rem,6vw,5rem);
@@ -96,11 +83,6 @@
   .stack { font-size:.88rem; gap:.45em 1em; }
 }
 @media(max-width:720px) {
-  .project-collection .collection-heading { align-items:center; }
-  .project-collection h1 { font-size:clamp(2.4rem,11vw,3.5rem); }
-  .project-collection .collection-tools { gap:.7rem; }
-  .project-collection .collection-tools button { font-size:.86rem; }
-  .project-collection .project-filters { justify-content:space-between; margin-bottom:.75rem; }
   .project-collection .project-gallery li { grid-template-columns:minmax(0,1fr); gap:.35rem; }
   .project-gallery li:nth-child(even) figure { order:0; }
   .project-inspector-preview,.project-register .post-entry button { display:none; }
@@ -134,6 +116,4 @@
 @media(max-width:720px) {
   .product { gap:1rem; }
   .product:not(:has(figure)) h1 { font-size:clamp(2.5rem,11vw,4.5rem); }
-  .project-register li[data-selected=true] .journal-meta { color:var(--muted-foreground); }
-  .project-collection .collection-heading svg { display:none; }
 }

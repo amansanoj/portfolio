@@ -3,6 +3,7 @@ import { loadApp } from './App';
 // Prerendered pages need these styles before JS loads, even without hydration.
 import './components/journal-pages.css';
 import './components/projects.css';
+import './components/collection.css';
 import './components/reactbits/LogoLoop.css';
 import './components/reactbits/VariableProximity.css';
 import 'virtual:journal-brand.css';

@@ -2,6 +2,7 @@
   "order": 5,
   "category": "Web",
   "kind": "School Farm Marketplace",
+  "completed": "2025-03",
   "period": "December 2024 - March 2025",
   "stack": [
     "Next.js",
