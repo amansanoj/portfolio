@@ -8,6 +8,7 @@ Use Bun 1.4.4 and the checked-in lockfile.
 
 ```sh
 bun install --frozen-lockfile
+bunx playwright install chromium
 bun run dev
 ```
 
@@ -110,3 +111,21 @@ Prerendering emits canonical metadata and JSON-LD in the initial HTML. The sitem
 The Pages checkout includes Git history so the build can date changes to article and case study folders. Shallow and exported builds omit unverified modification dates. Project repository activity remains separate. The tab icons are the original black and white AS files from commit `3adee9a`, served with their actual PNG type. The build exports an opaque Apple touch version from the black icon.
 
 After publishing, confirm access to the amansanoj.com property in Google Search Console. If necessary, add the HTTPS URL-prefix property and verify with the existing HTML file or meta tag if the supplied verification value matches. Otherwise install the new verification value from Search Console. Submit `https://amansanoj.com/sitemap.xml` under Sitemaps. Use URL Inspection on the home page, About, an article and a case study to check crawling and Google's chosen canonical.
+
+### Technical diagrams
+
+Use a Mermaid fence in a project or article. For a mobile-friendly flowchart,
+start with `flowchart TB`, then add `accTitle:` and `accDescr:` on separate
+lines. Describe the important relationships in the description. Assign a
+role with `class A,B core`, `class C supporting` or `class D highlight`.
+Those roles use the published blue, gold and rose scales in both themes.
+Keep labels short and distinguish connections with arrows and text as needed.
+
+The Markdown preparation step uses offline Playwright Chromium to lay out
+the diagram using the included display font. It strips active content and
+keeps an inline vector with its view box, title and description. Repeated
+source diagrams share their render within a build. The SVG works without
+JavaScript. Hydration adds a button that uses the shared image viewer.
+Wide diagrams scroll within the article. Invalid or unsupported markup
+falls back to a readable source block and emits a build warning.
+Diagram fences cannot override renderer configuration.

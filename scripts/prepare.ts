@@ -3,7 +3,7 @@ import { readdir, readFile, writeFile, mkdir, rm, copyFile } from 'node:fs/promi
 import path from 'node:path';
 import sharp from 'sharp';
 import { projectCategories, type Project } from '../src/types';
-import { marked } from 'marked';
+import { closeDiagramRenderer, markdownWithDiagrams } from './lib/mermaid';
 import seedDates from './project-dates.seed.json';
 import { projectRepository, refreshProjectDates, type ActivityCache } from './lib/project-dates';
 import { updateActivity } from './refresh-activity';
@@ -17,7 +17,7 @@ async function readContent(folder: string) {
   const source = await readFile(path.join(folder,'README.md'),'utf8');
   const heading = source.match(/^\s*# ([^\n]+)\n/);
   if (!heading) throw new Error(`Start ${folder}/README.md with # Project or Post Title`);
-  let content = highlightShell(await marked.parse(source.slice(heading[0].length)));
+  let content = highlightShell(await markdownWithDiagrams(source.slice(heading[0].length), folder));
   // Reserve space for local images before they load, including animated demos.
   for (const match of [...content.matchAll(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/g)]) {
     const file=path.resolve(folder,match[1]);
@@ -104,3 +104,4 @@ console.log(`Prepared ${posts.length} posts and ${projects.length} projects with
 
 await mkdir('public/assets/og', { recursive:true });
 await copyFile('public/projects/neon-os/og.jpg','public/assets/og/site.jpg');
+await closeDiagramRenderer();

@@ -241,3 +241,22 @@ test('discovery, canonical URLs, linked schema and internal targets agree', asyn
   expect(info.width).toBeGreaterThanOrEqual(128);
  }
 });
+
+test('Mermaid rendering strips active content, scopes repeated SVG IDs and falls back to source', async () => {
+  const { markdownWithDiagrams, closeDiagramRenderer } = await import('../scripts/lib/mermaid');
+  try {
+    const fence = '```mermaid\nflowchart TB\naccTitle: Test pipeline\naccDescr: A sends to B.\nA --> B\nclick A "https://example.com"\n```\n';
+    const html = await markdownWithDiagrams(fence + '\n' + fence, 'fixture');
+    expect(html.match(/role="img"/g)).toHaveLength(2);
+    expect(html).toContain('aria-label="Test pipeline"');
+    expect(html).not.toMatch(/<a\s|foreignObject|https:\/\/example\.com|<style/);
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(html).toMatch(/marker-end="url\(#mermaid-/);
+    const fallback = await markdownWithDiagrams('```mermaid\nflowchart TB\nA[\n```', 'invalid fixture');
+    expect(fallback).toContain('class="language-text"');
+    expect(fallback).toContain('A[');
+  } finally {
+    await closeDiagramRenderer();
+  }
+}, 30000);

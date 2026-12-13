@@ -197,3 +197,54 @@
   .blog-collection .post-byline { font-size: .74rem; gap: .2em .5em; }
   .blog-collection .post-byline span { padding-left: .5em; }
 }
+
+/* Mermaid emits geometry at build time. The article supplies the theme. */
+.post-body .technical-diagram {
+  --diagram-core: var(--primary-50);
+  --diagram-support: var(--secondary-50);
+  --diagram-highlight: var(--accent-50);
+  margin-block: 1.8rem;
+  overflow: auto;
+  min-width: 0;
+}
+.dark .post-body .technical-diagram {
+  --diagram-core: var(--primary-900);
+  --diagram-support: var(--secondary-900);
+  --diagram-highlight: var(--accent-900);
+}
+.technical-diagram:focus-visible { outline: var(--focus); outline-offset: 3px; }
+.technical-diagram svg {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+  max-width: 100%;
+  /* Wide future diagrams scroll before their 16px labels become too small. */
+  min-width: calc(attr(width px, 0px) * .95 * (1rem / 16px));
+  overflow: visible;
+}
+.technical-diagram text { fill: var(--foreground); font: 500 16px var(--font-display); }
+.technical-diagram .edgeLabel text { font: 14px var(--font-body); }
+.technical-diagram .node :is(rect, path, circle, polygon, ellipse) {
+  fill: var(--diagram-core); stroke: var(--primary-400); stroke-width: 1;
+}
+.technical-diagram .node rect { rx: var(--radius); ry: var(--radius); }
+.technical-diagram .supporting :is(rect, path, circle, polygon, ellipse) {
+  fill: var(--diagram-support); stroke: var(--secondary-600);
+}
+.technical-diagram .highlight :is(rect, path, circle, polygon, ellipse) {
+  fill: var(--diagram-highlight); stroke: var(--accent-400);
+}
+.technical-diagram .flowchart-link { fill: none; stroke: var(--primary-400); stroke-width: 1.4; }
+.technical-diagram marker :is(path, polygon) { fill: var(--primary-400); stroke: none; }
+.technical-diagram .node text { text-anchor: middle; white-space: pre; }
+.diagram-enlarge {
+  display: block; margin: .5rem auto 0; min-height: 44px;
+  border: 0; background: transparent; color: var(--supporting-color);
+  font: inherit; font-size: .85rem; cursor: zoom-in;
+}
+.diagram-enlarge:hover { color: var(--interaction); text-decoration: underline; }
+.technical-diagram { position: relative; padding-bottom: 52px; }
+.technical-diagram .diagram-enlarge { position: absolute; inset: auto 0 0; }
+@media (scripting: none) {
+  .technical-diagram { padding-bottom: 0; }
+}

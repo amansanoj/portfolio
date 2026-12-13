@@ -10,8 +10,13 @@ The Python companion reads Apple Music through AppleScript. It also uses macOS�
 
 The physical Cardputer uses BLE, while the project also supports a Wi-Fi/WebSocket path for its browser dashboard and Wokwi simulator. The optional BLE connection on the Mac uses Bleak; the Wi-Fi bridge path can run with the Python standard library.
 
-```text
-Apple Music ↔ macOS Python bridge ↔ BLE / Wi-Fi ↔ Cardputer
+```mermaid
+flowchart TB
+  accTitle: Bidirectional playback communication
+  accDescr: Apple Music and the macOS Python bridge communicate both ways. The bridge and Cardputer communicate both ways via BLE or Wi-Fi.
+  A["Apple Music"] <--> B["macOS Python bridge"] <--> C["BLE / Wi-Fi"] <--> D["Cardputer"]
+  class A,B,D core
+  class C supporting
 ```
 
 The bridge supplies metadata and artwork, while the device remains responsible for drawing the interface and interpreting its keyboard input.

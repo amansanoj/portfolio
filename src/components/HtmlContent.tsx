@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LinkSimple } from '@phosphor-icons/react';
 import { longRead } from '../lib/reading';
 import { useReducedMotion } from 'motion/react';
-import { ViewableImage } from './ImageViewer';
+import { useImageViewer, ViewableImage } from './ImageViewer';
 import { Highlighter } from './magicui/highlighter';
 import './journal-pages.css';
 
@@ -104,11 +104,53 @@ function TableOfContents({ sections }: { sections: Section[] }) {
   </nav>;
 }
 
+function TechnicalDiagram({ children }: { children: ReactNode }) {
+  const figure = useRef<HTMLElement>(null);
+  const [ready, setReady] = useState(false);
+  const open = useImageViewer();
+  useEffect(() => setReady(true), []);
+  function enlarge(opener: HTMLElement) {
+    const source = figure.current?.querySelector('svg');
+    if (!source) return;
+    const copy = source.cloneNode(true) as SVGSVGElement;
+    const original = [source, ...source.querySelectorAll('*')];
+    const elements = [copy, ...copy.querySelectorAll('*')];
+    // An image document cannot inherit the article's currently active theme.
+    // Copy only the presentation properties required by the vector geometry.
+    for (const [index, node] of elements.entries()) {
+      const style = getComputedStyle(original[index]);
+      for (const property of ['fill', 'stroke', 'stroke-width', 'rx', 'ry', 'text-anchor', 'font-size', 'font-weight', 'white-space']) {
+        const value = style.getPropertyValue(property);
+        if (value) (node as SVGElement).style.setProperty(property, value);
+      }
+      (node as SVGElement).style.fontFamily = 'sans-serif';
+    }
+    const [x, y, width, height] = source.getAttribute('viewBox')!.split(/\s+/);
+    const backdrop = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    for (const [attribute, value] of Object.entries({ x, y, width, height })) backdrop.setAttribute(attribute, value);
+    backdrop.setAttribute('fill', getComputedStyle(document.body).backgroundColor);
+    copy.prepend(backdrop);
+    copy.setAttribute('width', String(Math.ceil(Number(width) * 2)));
+    copy.setAttribute('height', String(Math.ceil(Number(height) * 2)));
+    const url = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+    open(url, source.getAttribute('aria-label') || 'Technical diagram', opener);
+  }
+  return <figure className="technical-diagram" ref={figure} tabIndex={0} aria-label="Technical diagram viewport">
+    {children}
+    {ready && <button type="button" className="diagram-enlarge" onClick={event => enlarge(event.currentTarget)}>
+      Enlarge diagram
+    </button>}
+  </figure>;
+}
+
 export function HtmlContent({ html, variant }: { html: string; variant: 'article' | 'project' | 'opening' }) {
   const sections: Section[] = [];
   const ids = new Set<string>();
   const options: HTMLReactParserOptions = { replace(node) {
     if (!(node instanceof Element)) return;
+    if (node.name === 'figure' && node.attribs.class === 'technical-diagram') {
+      return <TechnicalDiagram>{domToReact(node.children as DOMNode[], options)}</TechnicalDiagram>;
+    }
     if (node.name === 'strong') return <Emphasis>{domToReact(node.children as DOMNode[], options)}</Emphasis>;
     if (node.name === 'h2' || node.name === 'h3') {
       const Heading = node.name;

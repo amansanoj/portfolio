@@ -8,10 +8,15 @@ HomeSpan exposes power, brightness, hue, and saturation to Apple Home over Wi-Fi
 
 The bridge caches service discovery and replays requested state after reconnecting. A BLE write acknowledgment confirms that a command was accepted, not that the physical light reached the requested state.
 
-```text
-Apple Home → HomeSpan → requested light state → BLE controller
-                            ↓
-                     OLED and persistence
+```mermaid
+flowchart TB
+  accTitle: Apple Home and BLE architecture
+  accDescr: Apple Home sends commands through HomeSpan to the requested light state. That state drives the BLE controller and feeds OLED and persistence.
+  A["Apple Home"] --> B["HomeSpan"] --> C["Requested light state"] --> D["BLE controller"]
+  C --> E["OLED and persistence"]
+  class A,B core
+  class E supporting
+  class C,D highlight
 ```
 
 The hardware target is an ESP32-WROOM-32 with 4 MB of flash, an SSD1306 128×64 OLED, and the board’s BOOT button. Click patterns select and adjust settings; holding the button controls display sleep.

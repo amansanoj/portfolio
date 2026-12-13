@@ -35,7 +35,7 @@ jobs:
       - name: Build both revisions
         run: |
           for revision in before after; do
-            (cd "$revision" && bun install --frozen-lockfile && bun run build)
+            (cd "$revision" && bun install --frozen-lockfile && bunx playwright install --with-deps chromium && bun run build)
           done
       - name: Capture desktop and touch flows
         working-directory: after

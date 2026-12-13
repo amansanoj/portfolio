@@ -8,9 +8,14 @@ Each room has an **authoritative server-side playback clock**. Participants send
 
 The default implementation starts correcting drift beyond three seconds and returns the playback rate to normal once drift falls below half a second. Small corrections can converge through playback-rate changes rather than repeatedly jumping the video.
 
-```text
-Player heartbeat → server clock comparison → drift estimate
-                 → rate adjustment → next heartbeat
+```mermaid
+flowchart TB
+  accTitle: Playback synchronization
+  accDescr: The player heartbeat is compared with the server clock to estimate drift, adjust playback rate and send the next heartbeat.
+  A["Player heartbeat"] --> B["Server clock comparison"] --> C["Drift estimate"] --> D["Rate adjustment"] --> E["Next heartbeat"]
+  class A,B,E core
+  class C supporting
+  class D highlight
 ```
 
 These are correction thresholds, not a measured guarantee that every combination of player and network stays within a fixed latency.

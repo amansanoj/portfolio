@@ -8,9 +8,14 @@ The firmware handles GPIO input, debounce, and BLE notifications. It doesn’t s
 
 That separation means changing an assignment doesn’t require flashing the board. The companion uses CoreBluetooth to receive events and dispatches actions through the Mac’s APIs.
 
-```text
-Switch → GPIO debounce → BLE notification
-       → CoreBluetooth → profile lookup → action dispatcher
+```mermaid
+flowchart TB
+  accTitle: Switch event pipeline
+  accDescr: The switch passes through GPIO debounce and a BLE notification. CoreBluetooth receives the event, looks up the profile and dispatches the action.
+  A["Switch"] --> B["GPIO debounce"] --> C["BLE notification"] --> D["CoreBluetooth"] --> E["Profile lookup"] --> F["Action dispatcher"]
+  class A,C,D core
+  class B,E supporting
+  class F highlight
 ```
 
 The app can launch applications, send keyboard shortcuts, open HTTP(S) URLs, run Apple Shortcuts, or start a configured process. Profiles match applications by bundle identifier, so the same physical switch can have different assignments in different apps.

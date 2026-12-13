@@ -6,10 +6,14 @@ A **portfolio served over SSH**, with a terminal interface built in Go and conte
 
 Wish accepts the SSH connection and hosts the Bubble Tea application. Bubble Tea handles interaction and application state, while Lip Gloss supplies the terminal layout and styles.
 
-```text
-SSH client → Wish server → Bubble Tea model → terminal views
-                                  ↑
-                          Notion content store
+```mermaid
+flowchart TB
+  accTitle: SSH server and content architecture
+  accDescr: The SSH client connects to the Wish server, which hosts the Bubble Tea model and terminal views. The Notion content store feeds the model.
+  A["SSH client"] --> B["Wish server"] --> C["Bubble Tea model"] --> D["Terminal views"]
+  E["Notion content store"] --> C
+  class B,C,D core
+  class A,E supporting
 ```
 
 The server keeps an SSH host key separate from its content data. That key needs persistent storage across deployments so returning visitors can recognize the same server identity.
