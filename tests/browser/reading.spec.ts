@@ -33,7 +33,7 @@ test('related reading shares metadata and excludes adjacent articles', async ({ 
   await page.goto(article);
   const related = page.getByRole('navigation', { name: 'Related reading' });
   await expect(related.getByRole('link')).toHaveCount(1);
-  await expect(related.getByRole('link')).toHaveAttribute('href', '/blog/2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal/');
+  await expect(related.getByRole('link')).toHaveAttribute('href', '/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/');
   await page.goto('/blog/2025-06-07-building-gardenx-for-a-school-farm/');
   const gardenRelated = page.getByRole('navigation', { name: 'Related reading' });
   await expect(gardenRelated.getByRole('link')).toHaveCount(1);
@@ -78,7 +78,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     for (const width of [320, 375, 390, 430, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/blog/2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal/');
+      await page.goto('/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/');
       await page.evaluate(() => document.fonts.ready);
       const region = page.getByRole('region', { name: 'Article table' });
       const table = region.getByRole('table');

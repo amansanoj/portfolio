@@ -13,6 +13,15 @@ export function About() {
     </div>
 
     <div className="about-content">
+      <section aria-labelledby="about-disclosure">
+        <h2 id="about-disclosure">Security disclosure</h2>
+        <div className="chapters">
+          <h3><a href="/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/">Recognized by CERT-In</a></h3>
+          <p className="study-period">Responsible vulnerability disclosure · 2 June 2026</p>
+          <p>While checking my examination application, I discovered an authorization vulnerability in CBSE’s post-result services portal that exposed another student's personal information. I reported it to CBSE and CERT-In, independently verified the fix, and received formal appreciation from CERT-In, India’s national computer emergency response team.</p>
+          <p><a className="journal-link" href="/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/">Read the full disclosure case study</a></p>
+        </div>
+      </section>
       <Activity/>
       <section aria-labelledby="about-background">
         <h2 id="about-background">Background</h2>
@@ -29,7 +38,7 @@ export function About() {
           <li>
             <h3>Education</h3>
             <p className="study-period">Bachelor of Computer Science (Cyber Security) · Started September 2026 · Expected completion in 2029</p>
-            <p>I study at the University of Wollongong in Dubai. I’ve written about <a href="/blog/2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal/">reporting an authorization bug</a> I found while checking an exam application.</p>
+            <p>I study at the University of Wollongong in Dubai.</p>
           </li>
         </ol>
       </section>

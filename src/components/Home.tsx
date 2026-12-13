@@ -18,7 +18,7 @@ function RecentWriting({ posts }: { posts: Post[] }) {
       {posts.slice(0, 3).map(post => <article key={post.slug}>
         <a className="journal-post-link" href={`/blog/${post.slug}/`}>
           {post.media && <div className="journal-post-image"><MediaPreview entry={post} sizes="(max-width: 700px) min(24vw, 144px), clamp(100px, 11vw, 150px)" /></div>}
-          <div><time dateTime={post.date}>{formatDate.format(new Date(post.date))}</time><h3>{post.title}</h3></div>
+          <div><time dateTime={post.date}>{formatDate.format(new Date(post.date))}</time><h3>{post.title}</h3>{post.slug === '2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal' && <p className="journal-post-recognition">Recognized by CERT-In for responsible disclosure</p>}</div>
         </a>
       </article>)}
     </div>

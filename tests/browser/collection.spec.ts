@@ -122,7 +122,7 @@ test('invalid collection values fall back and reset removes the owned parameters
     await page.getByLabel('Sort').selectOption(order);
     await expect(page.locator('main h2 a')).toHaveText([...entries, ...undated].map(project => project.title));
   }
-  await page.goto('/blog/2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal/');
+  await page.goto('/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/');
   await expect(page.getByRole('link', { name: 'All Posts' })).toHaveAttribute('href', '/blog/');
 });
 
@@ -133,7 +133,7 @@ test('metadata links open the correct project and article filters', async ({ pag
   await page.locator('.project-register h2 a').filter({ hasText: 'Tether' }).click();
   await page.getByRole('link', { name: 'TypeScript', exact: true }).click();
   await expect(page).toHaveURL(/tech=TypeScript/);
-  await page.goto('/blog/2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal/');
+  await page.goto('/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/');
   await page.getByRole('link', { name: 'Authorization', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Remove tag filter' })).toBeVisible();
   await page.getByRole('link', { name: 'Security', exact: true }).first().click();

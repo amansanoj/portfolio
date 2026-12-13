@@ -6,8 +6,15 @@ import posts from '../src/generated/posts.json';
 
 test('every Markdown post has a static, readable URL and sharing metadata',async()=>{
  const directory=await readFile('dist/blog/index.html','utf8');
- const disclosure=posts.find(post=>post.slug==='2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal');
+ const disclosure=posts.find(post=>post.slug==='2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal');
  expect(disclosure?.date).toBe('2026-06-02');
+ expect(disclosure?.summary).toContain('formally recognized');
+ expect(await access('dist/blog/2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal/index.html').then(()=>true,()=>false)).toBe(false);
+ for(const path of ['dist/index.html','dist/about/index.html']){
+  const page=await readFile(path,'utf8');
+  expect(page).toContain('/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/');
+  expect(page).toContain('Recognized by CERT-In');
+ }
  expect(disclosure?.content).not.toContain('Originally published on May 22, 2026.');
  expect(posts.map(post=>post.date)).toEqual(posts.map(post=>post.date).sort().reverse());
  for(const slug of ['2026-07-11-transferring-files-to-an-iphone-with-vlc','2026-07-19-recovering-my-iphone-after-a-beta-update']){

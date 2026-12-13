@@ -64,7 +64,7 @@ No correction is proposed from the evidence currently in this repository. “Cur
 | Entry / affected field | Current date | Proposed corrected date | Evidence and status |
 | --- | --- | --- | --- |
 | GardenX school-farm article publication (`posts/2025-06-07-…`; `post.date` derived from slug) | 2025-06-07 | No change proposed | Migration commit `78ed33b` is dated 2026-11-09 and does not establish the earlier publication date. Article text documents project activity but not publication evidence. Verify against original publication records. |
-| CBSE PVR report publication | 2026-05-22 | No change proposed | Same migration commit; no original publication record in this repository. |
+| CBSE PVR report publication | 2026-05-22 | 2026-06-02 (approved) | Completed case study dated to the documented CERT-In appreciation; historical Git dates remain unchanged. |
 | ClarityAI article publication | 2026-07-02 | No change proposed | Same migration commit; event participation is not publication evidence. |
 | VLC transfer article publication | 2026-07-11 | No change proposed | Same migration commit; no independent publication record. |
 | iPhone recovery article publication | 2026-07-19 | No change proposed | Same migration commit; verify device/version chronology separately from publication date. |

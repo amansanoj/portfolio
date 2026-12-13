@@ -94,6 +94,8 @@ main:has(> .landing) {
   letter-spacing: var(--title-space);
 }
 .journal-post-link:is(:hover,:focus-visible) h3 { color: var(--interaction); }
+.journal-post-recognition { margin: .4em 0 0; color: var(--secondary); font-size: .9rem; line-height: 1.5; }
+.journal-post-link:is(:hover,:focus-visible) .journal-post-recognition { color: var(--foreground); }
 
 .journal-post-link {
   display: flex;

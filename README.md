@@ -25,7 +25,7 @@ bun run test:e2e
 
 ## Publishing
 
-Follow the [editorial guide](EDITORIAL.md) when writing or updating an entry. Put articles in `posts/YYYY-MM-DD-post-slug/README.md` and case studies in `projects/project-slug/README.md`. Start each file with its title as a level-one Markdown heading. Keep inline media in the same folder and reference it by relative path. The folder names define the permanent URLs. A post's optional `date` field in `post.json` (YYYY-MM-DD) overrides its displayed publication date and chronological ordering without changing its URL.
+Follow the [editorial guide](EDITORIAL.md) when writing or updating an entry. Put articles in `posts/YYYY-MM-DD-post-slug/README.md` and case studies in `projects/project-slug/README.md`. Start each file with its title as a level-one Markdown heading. Keep inline media in the same folder and reference it by relative path. The folder names define the permanent URLs.
 
 Projects can provide `category`, `order`, `kind`, `period`, `stack` and `links` in `project.json`. Use `Hardware`, `Web` or `Tools` for category. Uncategorized projects remain in All. The first paragraph introduces the project. Each resource link has a `label` and `url`. Put the primary action first. The homepage gallery is curated in `src/components/Orbit.tsx`. The Projects directory includes every published project.
 
