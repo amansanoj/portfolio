@@ -29,7 +29,10 @@ export function restoreCollectionPosition() {
         !from.pathname.startsWith(location.pathname)) return;
     const saved = JSON.parse(sessionStorage.getItem(location.pathname + 'position') ?? 'null');
     if (saved?.search === location.search && Number.isFinite(saved.y)) {
-      requestAnimationFrame(() => window.scrollTo({ top: saved.y, behavior: 'instant' }));
+      // Let hydration apply the URL filters and fonts settle before restoring layout coordinates.
+      void document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (location.search === saved.search) window.scrollTo({ top: saved.y, behavior: 'instant' });
+      })));
     }
   } catch { /* Keep the browser's scroll position. */ }
 }

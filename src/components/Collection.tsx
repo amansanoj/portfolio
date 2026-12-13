@@ -19,10 +19,16 @@ export function useCollection<T extends { title: string }>(
   compareDates?: (a: T, b: T, order: string) => number,
 ) {
   const [state, setState] = useState(() => new URLSearchParams());
+  const hydrating = useRef(true);
+  useEffect(() => {
+    if (hydrating.current && state.toString() === new URLSearchParams(location.search).toString()) {
+      hydrating.current = false;
+      restoreCollectionPosition();
+    }
+  }, [state]);
   useEffect(() => {
     const read = () => setState(new URLSearchParams(location.search));
     read();
-    restoreCollectionPosition();
     document.addEventListener('click', saveCollectionPosition, true);
     window.addEventListener('popstate', read);
     return () => {

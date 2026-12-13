@@ -71,6 +71,7 @@ test('project facets compose with search and sort, and the explicit return resto
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/projects/?category=Hardware&tech=C%2B%2B&sort=title-desc&view=gallery&q=ESP32');
   await expect(page.locator('main h2 a')).toHaveText(['NeonOS', 'Macro Pad', 'Cardputer Now Playing']);
+  await page.evaluate(() => document.fonts.ready);
   await page.locator('main h2 a').last().scrollIntoViewIfNeeded();
   await page.locator('main h2 a').last().click();
   const scroll = await page.evaluate(() => JSON.parse(sessionStorage.getItem('/projects/position')!).y as number);
