@@ -212,7 +212,7 @@ test('focusing an image-free project exposes its description and Enter opens the
 
 for(const width of [320,390,768,1440])test(`project directory and detail pages work at ${width}px`,async({page})=>{
  const errors=capturePageErrors(page);
- const slugs=['macro-pad','tether','neon-os','cardputer-now-playing','gardenx','falak-academy','terminal-portfolio','nanolink','ui-components'];
+ const slugs=projects.map(project=>project.slug);
   await page.setViewportSize({width,height:900});
   await page.goto('/projects/');
   await expect(page.locator('h1')).toHaveText('Projects');
@@ -224,13 +224,17 @@ for(const width of [320,390,768,1440])test(`project directory and detail pages w
    await expect(page.locator('.project-body')).toBeVisible();
    await expect(page.locator('.project-resources a').first()).toBeVisible();
    expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
-   const emphasis=page.locator('.case-introduction .highlight-host strong, .project-body .highlight-host strong').first();
-   await emphasis.scrollIntoViewIfNeeded();
-   await expect(page.locator('.rough-annotation').first()).toBeAttached();
-   const markerWidth=await page.locator('.rough-annotation').first().evaluate(element=>element.getBoundingClientRect().width);
-   expect(markerWidth).toBeGreaterThan(0);
-   expect(markerWidth).toBeLessThanOrEqual(1);
-   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
+   if (slug === 'tether') {
+    const emphasis=page.locator('.project-body .highlight-host strong');
+    await expect(emphasis).toHaveText('A correction threshold doesn’t measure synchronization.');
+    await emphasis.scrollIntoViewIfNeeded();
+    const marker=page.locator('.rough-annotation').first();
+    await expect(marker).toBeAttached();
+    const markerWidth=await marker.evaluate(element=>element.getBoundingClientRect().width);
+    expect(markerWidth).toBeGreaterThan(0);
+    expect(markerWidth).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
+   }
   }
  await page.goto('/projects/macro-pad/');
  await page.getByRole('button',{name:/Enlarge image/}).first().click();
@@ -347,7 +351,7 @@ test('prerendered pages remain navigable with JavaScript disabled', async ({ bro
     await expect(page).toHaveURL(/#main$/);
     await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Projects' }).click();
     await page.locator('main a[href="/projects/tether/"]').first().click();
-    await expect(page.locator('.project-body')).toContainText('authoritative server-side playback clock');
+    await expect(page.locator('.project-body')).toContainText('The server records the last playback position');
     await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Blog' }).click();
     await page.locator('main h2 a').first().click();
     await expect(page.locator('.post-body h2').first()).toBeVisible();
@@ -432,7 +436,7 @@ test('direct route loads hydrate the original heading and activate delayed featu
         await expect(dialog.getByRole('option').filter({ hasText: 'GardenX' }).first()).toBeVisible();
         await dialog.getByRole('button', { name: 'Close search' }).click();
       } else if (path === '/blog/') {
-        await page.getByRole('searchbox').fill('NeetCode');
+        await page.getByRole('searchbox').fill('ClarityAI');
         await expect(page.locator('main h2 a')).toHaveCount(1);
       } else if (path === '/404.html') {
         await expect(page.locator('.fuzzy-error canvas')).toBeVisible();

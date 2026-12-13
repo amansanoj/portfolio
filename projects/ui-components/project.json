@@ -1,13 +1,13 @@
 {
   "order": 9,
-  "directorySummary": "A React UI library and playground built around shared brand tokens.",
+  "directorySummary": "React components and a playground styled with shared brand tokens.",
   "category": "Tools",
-  "kind": "React Library",
+  "kind": "React component library",
   "stack": [
     "React",
     "TypeScript",
     "Base UI",
-    "Bun",
+    "CSS",
     "Changesets"
   ],
   "links": [

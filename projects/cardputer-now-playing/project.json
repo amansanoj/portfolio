@@ -1,12 +1,12 @@
 {
   "order": 4,
-  "directorySummary": "An Apple Music display and remote for the M5Stack Cardputer-Adv.",
+  "directorySummary": "Track information and playback controls for the M5Stack Cardputer-Adv.",
   "category": "Hardware",
-  "kind": "Hardware & macOS Bridge",
+  "kind": "Playback remote",
   "stack": [
+    "ESP32-S3",
     "C++",
     "Python",
-    "ESP32-S3",
     "BLE",
     "PlatformIO"
   ],

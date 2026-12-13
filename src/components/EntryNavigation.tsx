@@ -25,7 +25,7 @@ export function EntryNavigation({ entries, slug, section }: {
 }) {
   const index = entries.findIndex(entry => entry.slug === slug);
   const project = section === 'projects';
-  const labels = project ? ['Previous project', 'Next project'] : ['Newer article', 'Older article'];
+  const labels = project ? ['Previous project', 'Next project'] : ['Newer post', 'Older post'];
   return <nav className={project ? 'more-projects' : 'entry-navigation'} aria-label={project ? 'Project navigation' : 'Post navigation'}>
     {project && <CollectionBackLink section={section}/>}
     {[entries[index - 1], entries[index + 1]].map((entry, direction) => entry && (

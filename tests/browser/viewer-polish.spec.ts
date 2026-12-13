@@ -42,7 +42,7 @@ test.describe('mobile search', () => {
     const dialog = page.getByRole('dialog');
     const input = dialog.getByRole('combobox');
     await input.fill('Tether');
-    await expect(dialog.getByRole('status')).toHaveText('Loading…');
+    await expect(dialog.getByRole('status')).toHaveText('Loading search…');
     await input.fill('GardenX');
     release();
     await expect(dialog.getByRole('status')).toHaveText('2 results');
@@ -60,7 +60,7 @@ test.describe('mobile search', () => {
 test('an embedded animation still opens if the optional magnifier fails', async ({ page }) => {
   await page.route('**/DialogLens-*.js', route => route.abort());
   await page.goto('/projects/cardputer-now-playing/');
-  const opener = page.getByRole('button', { name: /Enlarge image: Cardputer Now Playing demonstration/ });
+  const opener = page.getByRole('button', { name: /Enlarge image: Now Playing screen with album art/ });
   const failed = page.waitForEvent('requestfailed', request => request.url().includes('DialogLens-'));
   await opener.click();
   await failed;

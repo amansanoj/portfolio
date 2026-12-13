@@ -1,14 +1,14 @@
 {
   "order": 3,
-  "directorySummary": "An ESP32 bridge from Apple Home to a Bluetooth RGB light.",
+  "directorySummary": "Apple Home controls for a Bluetooth RGB light, with an on-device display.",
   "category": "Hardware",
-  "kind": "Embedded Systems",
+  "kind": "Light controller firmware",
   "stack": [
-    "C++",
     "ESP32",
+    "C++",
     "HomeSpan",
     "NimBLE",
-    "Mbed TLS"
+    "ESP-IDF"
   ],
   "links": [
     {
@@ -16,7 +16,7 @@
       "url": "https://github.com/amansanoj/neon-os"
     },
     {
-      "label": "OTA Design",
+      "label": "Firmware update guide",
       "url": "https://github.com/amansanoj/neon-os/blob/main/docs/OTA.md"
     }
   ]

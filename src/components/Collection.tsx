@@ -170,6 +170,6 @@ export function Collection({ title, noun, controls, model, children }: {
         input.current?.focus();
       }}>Reset</button>
     </div>
-    {model.results.length ? children : <p className="collection-empty">No matching {noun}s. Try a different search or reset the controls.</p>}
+    {model.results.length ? children : <p className="collection-empty">No matching {noun}s. Try a different search or reset the filters.</p>}
   </>;
 }

@@ -1,8 +1,8 @@
 {
   "order": 2,
-  "directorySummary": "A watch-party server with synchronized playback and chat.",
+  "directorySummary": "Watch parties with shared playback, a video queue and chat.",
   "category": "Web",
-  "kind": "Web Application",
+  "kind": "Watch-party app",
   "stack": [
     "TypeScript",
     "Bun",

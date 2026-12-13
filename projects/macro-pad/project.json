@@ -1,14 +1,14 @@
 {
   "order": 1,
-  "directorySummary": "A four-switch Bluetooth controller with a native macOS app.",
+  "directorySummary": "Four Bluetooth buttons with shortcuts and app-specific profiles for macOS.",
   "category": "Hardware",
-  "kind": "macOS App & Firmware",
+  "kind": "Bluetooth controller",
   "stack": [
+    "ESP32",
+    "C++",
     "SwiftUI",
     "AppKit",
-    "CoreBluetooth",
-    "C++",
-    "ESP32"
+    "CoreBluetooth"
   ],
   "links": [
     {

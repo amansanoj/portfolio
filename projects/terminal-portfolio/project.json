@@ -1,8 +1,8 @@
 {
   "order": 7,
-  "directorySummary": "An SSH-accessible portfolio built in Go and backed by Notion.",
+  "directorySummary": "A keyboard-driven portfolio over SSH, with projects and certifications from Notion.",
   "category": "Tools",
-  "kind": "Terminal Application",
+  "kind": "Terminal app",
   "stack": [
     "Go",
     "Bubble Tea",

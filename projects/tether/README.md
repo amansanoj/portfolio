@@ -1,41 +1,30 @@
 # Tether
 
-A watch-party server that keeps participants on a shared playback timeline, with chat and a host dashboard showing drift, latency, and buffering status.
+Tether is a watch-party app with shared playback controls, chat and a queue. A Bun server keeps track of where each room is in its video while participants play the media in their own browsers.
 
-## One Playback Clock
+## One playback clock
 
-Each room has an <b>authoritative server-side playback clock</b>. Participants send heartbeat messages containing their current playback position. The server compares those positions with the room clock and sends rate adjustments when drift exceeds the configured threshold.
+The server records the last playback position and advances it with elapsed time while the room is playing. The browser sends a heartbeat about every two seconds, and the server compares its reported position with the room clock.
 
-The default implementation starts correcting drift beyond three seconds and returns the playback rate to normal once drift falls below half a second. Small corrections can converge through playback-rate changes rather than repeatedly jumping the video.
+For a non-buffering player, a difference of more than three seconds triggers a speed suggestion. At half a second or less the server suggests returning to normal speed. Between those thresholds it leaves the rate alone. A playback update can also make the browser seek when its position is far enough from the server’s.
+
+**A correction threshold doesn’t measure synchronization.** Actual sync depends on the player and connection.
 
 ```mermaid
 flowchart TB
   accTitle: Playback synchronization
-  accDescr: The server compares the player heartbeat with its clock to estimate drift. The next heartbeat follows with or without a playback rate adjustment.
-  A["Player heartbeat"] --> B["Server clock comparison"] --> C["Drift estimate"] -.-> D["Rate adjustment"] --> E["Next heartbeat"]
+  accDescr: On each heartbeat the server compares the reported position with the room clock. It can suggest a new playback rate, reset the rate to normal or send no adjustment before the next heartbeat.
+  A["Player heartbeat"] --> B["Compare with room clock"] --> C["Drift estimate"]
+  C -.-> D["Suggest playback rate"] --> E["Next heartbeat"]
   C -->|No adjustment| E
   class A,B,C,E core
   class D corrective
 ```
 
-These are correction thresholds, not a measured guarantee that every combination of player and network stays within a fixed latency.
+Direct video URLs and HLS use the browser’s video player, so HLS depends on native browser support. YouTube and Vimeo use embeds. Tether can tell them to play, pause or seek, but its embed adapters ignore playback-rate changes.
 
-## Rooms, Disconnections, and Linked Playback
+## Inside a room
 
-Rooms hold playback state, participants, and chat history. A disconnected participant keeps a slot for 60 seconds, while empty rooms have a separate cleanup grace period.
+Participants can play, pause and seek. Linked rooms can play different sources and pass those commands between them. A disconnected participant’s slot is held for 60 seconds, and an empty room is cleared after a separate grace period that defaults to five minutes.
 
-**Linked rooms can use different video sources while sharing a timeline.** Playback commands propagate between them, so a seek or pause applies to the linked session.
-
-The embedded player supports HLS, YouTube, and Vimeo sources. Provider behavior and buffering can differ, which is why the dashboard exposes participant state instead of treating every connected player as healthy.
-
-## Host Controls and Chat
-
-The first participant becomes the host. Host commands include removing a participant and forcing clients back to the authoritative position. Host validation is separate from ordinary playback and chat handling.
-
-Chat has message rate limiting and ephemeral emoji reactions. Client and server communicate through typed JSON messages over WebSocket; room creation and lookup use HTTP endpoints.
-
-## Structure and Testing
-
-Bun runs the backend and builds the frontend. The server separates room lifecycle, WebSocket routing, synchronization, host commands, and chat into distinct modules.
-
-The repository includes room, protocol, synchronization, host, chat, and integration tests. These exercise the server’s behavior; actual playback still depends on browser media support, the selected provider, and network conditions.
+The host can force players to seek to the room’s position. The dashboard shows reported buffering, drift and a latency estimate based on half of a WebSocket ping’s round-trip time. Chat supports messages and short-lived emoji reactions.

@@ -1,27 +1,11 @@
 # GardenX
 
-A produce-ordering and counter-sales platform that AbdulRahman Maniar and I built for the farm at GEMS Our Own Indian School. It replaced several physical ledgers with shared records for orders, stock, and payments.
+GardenX handled advance orders and walk-up produce sales for the farm at GEMS Our Own Indian School. It was a Falak.me project. I co-founded Falak.me with a classmate.
 
-## Ordering and Collection
+## Orders and counter sales
 
-Buyers could browse available produce and place an order from their phones. The system supported card payment at checkout or payment on collection, with orders assigned to one of two pickup counters.
+Buyers could see what produce was available, place an order and pick it up at school. The archived app has a React front end built with Vite and a Supabase backend. Checkout offers card or cash payment.
 
-The administrative interface brought together stock, pending orders, payment state, and transaction history. Staff needed to distinguish a paid order from one awaiting payment at collection, rather than relying on an order total alone.
+Staff could enter walk-up sales and use an admin view for stock, pending orders and transaction history.
 
-Next.js provided the web application, with Supabase supporting the data layer.
-
-## Adapting to Walk-Up Buyers
-
-The initial design focused on advance orders. In practice, many buyers arrived during school dispersal and wanted to buy on the spot.
-
-We added a counter-facing point-of-sale mode so staff could enter those orders directly. That became more heavily used than the self-ordering flow. Supporting the actual buying pattern mattered more than adding further checkout features.
-
-We dropped subscription boxes, delivery routing, and a leaderboard during the build. Counter sales and payment reporting were the more immediate needs.
-
-## Recorded Use
-
-GardenX processed **more than AED 30,000** in produce sales across four months, including winter break and exam season. The figure measures transactions handled by the platform.
-
-The school’s farm was separately covered by Gulf News, which reported annual production of 100,000 kg. GardenX supported sales administration for that existing operation.
-
-The linked build write-up covers the changes we made after seeing the pickup counters in use.
+[Gulf News covered the farm and its ordering app](https://gulfnews.com/uae/dubai-school-grows-100000kg-of-fruits-and-vegetables-in-a-year-1.500153182). I wrote separately about [how counter sales became part of the pilot](/blog/2025-06-07-building-gardenx-for-a-school-farm/).

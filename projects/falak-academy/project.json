@@ -1,18 +1,18 @@
 {
   "order": 6,
-  "directorySummary": "A school platform for publishing lessons and tracking course progress.",
+  "directorySummary": "A school course platform with lesson publishing, enrollment and progress tracking.",
   "category": "Web",
-  "kind": "School Course Platform",
-  "completed": "2024-08",
-  "period": "June 2024 - August 2024",
+  "kind": "Course platform",
+  "period": "2025 school pilot",
   "stack": [
-    "Next.js",
+    "React",
+    "Vite",
     "Supabase"
   ],
   "links": [
     {
-      "label": "Original Project Notes",
-      "url": "https://github.com/amansanoj/portfolio-v1/blob/main/src/content/projects/academy.mdx"
+      "label": "GitHub",
+      "url": "https://github.com/falakme/academy"
     }
   ]
 }

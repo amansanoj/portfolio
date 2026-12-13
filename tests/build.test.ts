@@ -48,7 +48,7 @@ test('responsive media is produced only for entries with source imagery',async()
  }
 });
 test('homepage, 404, verification files and custom domain survive deployment',async()=>{
- const home=await readFile('dist/index.html','utf8');expect(home).toContain('I write software');expect(home).not.toContain('Selected builds');
+ const home=await readFile('dist/index.html','utf8');expect(home).toContain('I build web apps');expect(home).not.toContain('Selected builds');
  const missing=await readFile('dist/404.html','utf8');expect(missing).toContain('Page Not Found');expect(missing).not.toContain('game-court');expect(missing).toContain('noindex');
  for(const file of ['CNAME','.nojekyll','google8640e0dd51c3c37e.html'])await access(`dist/${file}`);
  expect(await readFile('dist/CNAME','utf8')).toBe(await readFile('public/CNAME','utf8'));
@@ -79,7 +79,7 @@ test('all projects have readable static pages, navigation, resources and sharing
   }
  }
  expect(home).toContain('href="/projects/macro-pad/"');
- expect(home).toContain('Explore projects');
+ expect(home).toContain('View projects');
 });
 
 test('homepage presents one curated gallery and About has its own page',async()=>{
@@ -101,9 +101,9 @@ test('homepage presents one curated gallery and About has its own page',async()=
  expect(about).toContain('href="/about/" aria-current="page"');
  expect(about).not.toContain('workbench-selector');
  expect(about).toContain('University of Wollongong in Dubai');
- expect(about).toContain('Bachelor of Computer Science, Cyber Security');
- expect(about).toContain('2026');
- expect(about).toContain('2029');
+ expect(about).toContain('Bachelor of Computer Science (Cyber Security)');
+ expect(about).toContain('September 2026');
+ expect(about).toContain('Expected completion in 2029');
  expect(about).not.toContain('GEMS Our Own Indian School');
  const navigation=html.split('aria-label="Main navigation"')[1].split('</nav>')[0];
  expect(navigation.indexOf('>About<')).toBeLessThan(navigation.indexOf('>Projects<'));

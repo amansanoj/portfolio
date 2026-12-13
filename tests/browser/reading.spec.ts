@@ -6,7 +6,7 @@ test('a keyboard jump updates the reading position and survives reload', async (
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(article);
   const contents = page.getByRole('navigation', { name: 'On this page' });
-  const second = contents.getByRole('link', { name: 'Updating the Connector' });
+  const second = contents.getByRole('link', { name: 'Updating the connector' });
   const progress = page.locator('.reading-progress');
   const fraction = () => progress.evaluate(bar => bar.getBoundingClientRect().width / innerWidth);
   await expect.poll(fraction).toBe(0);
@@ -24,9 +24,9 @@ test('a keyboard jump updates the reading position and survives reload', async (
 });
 
 test('a short post keeps stable links without a contents rail or progress bar', async ({ page }) => {
-  await page.goto('/blog/2026-08-28-a-daily-coding-routine-with-neetcode/');
+  await page.goto('/blog/2026-07-11-transferring-files-to-an-iphone-with-vlc/');
   await expect(page.locator('.reading-toc, .reading-progress, .related-reading')).toHaveCount(0);
-  await expect(page.locator('.post-body h2 .heading-anchor').first()).toHaveAttribute('href', '#section-working-through-the-topics');
+  await expect(page.locator('.post-body h2 .heading-anchor').first()).toHaveAttribute('href', '#section-what-the-transfer-measured');
 });
 
 test('related reading shares metadata and excludes adjacent articles', async ({ page }) => {

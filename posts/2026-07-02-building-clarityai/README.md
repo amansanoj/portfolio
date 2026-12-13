@@ -1,34 +1,30 @@
 # Building ClarityAI at the USAII Hackathon
 
-AbdulRahman Maniar and I built ClarityAI for the USAII Global AI Hackathon 2026. The idea came from documents that are hard to understand when you’re already under pressure: an eviction notice, a medical bill, or a letter with a deadline buried in it.
+My teammate and I built ClarityAI for the USAII Global AI Hackathon in 2026. It was a prototype that took a document and produced a plain-language list of actions to review.
 
-We built a progressive web app that takes a document and produces a plain-language action plan. The prototype supported English, Spanish, French, Arabic, Chinese, and Hindi.
+A deadline buried in a notice was the kind of problem we were working with. A useful result would tell the reader what the document asks them to do and let them find the sentence it came from.
 
-We received 70 out of 70 from the core judge but didn’t make the final panel.
+## Getting text out of a document
 
-## Getting Text Out of a Document
+The first step was reading the file. We used `pypdf` to extract embedded text from PDFs and `pytesseract` for optical character recognition on images. The browser sampled PDFs for selectable text and rendered likely scans as images for OCR. The FastAPI backend passed the extracted text to the model to generate a summary and proposed actions. A single PDF can contain both kinds of pages. The distinction matters because the extracted text is what the rest of the system has to work with. If OCR reads a date incorrectly or misses a title that gives a paragraph its context, the generated list can carry that error forward.
 
-We deployed the application in Docker through Coolify. The backend routed documents through `pypdf` or `pytesseract`, depending on whether it needed PDF text extraction or OCR, then scrubbed personal data before sending the text to NVIDIA Nemotron 3 Super 120B for task extraction and urgency classification.
+## Making the output checkable
 
-That first decision matters. A PDF can contain selectable text, scanned page images, or both. As the [pypdf documentation](https://pypdf.readthedocs.io/en/latest/user/extract-text.html) explains, extracting embedded text and recognizing text in an image are different jobs. pypdf itself is not an OCR engine.
+The task view let readers open the extracted text and compare it with the proposed actions. The prototype displayed the model’s confidence rating. The Resources view asked readers to acknowledge the limitations before it showed a separate button to open the suggested resource.
 
-OCR adds its own errors. A misread date can change what the rest of the system thinks is urgent. Formatting and incomplete extraction can also lose the relationship between a heading and the paragraph beneath it.
+The source text gave readers a place to check whether a date or instruction appeared in the document itself. A confidence score alone doesn’t show how likely an action is to be correct.
 
-## Making the Output Checkable
+## Evaluating the output
 
-We put the extracted **source sentences** alongside the generated output and displayed confidence scores. Users had to review the output before external links unlocked.
+There are two separate things to check. Did the prototype read the right text, and did it turn that text into the right action? A scan could have the right passage but a misread date. A PDF with perfectly extracted text could still generate an action the passage never asked for. Returning a list of actions says little about either error on its own.
 
-Those choices gave users something to compare against the action plan. They didn’t establish that the model was correct. A displayed confidence score is especially easy to overinterpret; without calibration against representative documents, it isn’t a measured probability of correctness.
+## Hackathon result
 
-We also used asynchronous Brave Search retrieval to look for local assistance. Keeping that work separate let the interface progress without waiting for every search response. But a search result still needs checking: it may refer to the wrong jurisdiction, an outdated service, or an organization that can’t help with that document.
-
-## Evaluating the Output
-
-Our backend was stateless, but that alone doesn’t prove that uploaded information leaves no traces. Logs, temporary files, and third-party services all need separate review. Scrubbing personal data is also a mitigation, not a guarantee that every identifying detail is removed.
-
-Evaluation needs to distinguish extraction failures from unsupported model conclusions. A test set with checked dates, tasks, and source passages would make those errors easier to measure than simply checking whether the app returns an answer.
+Our core judge feedback listed a weighted score of 70 out of 70. We didn’t advance to the final judging panel.
 
 ## Sources
 
-- [pypdf: Extract Text from a PDF](https://pypdf.readthedocs.io/en/latest/user/extract-text.html)
-- [pytesseract: Python Wrapper for Tesseract OCR](https://github.com/madmaze/pytesseract)
+- [ClarityAI prototype source](https://github.com/falakme/clarityai/tree/8a6ab9526da75168c1fbf843671cbf3499531049)
+- [USAII’s guide to the 2026 Global AI Hackathon](https://www.usaii.org/ai-insights/usaii-unveils-the-official-guide-to-global-ai-hackathon-2026)
+- [pypdf’s explanation of text extraction and OCR](https://pypdf.readthedocs.io/en/latest/user/extract-text.html)
+- [pytesseract, the Python wrapper for Tesseract OCR](https://github.com/madmaze/pytesseract)

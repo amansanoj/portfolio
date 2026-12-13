@@ -39,6 +39,6 @@ export function JournalFooter({ home }: { home: boolean }) {
       <a href={'mailto:' + email}>{email}</a>
       <ContactLinks/>
     </div>}
-    <a href="#top">Back to Top <ArrowUp aria-hidden/></a>
+    <a href="#top">Back to top <ArrowUp aria-hidden/></a>
   </footer>;
 }

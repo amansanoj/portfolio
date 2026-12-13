@@ -1,21 +1,11 @@
 # Falak Academy
 
-A course platform built for teachers and students at my school to publish lessons, enroll in courses, and track completion. AbdulRahman Maniar and I built it around a single school community.
+Falak Academy was a Falak.me course platform originally built for students and teachers at my school. It gave the school a place to publish courses and track lesson progress.
 
-## Course Creation and Learning
+## Courses and progress
 
-Creators could organize a course into modules and lessons, then publish it for other members of the school. Students could self-enroll, work through the content at their own pace, and mark lessons complete.
+Courses were organized into sections and lessons. In the archived React and Supabase app, course administrators can publish lessons and manage enrollment. Students can join available courses, read the lessons and mark them complete.
 
-Course creators could see enrollment and completion records. Those records made it possible to run a structured learning initiative rather than distributing a collection of unrelated links.
+## The Git and GitHub pilot
 
-The application used Next.js and Supabase. The main product work was keeping the creation and enrollment flows understandable for people who weren’t administering an online-learning business.
-
-## The Git and GitHub Pilot
-
-The first course introduced Git and GitHub to students who were new to version control. It recorded **more than 60 completions**.
-
-That pilot exercised both sides of the platform: publishing a structured course and following it through to completion. Its practical subject also gave students a concrete reason to use the platform.
-
-## Project Period
-
-We developed Falak Academy from June to August 2024. The original portfolio write-up records the course creation, enrollment, and pilot results.
+I taught the introductory Git and GitHub course in 2025. The course received at least 60 registrations. A mid-course session was scheduled for August 18, and students had until September 5 to submit the final quiz. The course instructions asked students to submit the quiz before marking the course complete on Falak Academy.

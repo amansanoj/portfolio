@@ -25,9 +25,9 @@ bun run test:e2e
 
 ## Publishing
 
-Put articles in `posts/YYYY-MM-DD-post-slug/README.md` and case studies in `projects/project-slug/README.md`. Start each file with its title as a level-one Markdown heading. Keep inline media in the same folder and reference it by relative path. The folder names define the permanent URLs.
+Follow the [editorial guide](EDITORIAL.md) when writing or updating an entry. Put articles in `posts/YYYY-MM-DD-post-slug/README.md` and case studies in `projects/project-slug/README.md`. Start each file with its title as a level-one Markdown heading. Keep inline media in the same folder and reference it by relative path. The folder names define the permanent URLs.
 
-Projects can provide `category`, `order`, `kind`, `period`, `stack` and `links` in `project.json`. Use `Hardware`, `Web` or `Tools` for category. Uncategorized projects remain in All. The first paragraph introduces the project. Each resource link has a `label` and `url`. Put the primary action first. The homepage in `src/components/Home.tsx` features Macro Pad, Tether, NeonOS and Cardputer Now Playing. The Projects directory includes every published project.
+Projects can provide `category`, `order`, `kind`, `period`, `stack` and `links` in `project.json`. Use `Hardware`, `Web` or `Tools` for category. Uncategorized projects remain in All. The first paragraph introduces the project. Each resource link has a `label` and `url`. Put the primary action first. The homepage gallery is curated in `src/components/Orbit.tsx`. The Projects directory includes every published project.
 
 The GitHub Pages workflow syncs the published brand, checks TypeScript, runs the production build and build tests, and deploys pushes to `master`. It also runs on a schedule. Local development uses the vendored brand. The custom domain, verification file and canonical URLs are part of the deployed site.
 

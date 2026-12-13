@@ -1,8 +1,8 @@
 {
   "order": 8,
-  "directorySummary": "A URL-shortening API built with Bun, Hono and SQLite.",
+  "directorySummary": "A URL-shortening API with custom codes, expiry dates and redirect limits.",
   "category": "Web",
-  "kind": "Web API",
+  "kind": "URL-shortening API",
   "stack": [
     "TypeScript",
     "Bun",

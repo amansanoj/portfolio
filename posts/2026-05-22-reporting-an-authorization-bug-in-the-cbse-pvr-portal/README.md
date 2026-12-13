@@ -1,31 +1,17 @@
 # Reporting an Authorization Bug in the CBSE PVR Portal
 
-While checking my exam application status on the CBSE PVR portal, I looked at the background network requests and noticed that a request included a student roll number.
+While checking my exam application in the CBSE PVR portal, I found that my signed-in session could receive another student’s record. I stopped testing and reported it.
 
-The server required a logged-in session. It wasn’t checking whether that session was allowed to access the student record identified in the request.
+## The missing permission check
 
-I changed the identifier in a request and received another student’s personal data. I stopped testing and reported the issue. The vulnerability has since been fixed.
+The portal recognized my session, but the response included personal and exam information that my account wasn’t entitled to see. That’s an insecure direct object reference, or IDOR. An application that serves individual records needs to check the caller’s permission to access each record.
 
-## Authentication Wasn’t the Missing Check
+I saw information from one other student’s record. I didn’t establish how many records were accessible or whether anyone else had encountered the issue.
 
-This was an **insecure direct object reference**, or IDOR: a caller could choose an object identifier without the server enforcing the relevant access restriction.
+## Reporting the issue
 
-Being logged in answered one question: did the request come from an authenticated session? It didn’t answer the next one: was that session entitled to read this particular record?
+I reported the finding to CBSE’s IT Directorate, then sent it to CERT-In on May 20, 2026. CERT-In asked for a recording, registered the report and said it was working with the relevant authority.
 
-The response included personal and exam information.
+I later checked the same behavior and told CERT-In that the portal now refused the access I had reported.
 
-The request confirmed unauthorized access to another student’s record. The total number of accessible records and any prior exploitation were not established.
-
-## Reporting and Remediation
-
-I documented the finding and reported it to CBSE’s IT Directorate, then escalated it to CERT-In with a video proof of concept.
-
-Within 24 hours of the report, the service was temporarily taken down and the authorization logic was fixed.
-
-## The Test That Matters
-
-For a system handling per-user records, an authorization test needs more than a valid login and a successful response for the owner. It also needs another account that should be refused access to that object.
-
-The check belongs on the server, on every relevant request. Hiding an identifier in the interface or making it harder to guess doesn’t establish permission to access the record.
-
-[OWASP’s IDOR guidance](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html) describes this distinction and recommends looking up objects within the set a user is authorized to access. That was the boundary missing in this case.
+A useful authorization test for this kind of system checks both sides of the permission rule. The owner should be able to read their own record, and another signed-in account should be refused access. [OWASP’s guidance on object-level access checks](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html) describes how to restrict record lookups to the objects the caller is allowed to access.

@@ -1,38 +1,24 @@
 # Cardputer Now Playing
 
-An Apple Music display and playback controller for the M5Stack Cardputer-Adv. A macOS companion sends **track metadata and album art** to the device, and the physical keyboard sends playback commands back.
+Cardputer Now Playing puts track information, album art and playback controls on the M5Stack Cardputer-Adv. A Python companion on macOS reads the active player and sends updates to the device.
 
-![Cardputer Now Playing demonstration](demo.gif)
+![Now Playing screen with album art, track details, progress and keyboard shortcuts](demo.gif)
 
-## A Bridge to Apple Music
+## Connecting to the Mac
 
-The Python companion reads Apple Music through AppleScript. It also uses macOS’s built-in image tools to prepare artwork for the device.
-
-The physical Cardputer uses BLE, while the project also supports a Wi-Fi/WebSocket path for its browser dashboard and Wokwi simulator. The optional BLE connection on the Mac uses Bleak; the Wi-Fi bridge path can run with the Python standard library.
+The current companion reads Apple Music and Spotify using macOS scripting. The physical Cardputer can connect over Bluetooth Low Energy using Bleak on the Mac. The firmware also has a Wi-Fi mode, and the companion serves a local web dashboard and a WebSocket connection used by the Wokwi simulator.
 
 ```mermaid
 flowchart TB
-  accTitle: Bidirectional playback communication
-  accDescr: Apple Music and the macOS Python bridge communicate both ways. The bridge and Cardputer communicate both ways via BLE or Wi-Fi.
-  A["Apple Music"] support_music@<--> B["macOS Python bridge"] <--> C["BLE / Wi-Fi"] <--> D["Cardputer"]
+  accTitle: Playback information and controls
+  accDescr: The Mac companion reads metadata and sends commands to Apple Music or Spotify. Metadata and art go to the Cardputer, and its keyboard commands come back over Bluetooth or Wi-Fi.
+  A["Apple Music or Spotify"] support_music@<--> B["macOS Python companion"] <--> C["BLE or Wi-Fi"] <--> D["Cardputer-Adv"]
   class B,C,D core
   class A supporting
 ```
 
-The bridge supplies metadata and artwork, while the device remains responsible for drawing the interface and interpreting its keyboard input.
+## What the device handles
 
-## Rendering on a Small Display
+The companion converts artwork to 72 × 72 pixels in RGB565. The firmware can cache it on microSD, or use LittleFS when there’s no card. The display reserves two lines for the title and fixed positions for the artist and album.
 
-Artwork is converted to <b>72×72 RGB565 data</b> rather than sending a full desktop-sized image. The firmware caches it on microSD, or LittleFS when no card is available, so replaying an album doesn’t require fetching the same artwork again.
-
-The layout reserves two lines for the song title and fixed positions for artist and album. Keeping those regions stable avoids moving the rest of the interface when the title changes length.
-
-Updates target changed content rather than continuously redrawing the entire display. Playback state, track metadata, artwork, and progress can change at different rates.
-
-## Device Controls
-
-Space toggles play/pause. The four printed arrow keys provide track navigation and ten-second seeking. Holding G0 opens setup, with Wi-Fi credentials stored in NVS for the networked mode.
-
-There are separate PlatformIO targets for physical Cardputer-Adv hardware and the ESP32-S3 Wokwi setup. The simulator is useful for layout and bridge behavior, but it does not establish the reliability of the physical keyboard, radio link, or storage hardware.
-
-The companion requires a Mac running Apple Music. This is a remote display and controller; it doesn’t stream or decode the audio on the Cardputer.
+Space toggles playback. Up and Down switch tracks, and Left and Right seek by ten seconds. The keyboard sends those commands back to the Mac. Audio playback stays on the Mac.

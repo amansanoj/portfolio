@@ -1,0 +1,17 @@
+{
+  "order": 11,
+  "directorySummary": "A bilingual textile designer and simulated commission workflow inspired by Al Sadu.",
+  "category": "Web",
+  "kind": "Textile design demo",
+  "stack": [
+    "Python",
+    "Flask",
+    "SQLite"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/falakme/SaduStudio"
+    }
+  ]
+}

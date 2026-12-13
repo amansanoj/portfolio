@@ -30,7 +30,7 @@ test('dragging the active photo advances without following the link', async ({ p
 test('the gallery leads to the complete directory without a duplicate index', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.build-entry')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Explore projects' }).press('Enter');
+  await page.getByRole('link', { name: 'View projects' }).press('Enter');
   await expect(page).toHaveURL(/\/projects\/$/);
 });
 
@@ -80,7 +80,7 @@ test('gallery controls and social links remain available across breakpoints', as
   const hero = page.locator('.orbit');
   for (const width of [320, 375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const name of [/GitHub/i, /LinkedIn/i, /Explore projects/i]) {
+    for (const name of [/GitHub/i, /LinkedIn/i, /View projects/i]) {
       await expect(hero.getByRole('link', { name })).toBeVisible();
     }
     await hero.getByRole('button', { name: 'Next project' }).click();

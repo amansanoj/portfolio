@@ -95,7 +95,7 @@ export function GlobalSearch() {
         <input type="text" role="combobox" ref={input} aria-label="Search site" aria-expanded="true"
           aria-controls="site-results" aria-activedescendant={results[index] ? 'site-hit-' + index : undefined}
           aria-autocomplete="list" autoComplete="off" autoCapitalize="none" spellCheck={false}
-          placeholder="Search projects, articles, pages…" value={query}
+          placeholder="Search projects, posts and pages…" value={query}
           onChange={event => {
             setQuery(event.currentTarget.value);
             setIndex(0);
@@ -112,8 +112,8 @@ export function GlobalSearch() {
           }}/>
         <button type="button" aria-label="Close search" onClick={() => dialog.current?.close()}><X size={18}/></button>
       </div>
-      <div role="status">{failed ? 'Search unavailable. Reload the page to retry.'
-        : !engine ? 'Loading…' : !results.length ? 'No matches. Try a project name, topic or technology.'
+      <div role="status">{failed ? 'Search couldn’t load. Reload the page to try again.'
+        : !engine ? 'Loading search…' : !results.length ? 'No matches. Try a project name, topic or technology.'
         : !query.trim() ? 'Go to' : results.length + (results.length === 1 ? ' result' : ' results')}</div>
       <div role="listbox" id="site-results" aria-label="Search results">
         {results.map((item, i) => <a role="option" key={item.href} id={'site-hit-' + i} tabIndex={-1}

@@ -1,22 +1,27 @@
 {
   "order": 5,
-  "directorySummary": "Produce ordering and counter sales for a school farm.",
+  "directorySummary": "Advance orders and walk-up produce sales for a school farm.",
   "category": "Web",
-  "kind": "School Farm Marketplace",
+  "kind": "Ordering and point of sale",
   "completed": "2025-03",
   "period": "December 2024 - March 2025",
   "stack": [
-    "Next.js",
+    "React",
+    "Vite",
     "Supabase"
   ],
   "links": [
     {
-      "label": "Build Write-Up",
+      "label": "GardenX retrospective",
       "url": "/blog/2025-06-07-building-gardenx-for-a-school-farm/"
     },
     {
-      "label": "Gulf News Coverage",
+      "label": "Gulf News farm report",
       "url": "https://gulfnews.com/uae/dubai-school-grows-100000kg-of-fruits-and-vegetables-in-a-year-1.500153182"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/falakme/gardenx"
     }
   ]
 }

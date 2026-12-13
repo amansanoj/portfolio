@@ -1,31 +1,23 @@
 # Terminal Portfolio
 
-A **portfolio served over SSH**, with a terminal interface built in Go and content fetched from Notion. Visitors use their existing terminal rather than opening a website or installing a dedicated client.
+Terminal Portfolio is a version of my portfolio that runs in a terminal over SSH. It’s written in Go, with Wish handling the SSH session and Bubble Tea handling the keyboard-driven interface.
 
-## Serving the Interface
+## Browsing over SSH
 
-Wish accepts the SSH connection and hosts the Bubble Tea application. Bubble Tea handles interaction and application state, while Lip Gloss supplies the terminal layout and styles.
+The number keys switch between Home, About, Projects, Certifications, Contact and Status. Arrow keys move through items or scroll the current view. Enter shows the link for a selected item when there is one, and `q` closes the session. Lip Gloss handles terminal styling and layout.
 
 ```mermaid
 flowchart TB
-  accTitle: SSH server and content architecture
-  accDescr: The SSH client connects to the Wish server, which hosts the Bubble Tea model and terminal views. The Notion content store feeds the model.
+  accTitle: SSH session and content
+  accDescr: The SSH client connects to Wish. Bubble Tea handles input and draws the terminal views with project and certification records from the Notion content store.
   A["SSH client"] --> B["Wish server"] --> C["Bubble Tea model"] --> D["Terminal views"]
   E["Notion content store"] support_feed@--> C
   class A,B,C,D core
   class E supporting
 ```
 
-The server keeps an SSH host key separate from its content data. That key needs persistent storage across deployments so returning visitors can recognize the same server identity.
+## Where the content lives
 
-## Updating Content
+When configured with a Notion integration, the server periodically fetches the projects and certifications into a shared snapshot. The About and Contact views use content defined in Go.
 
-Projects and other portfolio records are stored in Notion and fetched through its API. A configurable refresh interval updates the content store without rebuilding the application for every text change.
-
-This separates content edits from interface changes: records can be updated in Notion, while layout and interaction changes still require a new application build.
-
-## Deployment and Limits
-
-The repository includes a Dockerfile and Fly.io configuration, with a persistent volume for the host key and a secret for the Notion API credential.
-
-The application depends on SSH access and the availability of its server. Content refresh also depends on the Notion integration and its permissions. The repository contains setup and deployment instructions.
+The SSH demo hostname listed in the repository doesn’t currently resolve in public DNS. The [local setup instructions](https://github.com/amansanoj/tui-portfolio#local-development) explain how to run a copy.

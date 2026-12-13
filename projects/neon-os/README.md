@@ -1,43 +1,25 @@
 # NeonOS
 
-An ESP32 bridge between Apple Home and a Bluetooth RGB light, with a small OLED display, local button controls, persistent settings, and a **signed firmware updater**.
+NeonOS uses an ESP32-WROOM-32 to control a compatible Bluetooth RGB light from Apple Home. An OLED shows the requested light settings and the board’s BOOT button provides local controls.
 
-## Bridging Wi-Fi and BLE
+## From Apple Home to the light
 
-HomeSpan exposes power, brightness, hue, and saturation to Apple Home over Wi-Fi. The ESP32 translates requested changes into BLE commands for a compatible RGB controller.
-
-The bridge caches service discovery and replays requested state after reconnecting. A BLE write acknowledgment confirms that a command was accepted, not that the physical light reached the requested state.
+HomeSpan presents power, brightness, hue and saturation to Apple Home over Wi-Fi. The ESP32 turns changes into Bluetooth Low Energy writes for controllers that expose service `FFF0` and writable characteristic `FFF3`. The display shows the requested settings because the firmware doesn’t read back the light’s physical state.
 
 ```mermaid
 flowchart TB
-  accTitle: Apple Home and BLE architecture
-  accDescr: Apple Home sends commands through HomeSpan to the requested light state. That state drives the BLE controller and feeds OLED and persistence.
-  A["Apple Home"] support_home@--> B["HomeSpan"] --> C["Requested light state"] support_ble@--> D["BLE controller"]
-  C support_display@--> E["OLED and persistence"]
+  accTitle: Apple Home and Bluetooth control
+  accDescr: Apple Home sends changes through HomeSpan. The requested state drives Bluetooth writes, the OLED display and saved settings.
+  A["Apple Home"] support_home@--> B["HomeSpan"] --> C["Requested light state"] support_ble@--> D["BLE light controller"]
+  C support_display@--> E["OLED and saved settings"]
   class B,C core
   class A,D,E supporting
 ```
 
-The hardware target is an ESP32-WROOM-32 with 4 MB of flash, an SSD1306 128×64 OLED, and the board’s BOOT button. Click patterns select and adjust settings; holding the button controls display sleep.
+The 128 × 64 SSD1306 display shows preset names or numeric RGB values. Light settings are saved to nonvolatile storage after changes settle. A sudden power cut can lose settings that haven’t been saved yet.
 
-## Reducing Unnecessary Work
+## Firmware updates
 
-The OLED updates only when its displayed state changes. I²C operations are time-bounded, and missing display hardware is treated as degraded operation rather than an automatic boot failure.
+The firmware implements a signed HTTPS updater. With a signing public key configured, it checks the release manifest, writes the image into the inactive application slot and verifies it before switching slots. The trial boot has health checks and can roll back. The source defaults to network updates disabled until a key is configured.
 
-Light-state writes are coalesced instead of committing every slider sample to flash. This reduces write frequency, with the tradeoff that a sudden power loss can discard recent changes.
-
-The main loop, BLE worker, and update worker have progress checks. Periodic diagnostics report heap and stack headroom to support device testing.
-
-## Signed Updates and Rollback
-
-The updater uses ESP-IDF’s HTTPS client and native OTA partition APIs, independently of HomeSpan OTA. It downloads into the <b>inactive application slot</b> and validates the signed metadata, image hash, target, version, and size before switching boot slots.
-
-A newly installed image enters trial validation. The boot-health protocol can reject an unhealthy trial and return to the previous image; failed releases are tracked to avoid repeatedly installing the same bad update.
-
-Signing keys stay outside the device and repository. Software signature verification does not enable hardware Secure Boot or flash encryption.
-
-## Validation Status
-
-The firmware builds and has native regression and fault tests. The security tests exercise the updater with real Mbed TLS and mocked HTTP, flash, and settings interfaces.
-
-Real-device OTA, power-loss recovery, runtime memory headroom, and prolonged operation still require the documented hardware acceptance checks. Network updates remain disabled until a signing public key is configured. The repository does not provision a production signing key or an approved release.
+This verifies updates in firmware. The documented configuration leaves hardware Secure Boot and flash encryption disabled. The [OTA guide](https://github.com/amansanoj/neon-os/blob/main/docs/OTA.md) lists the physical-device checks for recovery, power loss and updates under load.

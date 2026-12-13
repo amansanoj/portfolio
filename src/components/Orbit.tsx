@@ -17,9 +17,9 @@ export function Orbit({ projects }: { projects: Project[] }) {
   return <section className="orbit" aria-labelledby="name">
     <span className="orbit-light" aria-hidden="true" ref={light}/>
     <h1 id="name" aria-label="Aman Sanoj"><VariableProximity text="Aman Sanoj"/></h1>
-    <p>I write software and build things with electronics.</p>
+    <p>I build web apps, Mac tools and small electronics projects.</p>
     <div className="orbit-links">
-      <a href="/projects/">Explore projects <ArrowRight/></a>
+      <a href="/projects/">View projects <ArrowRight/></a>
       <a href="https://github.com/amansanoj" aria-label="GitHub"><GithubLogo weight="fill"/><span>GitHub</span></a>
       <a href="https://www.linkedin.com/in/amansanoj" aria-label="LinkedIn"><LinkedinLogo weight="fill"/><span>LinkedIn</span></a>
     </div>

@@ -13,7 +13,7 @@ test('project search, category, sort and view survive detail navigation', async 
   await page.getByRole('button', { name: 'Reset' }).press('Enter');
   await expect(search).toBeFocused();
   await expect(page).toHaveURL(/\/projects\/$/);
-  await expect(page.locator('main h2 a')).toHaveCount(9);
+  await expect(page.locator('main h2 a')).toHaveCount(projects.length);
 });
 
 test('article text search combines with year and resets on compact screens', async ({ page }) => {

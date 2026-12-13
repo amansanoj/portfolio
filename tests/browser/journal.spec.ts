@@ -25,8 +25,8 @@ test('adjacent project and article links follow collection order', async ({ page
   await expect(page.getByRole('link', { name: 'Previous project Macro Pad' })).toHaveAttribute('href', '/projects/macro-pad/');
 
   await page.goto('/blog/2026-11-09-the-emudhra-certificate-compromise-why-updating-your-browser-isnt-enough/');
-  await page.getByRole('link', { name: 'Older article A Daily Coding Routine with NeetCode' }).click();
-  await expect(page.locator('h1')).toHaveText('A Daily Coding Routine with NeetCode');
+  await page.getByRole('link', { name: 'Older post Recovering My iPhone After a Beta Update' }).click();
+  await expect(page.locator('h1')).toHaveText('Recovering My iPhone After a Beta Update');
 });
 
 test('project index responds to keyboard selection and preserves links in gallery view', async ({ page }) => {
@@ -69,8 +69,8 @@ test('search matches article titles, reports empty results and clears', async ({
   const search = page.getByRole('searchbox', { name: 'Search posts' });
   const titles = page.locator('main h2 a');
   const total = await titles.count();
-  await search.fill('  NEETCODE  ');
-  await expect(titles).toHaveText(['A Daily Coding Routine with NeetCode']);
+  await search.fill('  CLARITYAI  ');
+  await expect(titles).toHaveText(['Building ClarityAI at the USAII Hackathon']);
   await search.fill('no-match-99999');
   await expect(titles).toHaveCount(0);
   await expect(page.getByText(/No matching posts/)).toBeVisible();

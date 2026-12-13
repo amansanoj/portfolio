@@ -1,43 +1,25 @@
 # Macro Pad
 
-A four-switch Bluetooth controller and a native macOS app. The ESP32 reports button transitions; the Mac decides what each button does, including <b>assignments that change with the active application</b>.
+Macro Pad gives a Mac four physical buttons for shortcuts and other actions. An ESP32-WROOM-32 reads the mechanical switches and sends their state to a SwiftUI companion over Bluetooth Low Energy.
 
-## Keeping Assignments on the Mac
+## From switch to Mac
 
-The firmware handles GPIO input, debounce, and BLE notifications. It doesn’t store application paths or execute commands. Each packet identifies a key, its transition state, a protocol version, and a sequence number.
-
-That separation means changing an assignment doesn’t require flashing the board. The companion uses CoreBluetooth to receive events and dispatches actions through the Mac’s APIs.
+The firmware waits for each switch signal to settle before reporting a change. A five-byte notification carries the protocol version, message type, key number, press or release state, and sequence number. On connection, a separate set of notifications restores the pressed state in the app. A button held while connecting won’t run its assignment.
 
 ```mermaid
 flowchart TB
   accTitle: Switch event pipeline
-  accDescr: The switch passes through GPIO debounce and a BLE notification. CoreBluetooth receives the event, looks up the profile and dispatches the action.
-  A["Switch"] --> B["GPIO debounce"] --> C["BLE notification"] --> D["CoreBluetooth"] --> E["Profile lookup"] --> F["Action dispatcher"]
+  accDescr: The ESP32 debounces the switch and sends a Bluetooth notification. The Mac receives the press, resolves the profile and runs the assignment.
+  A["Switch"] --> B["GPIO debounce"] --> C["BLE notification"] --> D["CoreBluetooth"] --> E["Profile lookup"] --> F["Run assignment"]
   class A,B,C,D,E,F core
 ```
 
-The app can launch applications, send keyboard shortcuts, open HTTP(S) URLs, run Apple Shortcuts, or start a configured process. Profiles match applications by bundle identifier, so the same physical switch can have different assignments in different apps.
+## Profiles and actions
 
-## Handling Repeated and Reconnected Input
+Each switch has a default assignment. An app-specific profile can keep that assignment, replace it or disable the switch. The companion uses the foreground app’s bundle identifier to select the profile and keeps assignments on the Mac, so changing a button doesn’t require reflashing the ESP32.
 
-**Only a new key-down executes an assignment.** Key-up updates the displayed state, and duplicate or held-key events are suppressed.
+![VSCodium profile with a URL assigned to the first switch and the third switch disabled](profiles.png)
 
-After connecting, the firmware sends non-executing synchronization packets for all four keys. A button held during reconnection can appear pressed without unexpectedly launching its action.
+Buttons can launch applications, open URLs, send keyboard shortcuts, run Apple Shortcuts or run local shell commands. Sending keyboard shortcuts requires macOS Accessibility permission.
 
-Discovery filters by the BLE service UUID, and the app remembers the selected peripheral identifier. Reconnection uses bounded backoff rather than continuously retrying at full speed.
-
-## The macOS Interface
-
-The app lives in the menu bar, with a small status popover and a separate configuration window. Assignments are stored locally in versioned JSON using atomic writes. Simulation mode exercises the same event dispatcher without requiring the board to be connected.
-
-![Application-specific assignments for VSCodium](profiles.png)
-
-Keyboard shortcut actions require Accessibility permission. The recorder uses a temporary event tap while recording; system-reserved combinations are still subject to macOS restrictions.
-
-## Hardware and Validation
-
-The controller uses an ESP32-WROOM-32 and four switches connected to GPIO 13, 14, 33, and 32 with a shared ground. Internal pull-ups keep the wiring simple; no keyboard matrix is needed.
-
-Automated checks cover protocol validation, duplicate suppression, profile resolution, configuration migration, and action failures. BLE connectivity, reconnection, button input, and end-to-end macro execution have also been tested manually on physical hardware.
-
-The release app is ad-hoc signed rather than Developer ID signed and notarized. Profiles distinguish applications, not individual windows or browser tabs. First-pairing BLE Just Works also does not provide protection against an active device impersonator.
+The current companion targets macOS 27. The [installation guide](https://github.com/amansanoj/macro-pad#installation) cover Bluetooth permissions and the unnotarized distribution.

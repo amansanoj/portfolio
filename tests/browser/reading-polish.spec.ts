@@ -7,13 +7,13 @@ test('compact contents supports keyboard jumps, fragment history and resizing', 
   await page.goto(article + '#section-what-went-wrong');
   const contents = page.locator('.reading-toc');
   const current = contents.locator('[aria-current="location"]');
-  await expect(current).toHaveText('What Went Wrong', { ignoreCase: true });
+  await expect(current).toHaveText('What went wrong');
   await expect(contents.locator('ol')).toBeHidden();
   await contents.locator('summary').evaluate(summary => summary.scrollIntoView({ behavior: 'instant' }));
   await contents.locator('summary').press('Enter');
-  const next = contents.getByRole('link', { name: 'Updating the Connector' });
+  const next = contents.getByRole('link', { name: 'Updating the connector' });
   await next.press('Enter');
-  await expect(current).toHaveText('Updating the Connector');
+  await expect(current).toHaveText('Updating the connector');
   const aligned = (id: string) => expect.poll(() => page.locator(id).evaluate(heading =>
     Math.abs(heading.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop))
   )).toBeLessThan(1);
@@ -22,7 +22,7 @@ test('compact contents supports keyboard jumps, fragment history and resizing', 
   await expect(current).toHaveAttribute('href', '#section-what-went-wrong');
   await aligned('#section-what-went-wrong');
   await page.goForward();
-  await expect(current).toHaveText('Updating the Connector');
+  await expect(current).toHaveText('Updating the connector');
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(contents.locator('ol')).toBeVisible();
   await page.setViewportSize({ width: 768, height: 1024 });
