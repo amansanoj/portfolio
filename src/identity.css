@@ -13,7 +13,7 @@
   font: 500 12px/1.5 var(--font-body); border: 1px solid var(--border);
   padding: 1px 6px; border-radius: 5px; color: var(--muted-foreground);
 }
-.journal-header :is(button, a):hover, .copy-email:hover, .share-link button:hover { color: var(--secondary); }
+.journal-header :is(button, a):hover, .copy-email:hover, .share-link button:hover { color: var(--interaction); }
 @media (max-width: 620px) {
   .global-trigger kbd { display: none; }
   .site-shell > .journal-header { gap: 4px; flex-wrap: wrap; }
@@ -29,7 +29,7 @@
   display: flex; align-items: center; flex-wrap: wrap; gap: 0 clamp(14px,2vw,28px);
 }
 .journal-footer a { display: inline-flex; align-items: center; gap: .3em; text-decoration: none; min-height: 44px; }
-.journal-footer a:hover { text-decoration: underline; }
+.journal-footer a:hover { color: var(--interaction); text-decoration: underline; }
 .journal-footer svg, .copy-email svg, .share-link svg { color: var(--secondary); font-size: 1.15em; }
 .journal-footer .signature { white-space: nowrap; }
 .journal-footer .copy-email { font-size: inherit; }
@@ -55,7 +55,7 @@
   width: fit-content; max-width: 100%; color: var(--primary); text-decoration: none;
   font: 550 clamp(1.25rem,2.1vw,1.8rem)/1.3 var(--font-display);
 }
-.activity-repository:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.activity-repository:hover { color: var(--interaction); text-decoration: underline; text-decoration-thickness: 1px; }
 .latest-commit svg { vertical-align: .06em; font-size: .7em; color: var(--secondary); }
 .about-page .latest-commit .activity-subject {
   margin: 0; color: var(--muted-foreground); font-size: .95rem; line-height: 1.5;
@@ -94,7 +94,7 @@
 .post-body blockquote { margin-block: 1.6em; font: 500 1.13em/1.5 var(--font-display); }
 .post-body .journal-figure figcaption { max-width: 64ch; text-wrap: pretty; }
 .shell-command { color: var(--primary); font-weight: 650; }
-.shell-option { color: color-mix(in srgb, var(--secondary), var(--foreground) 20%); }
+.shell-option { color: var(--supporting-on-tint); }
 .shell-string { text-decoration: underline; text-decoration-color: var(--secondary); }
 .heading-anchor {
   display: inline-grid; place-items: center; vertical-align: middle; margin-left: .3em;
@@ -113,8 +113,8 @@
   display: block; color: var(--muted-foreground); padding: .52em 1em;
   border-radius: var(--radius);
 }
-.reading-toc a[aria-current] { background: var(--muted); color: var(--primary); font-weight: 550; }
-.reading-toc a:hover, .related-reading a:hover { text-decoration: underline; }
+.reading-toc a[aria-current] { background: var(--selection-surface); color: var(--interaction); font-weight: 550; }
+.reading-toc a:hover, .related-reading a:hover { color: var(--interaction); text-decoration: underline; }
 .related-reading h2 { font-size: 1.35rem; margin-bottom: .5em; letter-spacing: var(--title-space); }
 .related-reading a { font-size: 1rem; text-decoration: underline; }
 @media (min-width: 1050px) {
@@ -137,7 +137,7 @@
 
 .journal-header .home { min-height: 44px; line-height: 1.12; font-family: var(--font-display); }
 .journal-header nav a[aria-current] {
-  color: var(--primary);
+  color: var(--interaction);
   font-weight: 650;
 }
 .about-intro .about-lead { margin: 0; }
@@ -168,3 +168,20 @@
   .theme-toggle, .orbit-controls button { display: none; }
 }
 .article-author { display: inline-flex; align-items: center; min-height: 32px; color: var(--foreground); font-size: .9rem; }
+
+/* Keep small supporting text readable on tinted selection surfaces. */
+.project-register [data-selected=true] .metadata-link,
+.site-search [aria-selected=true] small { color: var(--supporting-on-tint); }
+
+.global-trigger, .theme-toggle { color: var(--primary); }
+.site-search-field > svg { color: var(--supporting-color); }
+
+.site-shell :is(.journal-link, .journal-code-tools button, .metadata-link, .collection-select select,
+  .collection-filter-button, .collection-status button, .orbit-controls a, .heading-anchor,
+  .article-author, .landing-socials a, .entry-navigation a, .orbit-links a:not(:first-child)):is(:hover, :focus-visible, :active),
+.site-search-field button:hover { color: var(--interaction); }
+
+:is(a,button):is(:hover,:focus-visible) > svg { color: inherit; }
+:is(.orbit-links, .not-found .links, .project-resources) a:first-child:is(:hover,:focus-visible) {
+  background: var(--interaction); color: var(--accent-foreground);
+}

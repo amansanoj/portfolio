@@ -12,21 +12,21 @@
   .project-register::before {
     content:""; position:absolute; inset:0 0 auto; z-index:-1; border-radius:var(--radius);
     height:var(--row-height,0); transform:translateY(var(--row-y,0));
-    background:var(--muted);
+    background:var(--selection-surface);
   }
 }
 .project-register .post-entry h2 a::after { content:""; position:absolute; inset:0 60px 0 0; }
-.project-register .post-entry h2 a:focus-visible::after { outline:2px solid var(--secondary); }
+.project-register .post-entry h2 a:focus-visible::after { outline:var(--focus); }
 .project-collection .project-register li h2 {
   font:600 clamp(1.35rem,2.1vw,1.9rem)/1.12 var(--font-display); margin:0;
 }
 .project-register button { display:grid; place-items:center; }
-.project-register button:is([aria-pressed=true],:hover) { color:var(--primary); }
+.project-register button:is([aria-pressed=true],:hover) { color:var(--interaction); }
 .project-collection .project-inspector-preview:has(.project-reveal) { border:0; }
 .project-inspector-preview > .project-reveal { padding:0; }
 .project-inspector-preview .project-reveal figure { margin-bottom:1.4rem; animation:none; }
 .project-reveal h3 a,.neighbor,.journal-page.case-study .journal-back { text-decoration:none; }
-.project-reveal h3 a:hover,.neighbor:hover,.case-study .journal-back:hover { color:var(--secondary); text-decoration:underline; }
+.project-reveal h3 a:hover,.neighbor:hover,.case-study .journal-back:hover { color:var(--interaction); text-decoration:underline; }
 .project-reveal:not(:has(figure)) h3 { font-size:clamp(2.5rem,5vw,5rem); }
 .compact-preview { display:none; }
 .project-collection .project-gallery { grid-template-columns:minmax(0,1fr); }
@@ -88,7 +88,7 @@
   .project-inspector-preview,.project-register .post-entry button { display:none; }
   .project-register li.post-entry { padding:1rem 0; background:none; grid-template-columns:minmax(0,1fr) 32%; }
   .project-register .post-entry h2 a::after { inset:0; z-index:1; }
-  .project-register li[data-selected=true] h2 a { color:var(--primary); }
+
   .compact-preview { display:contents; }
   .compact-preview figure { grid-area:1/2/3/3; overflow:hidden; border-radius:var(--radius); }
   .compact-preview p { grid-column:1/-1; margin:.55rem 0 0; line-height:1.5; }
@@ -109,7 +109,7 @@
 
 .product .journal-meta { text-wrap:balance; }
 .case-study .case-hero:focus-within,.project-collection figure:focus-within {
-  outline:2px solid var(--secondary); outline-offset:4px;
+  outline:var(--focus); outline-offset:4px;
 }
 .project-reveal > p:last-child { line-height:1.55; }
 .project-gallery .project-plate:not(:has(figure)) .project-plate-text { max-width:52rem; }

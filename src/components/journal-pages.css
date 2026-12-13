@@ -21,12 +21,12 @@
   min-height: 44px;
   border: 0;
   background: transparent;
-  color: var(--primary);
+  color: var(--supporting-on-tint);
   font: inherit;
   cursor: pointer;
 }
 .journal-code-tools [role="status"]:empty { display: none; }
-.journal-code-tools [role="status"] { color: var(--foreground); }
+.journal-code-tools [role="status"] { color: var(--interaction); }
 .post-body .journal-code pre { margin: 0; border: 0; border-radius: 0; }
 .journal-figure { margin: 2rem 0; }
 .journal-figure img { display: block; height: auto; max-width: 100%; }
@@ -44,10 +44,10 @@
 .project-gallery .project-plate { min-width: 0; }
 .project-plate figure, .article-index-entry figure, .case-hero, .article-frontispiece { overflow: hidden; border-radius: var(--media-radius); }
 .project-plate-text { padding-block: clamp(12px,1.4vw,20px) 0; }
-.journal-meta { margin: 0; color: var(--muted-foreground); font-size: .82rem; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.journal-meta { margin: 0; color: var(--supporting-color); font-size: .82rem; line-height: 1.55; font-variant-numeric: tabular-nums; }
 .journal-page .post-entry h2 { margin: .25em 0 .3em; line-height: 1.19; font-size: clamp(1.5rem,2.8vw,2.75rem); letter-spacing: var(--display-space); color: var(--primary); }
 .journal-page .post-entry h2 a { color: inherit; text-decoration: none; }
-.journal-page .post-entry h2 a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: 1px; }
+.journal-page .post-entry h2 a:is(:hover,:focus-visible) { color: var(--interaction); text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: 1px; }
 .journal-page .post-summary { max-width: 57ch; margin: .7em 0; color: var(--muted-foreground); font-size: clamp(.95rem,1.25vw,1.08rem); line-height: 1.55; }
 .project-plate-stack { margin: .9rem 0 0; font-size: .82rem; line-height: 1.5; color: var(--muted-foreground); }
 .article-index-entry {
@@ -83,7 +83,7 @@
 .journal-page .post-body .journal-figure { margin-block: 2rem; }
 .entry-navigation { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem; border-top: 1px solid var(--border); padding-top: clamp(20px,3vw,38px); margin-top: clamp(26px,4vw,56px); }
 .entry-navigation a { display: grid; align-content: start; gap: .4em; font: 500 clamp(1.1rem,2vw,1.6rem)/1.32 var(--font-display); color: var(--primary); text-decoration: none; }
-.entry-navigation a:is(:focus-visible,:hover) { text-decoration: underline; }
+.entry-navigation a:is(:focus-visible,:hover) { color: var(--interaction); text-decoration: underline; }
 .entry-navigation a span { font: 400 .8rem/1.4 var(--font-body); color: var(--muted-foreground); }
 @media (max-width: 650px) {
 
@@ -130,7 +130,7 @@
 .project-register { list-style: none; padding: 0; margin: 0; }
 .project-register li { display: grid; grid-template-columns: minmax(0,1fr) auto; padding: .85rem 0; align-items: baseline; border-top: 1px solid var(--border); }
 .project-register .post-entry h2 { font-size: clamp(1.4rem,2.5vw,2.7rem); margin: 0; grid-column: 1; }
-.project-register li[data-selected="true"] h2 a { color: var(--primary); }
+.project-register li[data-selected="true"] h2 a { color: var(--interaction); }
 .project-register .journal-meta { grid-column: 1; }
 .project-register button { grid-column: 2; grid-row: 1 / 3; font-size: .8rem; min-width: 44px; min-height: 44px; color: var(--muted-foreground); }
 .project-inspector-preview { position: sticky; top: 1.5rem; min-width: 0; }
@@ -162,7 +162,7 @@
   .collection-entry-link:is(:hover,:focus-visible) svg { transform: translate(12%,-12%); }
 }
 .article-index-entry figure img { border-radius: var(--media-radius); }
-.article-index-entry figure:focus-within { outline: 2px solid var(--secondary); outline-offset: 3px; }
+.article-index-entry figure:focus-within { outline: var(--focus); outline-offset: 3px; }
 .article-index-entry .image-view-trigger:focus-visible { outline: none; }
 .journal-back:hover { text-decoration: underline; }
 .journal-article .entry-navigation { max-width: 900px; margin-inline: auto; }
@@ -183,11 +183,11 @@
 
 .metadata-link {
   position: relative;
-  color: color-mix(in srgb, var(--primary) 72%, var(--muted-foreground));
+  color: var(--supporting-color);
   font-weight: 550; text-decoration: none; text-underline-offset: .2em;
 }
 .metadata-link:is(:hover, :focus-visible, :active) {
-  color: var(--foreground); text-decoration: underline;
+  color: var(--interaction); text-decoration: underline;
 }
 .project-register .metadata-link { z-index: 2; }
 .article-heading .entry-topics { margin-top: .7rem; }

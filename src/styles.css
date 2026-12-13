@@ -4,10 +4,24 @@
 @font-face { font-family: 'Geist'; src: url('/assets/fonts/Geist.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'Instrument Sans'; src: url('/assets/fonts/InstrumentSans.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
 
-:root { color-scheme: light; --supporting-color: var(--secondary); }
-:root.dark { color-scheme: dark; --supporting-color: var(--secondary); }
+/* Primary anchors headings and actions. Gold supports discovery.
+   Rose identifies interaction and emphasis across every route. */
+:root {
+  color-scheme: light;
+  --supporting-color: var(--secondary);
+  --supporting-on-tint: var(--secondary-800);
+  --interaction: var(--accent);
+  --selection-surface: var(--accent-50);
+  --highlight-color: var(--accent-200);
+}
+:root.dark {
+  color-scheme: dark;
+  --supporting-on-tint: var(--secondary);
+  --selection-surface: var(--accent-900);
+  --highlight-color: var(--accent-600);
+}
 * { box-sizing: border-box; }
-::selection { background-color: var(--secondary); color: var(--secondary-foreground); -webkit-text-fill-color: var(--secondary-foreground); text-shadow: none; }
+::selection { background-color: var(--interaction); color: var(--accent-foreground); -webkit-text-fill-color: var(--accent-foreground); text-shadow: none; }
 html { scroll-behavior: smooth; scroll-padding-top: 28px; }
 body {
   margin: 0;
@@ -19,10 +33,10 @@ body {
 }
 header, main, footer { max-width: 840px; padding: 0 32px; margin: auto; }
 a { color: var(--supporting-color); text-underline-offset: 4px; text-decoration-thickness: 1px; }
-a:hover { color: var(--accent); }
+a:hover { color: var(--interaction); }
 a:focus-visible, button:focus-visible { outline: var(--focus); outline-offset: 5px; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-top: 30px; padding-bottom: 30px; font-size: 14px; }
-.home { color: var(--foreground); text-decoration: none; font-weight: 600; }
+.home { color: var(--primary); text-decoration: none; font-weight: 600; }
 nav { display: flex; gap: 24px; }
 header a { color: var(--foreground); }
 nav a { text-decoration: none; }
@@ -55,7 +69,7 @@ footer { flex-wrap: wrap; align-items: center; }
    secondary marks content links; accent is reserved for interaction. */
 main h2 { color: var(--primary); }
 .links .icon, .theme-icon { color: var(--primary); }
-.links a:hover .icon, .home:hover, .theme-toggle:hover { color: var(--accent); }
+.links a:hover .icon, .home:hover, .theme-toggle:hover { color: var(--interaction); }
 
 @media (prefers-reduced-motion: no-preference) {
   a, .icon { transition: color 160ms ease; }
@@ -65,7 +79,7 @@ main h2 { color: var(--primary); }
 .home, nav a, footer > a { display: inline-block; }
 
 .post-date { color: var(--muted-foreground); font-size: 14px; }
-:is(.case-introduction,.post-body) { --highlight-color: var(--secondary-200); }
+
 .post-body { padding-bottom: 48px; overflow-wrap: anywhere; }
 .post-body h2, .post-body h3 { margin: 32px 0 14px; }
 .post-body img { max-width: 100%; height: auto; border-radius: var(--radius); }
@@ -94,7 +108,7 @@ nav { align-items: center; }
 .theme-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 8px; margin: -8px; border: 0; border-radius: var(--radius); background: transparent; color: var(--foreground); cursor: pointer; }
 .theme-toggle .theme-icon { color: inherit; }
 .theme-toggle .icon { width: 21px; height: 21px; }
-.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.theme-toggle:focus-visible { outline: var(--focus); outline-offset: 3px; }
 
 /* Reading and navigation refinements. */
 header nav > a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -103,7 +117,7 @@ header nav > a { display: inline-flex; align-items: center; min-height: 44px; }
 .post-summary { font-size: 15px; line-height: 1.65; margin: 10px 0 0; }
 .post-body { max-width: 68ch; margin: 0 auto; }
 .post-body li { margin: 8px 0; }
-.post-body pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.post-body pre:focus-visible { outline: var(--focus); outline-offset: 3px; }
 footer > a { min-height: 44px; display: inline-flex; align-items: center; }
 @media (max-width: 550px) {
   header { gap: 8px 16px; }
@@ -125,25 +139,25 @@ body:has(:focus-visible) .bottom-blur { opacity: 0; }
 @media (max-width: 550px) { .bottom-blur { height: 40px; } }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active), print { .bottom-blur { display: none; } }
 
-.reading-progress { position: fixed; inset: 0 0 auto; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; pointer-events: none; z-index: 9; }
+.reading-progress { position: fixed; inset: 0 0 auto; height: 2px; background: var(--interaction); transform: scaleX(0); transform-origin: left; pointer-events: none; z-index: 9; }
 @media print { .reading-progress { display: none; } }
 
 /* Keep the marker translucent so unchanged text stays readable in both themes. */
 /* Paths overflow visibly; the empty SVG viewport must not widen narrow pages. */
 :is(.case-introduction,.post-body) .rough-annotation { opacity: .85; width: 1px !important; height: 1px !important; }
 
-.dark :is(.case-introduction,.post-body) { --highlight-color: var(--secondary-500); }
+
 .dark :is(.case-introduction,.post-body) .rough-annotation { opacity: .6; }
 
 .image-view-trigger { display: block; border: 0; padding: 0; background: transparent; color: inherit; cursor: zoom-in; border-radius: var(--radius); max-width: 100%; }
 .image-view-trigger.is-cover { width: fit-content; max-width: 100%; margin: 0 auto 36px; }
 .image-view-trigger .post-cover { margin: 0; }
-.image-view-trigger:focus-visible, .image-viewer button:focus-visible, .viewer-viewport:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.image-view-trigger:focus-visible, .image-viewer button:focus-visible, .viewer-viewport:focus-visible { outline: var(--focus); outline-offset: 4px; }
 .image-viewer { width: min(1200px, 94vw); max-width: 94vw; max-height: 94dvh; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); color: var(--foreground); }
 .image-viewer::backdrop { background: var(--background); opacity: .9; }
 .viewer-toolbar { display: flex; justify-content: flex-end; gap: 12px; margin-bottom: 12px; }
 .image-viewer button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); color: var(--foreground); font: inherit; cursor: pointer; }
-.image-viewer button:hover { color: var(--accent); }
+.image-viewer button:hover { color: var(--interaction); }
 .viewer-viewport { display: grid; place-items: center; overflow: auto; max-height: 68dvh; overscroll-behavior: contain; }
 .viewer-viewport img { display: block; max-width: 100%; max-height: 68dvh; width: auto; height: auto; }
 .viewer-caption { font-size: 13px; margin: 12px 0 0; }
@@ -170,7 +184,7 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
 
 .viewer-lens-surface { width: fit-content; max-width: 100%; touch-action: none; }
 .viewer-lens-surface > div { border-radius: var(--radius); }
-.viewer-lens-surface > div:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.viewer-lens-surface > div:focus-visible { outline: var(--focus); outline-offset: -2px; }
 
 .project-resources { margin-top: 20px; }
 
@@ -219,7 +233,7 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
   --enter: 560ms;
   --spring-out: cubic-bezier(.2,1.32,.36,1);
   --ease-out: cubic-bezier(.22,.75,.22,1);
-  --focus: 2px solid var(--secondary);
+  --focus: 2px solid var(--interaction);
   --journal-gutter: clamp(1.125rem, 5.6vw, 6rem);
   --journal-reading: 66ch;
   --journal-section: clamp(3.5rem, 7vw, 7rem);
@@ -242,7 +256,7 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
 .journal-header nav { width: auto; flex-wrap: nowrap; gap: clamp(10px, 2vw, 30px); }
 
 .site-shell > .journal-footer { display: flex; gap: 1rem 2rem; align-items: center; border-top: 1px solid var(--border); padding-block: 20px 28px; font-size: 13px; }
-.journal-footer a { color: var(--foreground); text-decoration-thickness: 1px; }
+.journal-footer a { color: var(--supporting-color); text-decoration-thickness: 1px; }
 @media (max-width: 480px) {
   .site-shell > .journal-header { min-height: 60px; }
 

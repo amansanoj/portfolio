@@ -12,7 +12,7 @@ const logos=languages.map(([title,icon])=>{
  // Match the visual weight of wide wordmarks to the neighboring square icons.
  const ratio = bounds[2] / bounds[3];
  const height = ratio > 2 ? .74 : ratio > 1.25 ? .94 : 1;
- return {title,node:<svg viewBox={bounds.join(' ')} style={{width: `${ratio * height}em`, height: `${height}em`}} fill="currentColor" role="img" aria-label={title}><title>{title}</title><path d={icon.path}/></svg>,hoverColor:'var(--secondary)'};
+ return {title,node:<svg viewBox={bounds.join(' ')} style={{width: `${ratio * height}em`, height: `${height}em`}} fill="currentColor" role="img" aria-label={title}><title>{title}</title><path d={icon.path}/></svg>,hoverColor:'var(--interaction)'};
 });
 
 export function LanguageLoop() {

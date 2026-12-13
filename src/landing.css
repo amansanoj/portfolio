@@ -54,10 +54,10 @@ main:has(> .landing) {
   cursor: pointer;
 }
 .landing-languages button:is(:focus-visible,:hover) {
-  color: var(--secondary);
+  color: var(--interaction);
   background: color-mix(in srgb,var(--foreground) 9%,transparent);
 }
-.landing-languages button:focus-visible { outline: 2px solid var(--secondary); }
+.landing-languages button:focus-visible { outline: var(--focus); }
 .language-static {
   display: flex;
   width: 100%;
@@ -93,7 +93,7 @@ main:has(> .landing) {
   color: var(--foreground);
   letter-spacing: var(--title-space);
 }
-.journal-post-link:is(:hover,:focus-visible) h3 { color: var(--secondary); }
+.journal-post-link:is(:hover,:focus-visible) h3 { color: var(--interaction); }
 
 .journal-post-link {
   display: flex;
@@ -151,7 +151,7 @@ main:has(> .landing) {
   letter-spacing: -.018em;
 }
 .contact-email svg { width: .68em; height: .68em; color: var(--secondary); }
-.contact-email:hover { color: var(--secondary); }
+.contact-email:hover { color: var(--interaction); }
 .landing-socials { display: flex; grid-column: 2; gap: 1.5rem; margin-top: .65rem; }
 @media (prefers-reduced-motion: no-preference) {
   .journal-post-link h3 { transition: color var(--micro); }
