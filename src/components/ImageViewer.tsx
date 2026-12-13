@@ -1,18 +1,58 @@
 import { showModal } from '../lib/modal';
 import { createContext, useContext, useRef, useState, useEffect, type ImgHTMLAttributes, type ReactNode, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
-const DialogLens = lazy(() => import('./DialogLens').then(module => ({ default: module.DialogLens })));
+
+type ViewerImage = { src: string; alt: string };
+
+function PlainImage({ src, alt }: ViewerImage) {
+  return <img src={src} alt={alt}/>;
+}
+
+// Magnification is optional. Keep the original visible even if its chunk fails.
+const DialogLens = lazy(() => import('./DialogLens').then(
+  module => ({ default: module.DialogLens }),
+  () => ({ default: PlainImage }),
+));
+
+function ViewerContent({ image }: { image: ViewerImage }) {
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  useEffect(() => {
+    if (status !== 'loading') return;
+    const timer = window.setTimeout(() => setStatus('failed'), 30000);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  // Both the initial image and the enhanced lens can finish first.
+  return <div className="viewer-viewport" aria-busy={status === 'loading'}
+    onLoadCapture={() => setStatus('ready')} onErrorCapture={() => setStatus('failed')}>
+    {status === 'failed'
+      ? <div className="viewer-status">
+          <span role="alert">Couldn’t load this image.</span>
+          <button type="button" onClick={event => {
+            event.currentTarget.closest('dialog')?.querySelector<HTMLButtonElement>('.viewer-close')?.focus();
+            setStatus('loading');
+          }}>Retry</button>
+        </div>
+      : <>
+          {status === 'loading' && <div className="viewer-status" role="status">Loading image…</div>}
+          <Suspense fallback={<PlainImage {...image}/>}>
+            <DialogLens {...image}/>
+          </Suspense>
+        </>}
+  </div>;
+}
+
 const Context = createContext<(src:string,alt:string,opener:HTMLElement)=>void>(()=>{});
 export function useImageViewer(){return useContext(Context);}
 export function ImageViewerProvider({children}:{children:ReactNode}) {
-  const [image,setImage]=useState<{src:string;alt:string}|null>(null);
+  const [image,setImage]=useState<ViewerImage|null>(null);
   const dialog=useRef<HTMLDialogElement>(null),opener=useRef<HTMLElement|null>(null);
   useEffect(()=>{if(image && dialog.current) showModal(dialog.current);},[image]);
   const open=(src:string,alt:string,button:HTMLElement)=>{opener.current=button;setImage({src,alt});};
   const close=()=>{setImage(null);opener.current?.focus({preventScroll:true});};
   return <Context.Provider value={open}>{children}{image&&createPortal(<dialog ref={dialog} className="image-viewer" aria-label="Image viewer" onClose={close} onClick={event=>{if(event.target===event.currentTarget){const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.current?.close();}}}>
     <div className="viewer-toolbar"><button className="viewer-close" type="button" autoFocus onPointerUp={event=>{if(event.pointerType==='touch'){event.preventDefault();dialog.current?.close();}}} onClick={()=>dialog.current?.close()}>Close</button></div>
-    <div className="viewer-viewport"><Suspense fallback={<img src={image.src} alt={image.alt}/>}><DialogLens src={image.src} alt={image.alt}/></Suspense></div>
+    <ViewerContent image={image}/>
     <p className="viewer-caption">{image.alt}</p>
   </dialog>,document.body)}</Context.Provider>;
 }

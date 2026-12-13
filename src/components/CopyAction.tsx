@@ -22,10 +22,10 @@ function CopyAction({ kind }: { kind: 'email' | 'link' }) {
       setMessage('Copy manually');
       return;
     }
-    timer.current = window.setTimeout(() => setMessage(''), 4000);
+    timer.current = window.setTimeout(() => setMessage(''), 3000);
   }
   return <><button className={'copy-' + kind} type="button" onClick={copy} aria-label={label}>
-    <Icon aria-hidden/><span role="status">{message || label}</span>
+    <Icon aria-hidden/><span role="status" data-copied={message === 'Copied'}>{message || label}</span>
   </button>
     {manual && <input className="manual-copy" readOnly value={manual} aria-label={kind + ' to copy manually'}
       ref={field => { if (field) { field.focus(); field.select(); } }}

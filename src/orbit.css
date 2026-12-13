@@ -45,10 +45,10 @@
   text-wrap: balance;
 }
 .orbit-links,.orbit-controls,.orbit a,.orbit button { display: flex; align-items: center; justify-content: center }
-.orbit a { color: var(--foreground); gap: 8px; min-height: 44px }
+.orbit a { color: var(--foreground); gap: 8px; min-height: var(--control-height) }
 .orbit-links { gap: 26px; font: 500 15px var(--font-body) }
 .orbit-links svg { font-size: 21px }
-.orbit-links a:first-child { background: var(--primary); color: var(--primary-foreground); padding: 0 20px; border-radius: 10px; gap: 12px; min-height: 46px }
+.orbit-links a:first-child { background: var(--primary); color: var(--primary-foreground); padding: 0 20px; border-radius: var(--radius); gap: 12px; min-height: var(--control-height) }
 .orbit-links a:first-child svg { font-size: 17px }
 .orbit-gallery { margin: clamp(28px,5.1svh,64px) auto 0 }
 .orbit-track {
@@ -96,10 +96,11 @@
 .orbit-controls { gap: 8px; padding: 26px 0 clamp(24px,4svh,46px); font-size: 15px; font-weight: 520 }
 .orbit-controls span { width: 218px }
 .orbit-controls a svg { color: var(--secondary) }
-.orbit-controls button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid color-mix(in srgb,var(--foreground) 20%,transparent); font-size: 18px }
+.orbit-controls button { width: var(--control-height); height: var(--control-height); border-radius: 50%; border: 1px solid color-mix(in srgb,var(--foreground) 20%,transparent); font-size: 18px }
 .orbit-controls button:hover { background: var(--interaction); color: var(--accent-foreground) }
 .orbit :focus-visible { outline: var(--focus); outline-offset: 3px }
-.orbit-track:focus-visible { outline-offset: -2px }
+.orbit .orbit-track:focus-visible { outline: none }
+.orbit-track:focus-visible .orbit-active { outline: var(--focus); outline-offset: 4px }
 @media (prefers-reduced-motion:no-preference) {
   .orbit-track[data-onscreen] .orbit-slide { will-change: transform }
   .orbit-track[data-onscreen] .orbit-slide::after { will-change: opacity }
@@ -156,14 +157,14 @@
 }
 @media(max-width:900px) {
   .orbit { --frame: 46vw; }
-  .orbit-track { mask-image: linear-gradient(to right,transparent,#000 3%,#000 97%,transparent) }
+  .orbit-track:not(:focus-within) { mask-image: linear-gradient(to right,transparent,#000 3%,#000 97%,transparent) }
 }
 @media(max-width:700px) {
   .orbit { --frame: 75vw; padding-top: clamp(34px,6svh,70px) }
   .orbit h1 { font-size: 14.2vw }
   .orbit > p { max-width: 17em; margin: 16px auto 24px; font-size: clamp(18px,5vw,22px) }
   .orbit-links { gap: 10px }
-  .orbit-links a:not(:first-child) { width:44px; font-size:0; gap:0 }
+  .orbit-links a:not(:first-child) { width: var(--control-height); font-size:0; gap:0 }
   .orbit-links svg { font-size:24px }
   .orbit-controls { font-size:14px; gap:4px; padding-top:18px }
   .orbit-controls span { width:min(54vw,205px) }

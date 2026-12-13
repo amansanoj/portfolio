@@ -1,7 +1,7 @@
 import { posts, projects } from '../App';
 import { searchTerms } from './search-terms';
 
-export type Destination = { title: string; href: string; kind: string };
+export type Destination = { title: string; href: string; kind: string; summary?: string };
 
 // This module is imported on demand. Reuse the public entries the app already
 // holds, normalizing each once, without shipping another copy of the content.
@@ -17,9 +17,9 @@ const entries = [
   entry({ title: 'About', href: '/about/', kind: 'Page' }, 'Aman Sanoj contact email education GitHub'),
   entry({ title: 'Projects', href: '/projects/', kind: 'Page' }),
   entry({ title: 'Blog', href: '/blog/', kind: 'Page' }, 'writing articles posts'),
-  ...projects.map(p => entry({ title: p.title, href: '/projects/' + p.slug + '/', kind: 'Project' },
+  ...projects.map(p => entry({ title: p.title, summary: p.summary, href: '/projects/' + p.slug + '/', kind: 'Project' },
     [p.category, p.kind, ...p.stack].join(' '), p.summary + ' ' + p.content)),
-  ...posts.map(p => entry({ title: p.title, href: '/blog/' + p.slug + '/', kind: 'Article' },
+  ...posts.map(p => entry({ title: p.title, summary: p.summary, href: '/blog/' + p.slug + '/', kind: 'Article' },
     [p.topic, ...(p.tags ?? [])].join(' '), p.summary + ' ' + p.content)),
 ];
 

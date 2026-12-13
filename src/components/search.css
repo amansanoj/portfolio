@@ -1,24 +1,26 @@
 .site-search {
-  width: min(36rem, 94vw); max-width: 94vw; max-height: 80dvh;
+  width: min(36rem, 94vw); max-height: 80dvh;
   margin: min(12dvh, 7rem) auto auto; padding: 0;
-  background: var(--background); color: var(--foreground);
-  border: 1px solid var(--border); border-radius: var(--media-radius);
-  box-shadow: 0 20px 60px rgb(0 0 0 / .14); font: 1rem/1.4 var(--font-body);
+  font: 1rem/1.4 var(--font-body);
 }
 .site-search[open] { display: flex; flex-direction: column; }
-.site-search::backdrop { background: rgb(0 0 0 / .45); }
+.site-search .search-summary {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  margin-top: .2rem; font-size: var(--caption-size); font-weight: 400; color: var(--muted-foreground);
+}
+.site-search mark { color: var(--interaction); background: var(--match-surface); font-weight: 650; }
 .site-search-field {
   flex: none; display: flex; align-items: center; gap: .65rem; padding: .4rem .5rem .4rem 1rem;
   border-bottom: 1px solid var(--border);
 }
 .site-search-field:focus-within { border-color: var(--interaction); }
 .site-search-field input {
-  flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline: 0;
+  flex: 1; min-width: 0; height: var(--control-height); padding: 0; border: 0; outline: 0;
   background: transparent; color: inherit; font: inherit; appearance: none;
 }
 .site-search-field input::placeholder { color: var(--muted-foreground); }
 .site-search-field button {
-  display: grid; place-items: center; width: 44px; height: 44px;
+  display: grid; place-items: center; width: var(--control-height); height: var(--control-height);
   background: transparent; color: inherit; border: 0; cursor: pointer;
 }
 .site-search-field button:focus-visible { outline-offset: -4px; }
@@ -27,7 +29,7 @@
 .site-search [role=option] {
   display: flex; align-items: center; justify-content: space-between;
   gap: 1rem; min-height: 46px; border-radius: var(--radius); padding: .7rem .65rem;
-  color: var(--foreground); text-decoration: none; overflow-wrap: anywhere;
+  color: var(--primary); text-decoration: none; overflow-wrap: anywhere;
 }
 .site-search [role=option] small { flex: none; color: var(--supporting-color); font-size: .8rem; }
 .site-search [aria-selected=true] { background: var(--selection-surface); color: var(--interaction); font-weight: 600; }

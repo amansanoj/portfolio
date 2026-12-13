@@ -55,7 +55,7 @@ function CodeBlock({ children, language }: { children: ReactNode; language?: str
     <div className="journal-code-tools">
       <span>{language === 'text' ? 'Plain text' : language === 'bash' ? 'Bash' : language || 'Code'}</span>
       {ready && <button type="button" aria-label="Copy code" onClick={copy}>Copy</button>}
-      <span role="status">{message}</span>
+      <span role="status" data-copied={message === 'Copied'}>{message}</span>
     </div>
     <pre ref={code} tabIndex={0} aria-label="Code example">{children}</pre>
   </div>;
@@ -70,15 +70,30 @@ function headingText(node: Element): string {
 
 function TableOfContents({ sections }: { sections: Section[] }) {
   const [current, setCurrent] = useState('');
+  const disclosure = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
+    const rail = matchMedia('(min-width: 1050px)');
+    const setLayout = () => { disclosure.current!.open = rail.matches; };
+    setLayout();
+    rail.addEventListener('change', setLayout);
     const headings = sections.map(section => document.getElementById(section.id)!);
     let frame = 0;
     function update() {
       frame = 0;
-      // Near the end there may be too little space to scroll a heading to the top.
-      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-      const line = atEnd ? innerHeight : Math.max(96, innerHeight * .26);
-      const active = headings.filter(heading => heading.getBoundingClientRect().top <= line).pop();
+      // Match the browser's anchor alignment, allowing for fractional scroll offsets.
+      const root = document.documentElement;
+      const line = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + 2;
+      let active: HTMLElement | undefined;
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top > line) break;
+        active = heading;
+      }
+      // Several short sections may share the same final scroll position.
+      // Honour a clamped anchor there, otherwise finish on the last section.
+      if (scrollY + innerHeight >= root.scrollHeight - 2) {
+        const target = headings.find(heading => heading.matches(':target'));
+        active = target && target.getBoundingClientRect().top >= line - 4 ? target : headings.at(-1);
+      }
       setCurrent(active?.id ?? '');
     }
     function schedule() {
@@ -86,21 +101,23 @@ function TableOfContents({ sections }: { sections: Section[] }) {
     }
     const observer = new ResizeObserver(schedule);
     observer.observe(document.body);
-    addEventListener('resize', schedule);
-    addEventListener('scroll', schedule, { passive: true });
+    const events = ['resize', 'scroll', 'pageshow', 'hashchange'];
+    events.forEach(event => addEventListener(event, schedule, { passive: true }));
     update();
     return () => {
+      rail.removeEventListener('change', setLayout);
       observer.disconnect();
-      removeEventListener('resize', schedule);
-      removeEventListener('scroll', schedule);
+      events.forEach(event => removeEventListener(event, schedule));
       cancelAnimationFrame(frame);
     };
   }, [sections]);
   return <nav aria-label="On this page" className="reading-toc">
-    <span>On this page</span>
-    <ol>{sections.map(({ id, label }) => <li key={id}>
-      <a href={'#' + id} aria-current={id === current ? 'location' : undefined}>{label}</a>
-    </li>)}</ol>
+    <details ref={disclosure}>
+      <summary>On this page</summary>
+      <ol>{sections.map(({ id, label }) => <li key={id}>
+        <a href={'#' + id} aria-current={id === current ? 'location' : undefined}>{label}</a>
+      </li>)}</ol>
+    </details>
   </nav>;
 }
 

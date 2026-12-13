@@ -12,8 +12,8 @@ The bridge caches service discovery and replays requested state after reconnecti
 flowchart TB
   accTitle: Apple Home and BLE architecture
   accDescr: Apple Home sends commands through HomeSpan to the requested light state. That state drives the BLE controller and feeds OLED and persistence.
-  A["Apple Home"] --> B["HomeSpan"] --> C["Requested light state"] --> D["BLE controller"]
-  C --> E["OLED and persistence"]
+  A["Apple Home"] support_home@--> B["HomeSpan"] --> C["Requested light state"] support_ble@--> D["BLE controller"]
+  C support_display@--> E["OLED and persistence"]
   class B,C core
   class A,D,E supporting
 ```
@@ -30,7 +30,7 @@ The main loop, BLE worker, and update worker have progress checks. Periodic diag
 
 ## Signed Updates and Rollback
 
-The updater uses ESP-IDF’s HTTPS client and native OTA partition APIs, independently of HomeSpan OTA. It downloads into the **inactive application slot** and validates the signed metadata, image hash, target, version, and size before switching boot slots.
+The updater uses ESP-IDF’s HTTPS client and native OTA partition APIs, independently of HomeSpan OTA. It downloads into the <b>inactive application slot</b> and validates the signed metadata, image hash, target, version, and size before switching boot slots.
 
 A newly installed image enters trial validation. The boot-health protocol can reject an unhealthy trial and return to the previous image; failed releases are tracked to avoid repeatedly installing the same bad update.
 

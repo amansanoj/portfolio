@@ -51,9 +51,11 @@ Generated JSON, responsive media and prerendered pages live under ignored output
 
 ## Design and accessibility
 
+See the [design system](docs/design-system.md) for component roles, interaction states and responsive behavior.
+
 Colors, semantic roles, radius and typography come from `@amansanoj/brand`. The deployment script verifies the package archive before refreshing the vendored CSS and tokens. The web build serves licensed Instrument Sans and Geist locally in WOFF2 format. The source font files also support offline social image generation.
 
-Native links and form controls support browsing, project selection and reading before hydration. The theme switch follows the OS until a reader selects a preference. The magnifier is available inside the full-size image dialog, with touch and keyboard support. The site retains article highlights, reading progress, visible focus states and reduced-motion behavior.
+Native links and form controls support browsing, project selection and reading before hydration. The theme switch follows the OS until a reader selects a preference. The full-size image dialog supports touch and keyboard controls. Fine pointers and keyboards can use the optional magnifier. The site retains article highlights, reading progress, visible focus states and reduced-motion behavior.
 
 Component sources, design decisions and the React Bits catalog review are documented in [the design review](docs/portfolio-v3.md). Third-party licenses are kept in `public/assets/vendor/`.
 
@@ -129,8 +131,8 @@ by what each node does in the depicted system.
   exceptional or conditional behavior. Use this role where the node's
   behavior warrants it, regardless of its prominence.
 
-Ordinary connectors are solid blue, including standard calls to external
-services. For a corrective or conditional route, use Mermaid’s dotted arrow syntax
+Ordinary connectors are solid blue. For an auxiliary connection, use a unique
+edge ID such as `A support_storage@--> B` to match the supporting node in gold. For a corrective or conditional route, use Mermaid’s dotted arrow syntax
 `A -.-> C`. The portfolio renders dotted arrows as dashed rose connectors. Use neutral labels and structural elements. Describe
 the relationship in labels or accessible text so the meaning survives
 without color. The site's overall color proportions do not set quotas for

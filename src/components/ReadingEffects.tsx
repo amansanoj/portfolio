@@ -4,9 +4,20 @@ export function BottomBlur() {
   const [strength,setStrength]=useState(0);
   useEffect(()=>{
     const footer=document.querySelector('footer');if(!footer)return;
+    const cover = document.querySelector('.article-frontispiece, .case-hero');
+    const edge = document.querySelector<HTMLElement>('.bottom-blur');
     let frame=0;
     const update=()=>{
       frame=0;
+      if (edge && cover) {
+        const rect = cover.getBoundingClientRect();
+        const visible = rect.bottom > innerHeight && rect.top < innerHeight - edge.offsetHeight;
+        edge.style.setProperty('--cover-edge', visible ? 'visible' : 'hidden');
+        if (visible) {
+          edge.style.setProperty('--cover-left', rect.left + 'px');
+          edge.style.setProperty('--cover-right', (document.documentElement.clientWidth - rect.right) + 'px');
+        }
+      }
       const bounds=footer.getBoundingClientRect();
       const fadeDistance=Math.min(300,bounds.height+100);
       // Start clearing just before the footer enters and finish when it is

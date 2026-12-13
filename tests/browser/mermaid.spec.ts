@@ -23,6 +23,16 @@ test('all migrated diagrams render as readable static vector figures', async ({ 
       await expect(diagram.locator('pre, button')).toHaveCount(0);
       await expect(diagram.locator('.node.supporting')).toHaveCount(counts.supporting);
       await expect(diagram.locator('.node.corrective')).toHaveCount(counts.corrective);
+      const supportPaths = diagram.locator('.flowchart-link.supporting');
+      await expect(supportPaths).toHaveCount(counts.supporting);
+      if (counts.supporting) {
+        const stroke = await diagram.locator('.node.supporting rect').first().evaluate(el => getComputedStyle(el).stroke);
+        await expect(supportPaths.first()).toHaveCSS('stroke', stroke);
+      }
+      if (slug === 'tether') {
+        await expect(diagram.locator('.flowchart-link')).toHaveCount(5);
+        await expect(diagram.locator('.edgeLabel text')).toHaveText('No adjustment');
+      }
       const correctivePath = diagram.locator('.flowchart-link.edge-pattern-dotted');
       await expect(correctivePath).toHaveCount(counts.corrective);
       if (counts.corrective) await expect(correctivePath).toHaveCSS('stroke-dasharray', '4px, 3px');

@@ -35,6 +35,11 @@ async function render(source: string) {
       const result = await mermaid.render('diagram-' + key, source);
       const root = new DOMParser().parseFromString(result.svg, 'text/html').querySelector('svg');
       if (!root || !root.hasAttribute('viewBox')) throw new Error('Missing SVG bounds');
+      // Mermaid drops edge classes in SVG output. Keep the semantic role of
+      // support_*@ connectors before removing their generated IDs.
+      for (const edge of root.querySelectorAll('.flowchart-link')) {
+        if (edge.id.startsWith('diagram-' + key + '-support_')) edge.classList.add('supporting');
+      }
       // Keep only inert vector geometry and plain SVG labels. Discard embedded
       // styles, hyperlinks, images, HTML labels, scripts and event attributes.
       const elements = new Set('svg g defs marker path rect circle ellipse polygon polyline line text tspan title desc'.split(' '));

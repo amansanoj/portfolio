@@ -2,9 +2,19 @@ import { showModal } from '../lib/modal';
 import { MagnifyingGlass, X } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
+import { searchTerms } from '../lib/search-terms';
 import './search.css';
 
 type Engine = typeof import('../lib/site-search');
+
+function highlight(text: string, terms: string[]) {
+  const lower = text.toLowerCase();
+  const matches = terms.filter(term => lower.includes(term));
+  if (!matches.length) return text;
+  const escaped = matches.map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return text.split(new RegExp('(' + escaped.join('|') + ')', 'gi'))
+    .map((part, i) => i % 2 ? <mark key={i}>{part}</mark> : part);
+}
 
 export function GlobalSearch() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -19,6 +29,27 @@ export function GlobalSearch() {
   const [index, setIndex] = useState(0);
   const results = useMemo(() => engine?.search(query) ?? [], [engine, query]);
 
+  const terms = useMemo(() => [...new Set(searchTerms(query))].sort((a, b) => b.length - a.length), [query]);
+
+  useEffect(() => {
+    if (!visible || engine) return;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      if (active) setFailed(true);
+    }, 15000);
+    void import('../lib/site-search').then(module => {
+      if (!active) return;
+      setEngine(module);
+      setFailed(false);
+    }, () => {
+      if (active) setFailed(true);
+    }).finally(() => window.clearTimeout(timer));
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [visible, engine]);
+
   function open(from: HTMLElement | null) {
     if (document.querySelector('dialog[open]')) return;
     opener.current = from;
@@ -27,7 +58,6 @@ export function GlobalSearch() {
     if (dialog.current) showModal(dialog.current);
     input.current?.focus();
     setFailed(false);
-    void import('../lib/site-search').then(setEngine, () => setFailed(true));
   }
 
   useEffect(() => {
@@ -46,7 +76,7 @@ export function GlobalSearch() {
   }, []);
 
   return <>
-    <button type="button" ref={trigger} className="global-trigger" aria-label="Search site"
+    <button type="button" ref={trigger} className="global-trigger" aria-label="Search site, ⌘ K, Control K"
       style={mounted ? undefined : { visibility: 'hidden' }} aria-haspopup="dialog"
       title="Search site (Ctrl or ⌘ + K)" aria-keyshortcuts="Control+k Meta+k"
       onClick={() => open(trigger.current)}>
@@ -89,7 +119,10 @@ export function GlobalSearch() {
         {results.map((item, i) => <a role="option" key={item.href} id={'site-hit-' + i} tabIndex={-1}
           aria-selected={i === index} href={item.href} onClick={() => dialog.current?.close()}
           onPointerMove={event => { if (event.pointerType === 'mouse') setIndex(i); }}>
-          <span>{item.title}</span><small>{item.kind}</small>
+          <span>{highlight(item.title, terms)}
+            {item.summary && <span className="search-summary">{highlight(item.summary, terms)}</span>}
+          </span>
+          <small>{item.kind}</small>
         </a>)}
       </div>
     </dialog>, document.body)}

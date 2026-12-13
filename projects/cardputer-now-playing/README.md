@@ -14,7 +14,7 @@ The physical Cardputer uses BLE, while the project also supports a Wi-Fi/WebSock
 flowchart TB
   accTitle: Bidirectional playback communication
   accDescr: Apple Music and the macOS Python bridge communicate both ways. The bridge and Cardputer communicate both ways via BLE or Wi-Fi.
-  A["Apple Music"] <--> B["macOS Python bridge"] <--> C["BLE / Wi-Fi"] <--> D["Cardputer"]
+  A["Apple Music"] support_music@<--> B["macOS Python bridge"] <--> C["BLE / Wi-Fi"] <--> D["Cardputer"]
   class B,C,D core
   class A supporting
 ```
@@ -23,7 +23,7 @@ The bridge supplies metadata and artwork, while the device remains responsible f
 
 ## Rendering on a Small Display
 
-Artwork is converted to **72×72 RGB565 data** rather than sending a full desktop-sized image. The firmware caches it on microSD, or LittleFS when no card is available, so replaying an album doesn’t require fetching the same artwork again.
+Artwork is converted to <b>72×72 RGB565 data</b> rather than sending a full desktop-sized image. The firmware caches it on microSD, or LittleFS when no card is available, so replaying an album doesn’t require fetching the same artwork again.
 
 The layout reserves two lines for the song title and fixed positions for artist and album. Keeping those regions stable avoids moving the rest of the interface when the title changes length.
 

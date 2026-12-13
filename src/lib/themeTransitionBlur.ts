@@ -2,8 +2,8 @@
 // Give each existing layer a transition group that filters the moving snapshots.
 export function preserveTransitionBlur() {
   const edge = document.querySelector<HTMLElement>('.bottom-blur');
-  if (!edge || getComputedStyle(edge).display === 'none' || Number(getComputedStyle(edge).opacity) === 0) return () => {};
-  const height = edge.getBoundingClientRect().height;
+  if (!edge || getComputedStyle(edge).visibility === 'hidden' || getComputedStyle(edge).display === 'none' || Number(getComputedStyle(edge).opacity) === 0) return () => {};
+  const { height, left, width } = edge.getBoundingClientRect();
   const stylesheet = document.createElement('style');
   const restore: Array<() => void> = [];
   const rules: string[] = [];
@@ -18,7 +18,7 @@ export function preserveTransitionBlur() {
     restore.push(() => previous ? layer.style.setProperty('view-transition-name', previous) : layer.style.removeProperty('view-transition-name'));
     rules.push(`
       html[data-magicui-theme-vt="active"]::view-transition-group(${name}) {
-        position: fixed; inset: auto 0 0; width: 100%; height: ${height}px;
+        position: fixed; inset: auto auto 0 ${left}px; width: ${width}px; height: ${height}px;
         transform: none; animation: none; z-index: ${10 + index};
         backdrop-filter: ${filter}; -webkit-backdrop-filter: ${filter};
         mask-image: ${mask}; -webkit-mask-image: ${mask};

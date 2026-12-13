@@ -60,7 +60,7 @@ function Index({ projects }: { projects: Project[] }) {
   }, [selected]);
 
   function inspect(project: Project) {
-    if (matchMedia('(max-width: 720px)').matches) return;
+    if (matchMedia('(max-width: 839px)').matches) return;
     const ticket = ++request.current;
     select(project);
     if (project === preview || !project.media) return show(project);

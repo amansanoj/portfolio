@@ -3,7 +3,7 @@
 }
 .collection-masthead { margin-bottom: clamp(1rem, 2.5vw, 1.75rem); }
 .collection-toolbar {
-  --control-height: 46px;
+  --field-height: calc(var(--control-height) + 2px);
   display: flex; align-items: center; flex-wrap: wrap; gap: .4rem;
 }
 .collection-toolbar :is(button, select, input), .collection-status button {
@@ -12,7 +12,7 @@
 .collection-toolbar :is(button, select), .collection-status button { cursor: pointer; }
 .collection-toolbar > :is(.collection-search, .collection-select, .collection-views, .collection-filter-button),
 .collection-filter-panel .collection-select {
-  box-sizing: border-box; display: flex; align-items: center; min-width: 0; height: var(--control-height);
+  box-sizing: border-box; display: flex; align-items: center; min-width: 0; height: var(--field-height);
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--background);
 }
 .collection-search { flex: 1 1 13rem; padding-inline-start: .75rem; gap: .5rem; }
@@ -24,9 +24,9 @@
 }
 .collection-search input::-webkit-search-cancel-button { display: none; }
 .collection-search button, .collection-views button, .collection-status button {
-  background: transparent; border: 0; min-height: 44px; padding-inline: .65rem;
+  background: transparent; border: 0; min-height: var(--control-height); padding-inline: .65rem;
 }
-.collection-search button { min-width: 44px; display: grid; place-items: center; }
+.collection-search button { min-width: var(--control-height); display: grid; place-items: center; }
 .collection-select { position: relative; }
 .collection-select > span { font-size: .8rem; color: var(--muted-foreground); padding-inline-start: .65rem; }
 .collection-toolbar > .collection-select > span {
@@ -49,12 +49,12 @@
 .collection-views { position: relative; isolation: isolate; flex: none; }
 .collection-views::before {
   content: ""; position: absolute; z-index: -1; inset: 3px auto 3px 3px;
-  width: 38px; border-radius: calc(var(--radius) - 2px); background: var(--selection-surface);
+  width: calc(var(--control-height) - 6px); border-radius: calc(var(--radius) - 2px); background: var(--selection-surface);
   pointer-events: none;
 }
-.collection-views:has(button:last-child[aria-pressed=true])::before { transform: translateX(44px); }
+.collection-views:has(button:last-child[aria-pressed=true])::before { transform: translateX(var(--control-height)); }
 .collection-views button {
-  display: grid; place-items: center; width: 44px; padding: 0;
+  display: grid; place-items: center; width: var(--control-height); padding: 0;
   color: var(--muted-foreground); border-radius: inherit;
 }
 .collection-views button[aria-pressed=true] { color: var(--interaction); }
@@ -62,12 +62,12 @@
 .collection-search:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px; }
 .collection-search input:focus-visible { outline: none; }
 @media (hover: hover) {
-  .collection-toolbar :is(.collection-filter-button, .collection-select):hover { border-color: var(--muted-foreground); }
-  .collection-views button:hover { color: var(--interaction); }
+  .collection-toolbar :is(.collection-filter-button, .collection-select):hover { border-color: var(--interaction); }
+  .collection-toolbar button:hover, .collection-status button:hover { color: var(--interaction); }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Rubber Segment inspired the shared moving thumb. Equal-width cells need only CSS. */
-  .collection-views::before { transition: transform var(--standard) cubic-bezier(.22,.86,.29,1.12); }
+  .collection-views::before { transition: transform var(--standard) var(--ease-out); }
   .collection-views button svg { transition: scale var(--micro) var(--ease-out); }
   .collection-views button:active svg { scale: .88; }
 }
@@ -81,12 +81,12 @@
   width: min(20rem, calc(100% - 24px)); box-sizing: border-box; margin: 0;
   max-height: min(50dvh, var(--filter-room, 50dvh));
   padding: .65rem; border: 1px solid var(--border); border-radius: var(--radius);
-  color: var(--foreground); background: var(--background);
-  box-shadow: 0 12px 36px color-mix(in srgb, var(--foreground) 12%, transparent);
+  color: var(--popover-foreground); background: var(--popover);
+  box-shadow: var(--overlay-shadow);
 }
 .collection-filter-panel .collection-select { margin-top: .4rem; }
 .collection-filter-heading { display: flex; align-items: center; justify-content: space-between; padding-inline-start: .65rem; }
-.collection-filter-heading button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; background: transparent; }
+.collection-filter-heading button { display: grid; place-items: center; min-width: var(--control-height); min-height: var(--control-height); border: 0; background: transparent; }
 @media (max-width: 720px) {
   .collection-search { flex-basis: 100%; }
 }

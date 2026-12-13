@@ -4,15 +4,16 @@ A watch-party server that keeps participants on a shared playback timeline, with
 
 ## One Playback Clock
 
-Each room has an **authoritative server-side playback clock**. Participants send heartbeat messages containing their current playback position. The server compares those positions with the room clock and sends rate adjustments when drift exceeds the configured threshold.
+Each room has an <b>authoritative server-side playback clock</b>. Participants send heartbeat messages containing their current playback position. The server compares those positions with the room clock and sends rate adjustments when drift exceeds the configured threshold.
 
 The default implementation starts correcting drift beyond three seconds and returns the playback rate to normal once drift falls below half a second. Small corrections can converge through playback-rate changes rather than repeatedly jumping the video.
 
 ```mermaid
 flowchart TB
   accTitle: Playback synchronization
-  accDescr: The player heartbeat is compared with the server clock to estimate drift, adjust playback rate and send the next heartbeat.
+  accDescr: The server compares the player heartbeat with its clock to estimate drift. The next heartbeat follows with or without a playback rate adjustment.
   A["Player heartbeat"] --> B["Server clock comparison"] --> C["Drift estimate"] -.-> D["Rate adjustment"] --> E["Next heartbeat"]
+  C -->|No adjustment| E
   class A,B,C,E core
   class D corrective
 ```

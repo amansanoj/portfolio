@@ -1,6 +1,6 @@
 # Macro Pad
 
-A four-switch Bluetooth controller and a native macOS app. The ESP32 reports button transitions; the Mac decides what each button does, including **assignments that change with the active application**.
+A four-switch Bluetooth controller and a native macOS app. The ESP32 reports button transitions; the Mac decides what each button does, including <b>assignments that change with the active application</b>.
 
 ## Keeping Assignments on the Mac
 

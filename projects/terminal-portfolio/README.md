@@ -11,7 +11,7 @@ flowchart TB
   accTitle: SSH server and content architecture
   accDescr: The SSH client connects to the Wish server, which hosts the Bubble Tea model and terminal views. The Notion content store feeds the model.
   A["SSH client"] --> B["Wish server"] --> C["Bubble Tea model"] --> D["Terminal views"]
-  E["Notion content store"] --> C
+  E["Notion content store"] support_feed@--> C
   class A,B,C,D core
   class E supporting
 ```

@@ -13,7 +13,7 @@ main:has(> .landing) {
 .landing time {
   display: block;
   color: var(--muted-foreground);
-  font-size: .875rem;
+  font-size: var(--caption-size);
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
 }
@@ -24,7 +24,7 @@ main:has(> .landing) {
   display: inline-flex;
   align-items: center;
   gap: .55em;
-  min-height: 44px;
+  min-height: var(--control-height);
   color: var(--secondary);
   font-size: .9rem;
   font-weight: 550;
@@ -42,11 +42,11 @@ main:has(> .landing) {
 }
 .landing-languages .logoloop { min-width: 0; }
 .landing-languages button {
-  flex: 0 0 44px;
-  height: 44px;
+  flex: 0 0 var(--control-height);
+  height: var(--control-height);
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  background: var(--support-surface);
   border-radius: 50%;
   color: var(--foreground);
   font: inherit;
@@ -55,7 +55,7 @@ main:has(> .landing) {
 }
 .landing-languages button:is(:focus-visible,:hover) {
   color: var(--interaction);
-  background: color-mix(in srgb,var(--foreground) 9%,transparent);
+  background: var(--selection-surface);
 }
 .landing-languages button:focus-visible { outline: var(--focus); }
 .language-static {
@@ -166,7 +166,7 @@ main:has(> .landing) {
   .landing-writing .journal-section-heading { display: flex; }
   .landing-writing .journal-link { margin-top: 0; }
   .landing-background p { margin-top: 1rem; }
-  .contact-email { font-size: min(7.65vw,3.5rem); margin-top: .65rem; min-height: 44px; }
+  .contact-email { font-size: min(7.65vw,3.5rem); margin-top: .65rem; min-height: var(--control-height); }
 }
 @media (max-width: 700px) {
   .landing-languages { gap: .5rem; }
