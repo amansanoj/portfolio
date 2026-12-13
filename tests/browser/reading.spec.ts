@@ -72,3 +72,41 @@ test('sharing uses the page URL without fragments for both reading routes', asyn
     await expect(page.locator('body')).toHaveAttribute('data-copied', url);
   }
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`disclosure timeline keeps dates readable at narrow widths in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    for (const width of [320, 375, 390, 430, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/blog/2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal/');
+      await page.evaluate(() => document.fonts.ready);
+      const region = page.getByRole('region', { name: 'Article table' });
+      const table = region.getByRole('table');
+      await expect(table.getByRole('columnheader', { name: 'Date' })).toBeVisible();
+      await expect(table.locator('tbody tr')).toHaveCount(8);
+      const metrics = await region.evaluate(element => {
+        const cells = Array.from(element.querySelectorAll('tr > :first-child'));
+        const wordSplits = cells.flatMap(cell => {
+          const text = cell.firstChild;
+          if (!text || text.nodeType !== Node.TEXT_NODE) return [];
+          return Array.from((text.textContent || '').matchAll(/\S+/g), match => {
+            const range = document.createRange();
+            range.setStart(text, match.index!);
+            range.setEnd(text, match.index! + match[0].length);
+            return range.getClientRects().length > 1 ? match[0] : '';
+          }).filter(Boolean);
+        });
+        return {
+          wordSplits,
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          tableOverflow: element.scrollWidth - element.clientWidth,
+          columnWidth: cells[0].getBoundingClientRect().width,
+        };
+      });
+      expect(metrics.wordSplits).toEqual([]);
+      expect(metrics.overflow).toBeLessThanOrEqual(1);
+      expect(metrics.tableOverflow).toBeLessThanOrEqual(1);
+      expect(metrics.columnWidth).toBeGreaterThan(60);
+    }
+  });
+}

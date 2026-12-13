@@ -168,6 +168,11 @@ export function HtmlContent({ html, variant }: { html: string; variant: 'article
     if (node.name === 'figure' && node.attribs.class === 'technical-diagram') {
       return <TechnicalDiagram>{domToReact(node.children as DOMNode[], options)}</TechnicalDiagram>;
     }
+    if (node.name === 'table') {
+      return <div className="journal-table" tabIndex={0} role="region" aria-label="Article table">
+        <table {...attributesToProps(node.attribs)}>{domToReact(node.children as DOMNode[], options)}</table>
+      </div>;
+    }
     if (node.name === 'strong') return <Emphasis>{domToReact(node.children as DOMNode[], options)}</Emphasis>;
     if (node.name === 'h2' || node.name === 'h3') {
       const Heading = node.name;

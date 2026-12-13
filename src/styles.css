@@ -119,8 +119,15 @@ main h2 { color: var(--primary); }
 button:disabled { color: var(--muted-foreground); cursor: not-allowed; }
 .post-body p a:visited { color: var(--supporting-on-tint); }
 .post-body p a:is(:hover,:focus-visible) { color: var(--interaction); }
-.post-body table { display: block; overflow-x: auto; border-collapse: collapse; }
-.post-body th, .post-body td { padding: 8px 12px; border: 1px solid var(--border); }
+/* Preserve native table sizing and keep wide tables inside the reading column. */
+.journal-table { min-width: 0; max-width: 100%; overflow-x: auto; margin-block: 1.5em; }
+.journal-table:focus-visible { outline: var(--focus); outline-offset: -2px; }
+.journal-table table { width: 100%; border-collapse: collapse; table-layout: auto; overflow-wrap: normal; word-break: normal; }
+.journal-table :is(th, td) { padding: .55em .75em; border: 1px solid var(--border); vertical-align: top; overflow-wrap: normal; word-break: normal; }
+.journal-table tr > :first-child:nth-last-child(2) { min-width: 7ch; }
+@media (max-width: 550px) {
+  .journal-table :is(th, td) { padding: .45em .5em; }
+}
 @media (max-width: 550px) {
   header { flex-wrap: wrap; gap: 12px; }
   nav { flex-wrap: wrap; }
