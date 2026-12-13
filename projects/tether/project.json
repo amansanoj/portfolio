@@ -1,5 +1,6 @@
 {
   "order": 2,
+  "directorySummary": "A watch-party server with synchronized playback and chat.",
   "category": "Web",
   "kind": "Web Application",
   "stack": [

@@ -140,3 +140,52 @@ test('metadata links open the correct project and article filters', async ({ pag
   await expect(page.getByRole('button', { name: 'Remove topic filter' })).toBeVisible();
   await expect(page.locator('main h2 a')).toHaveCount(2);
 });
+
+for (const width of [320, 390, 768, 1920]) {
+  test(`collection controls share dimensions and alignment at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    for (const route of ['/projects/?sort=oldest', '/blog/']) {
+      await page.goto(route);
+      const controls = await page.locator('.collection-toolbar').evaluate(toolbar => {
+        const box = (selector: string) => toolbar.querySelector(selector)?.getBoundingClientRect();
+        const sort = box(':scope > .collection-select')!;
+        const filter = box(':scope > .collection-filter-button')!;
+        const views = box(':scope > .collection-views');
+        return {
+          heights: [box(':scope > .collection-search')!.height, sort.height, filter.height, views?.height ?? sort.height],
+          offsets: [Math.abs(sort.top - filter.top), Math.abs(sort.top - (views?.top ?? sort.top))],
+          select: getComputedStyle(toolbar.querySelector(':scope > .collection-select select')!).appearance,
+          overflow: document.documentElement.scrollWidth - innerWidth,
+        };
+      });
+      expect(controls.heights).toEqual([46, 46, 46, 46]);
+      expect(controls.offsets).toEqual([0, 0]);
+      expect(controls.select).toBe('none');
+      expect(controls.overflow).toBe(0);
+    }
+  });
+}
+
+test('touch layout controls switch views and stay immediate with reduced motion', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 760 }, hasTouch: true, reducedMotion: 'reduce' });
+  try {
+    await page.goto('/projects/');
+    const gallery = page.getByRole('button', { name: 'Gallery', exact: true });
+    await gallery.tap();
+    await expect(gallery).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/view=gallery/);
+    expect(await page.locator('.collection-views').evaluate(node =>
+      getComputedStyle(node, '::before').transitionDuration)).toBe('0s');
+    const filters = page.getByRole('button', { name: /^Filters/ });
+    await filters.tap();
+    const panel = page.locator('#project-filters');
+    await expect(panel).toBeVisible();
+    const bounds = await panel.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
+    await page.getByRole('button', { name: 'Close filters' }).tap();
+    await expect(panel).toBeHidden();
+  } finally {
+    await page.close();
+  }
+});

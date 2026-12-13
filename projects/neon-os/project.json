@@ -1,5 +1,6 @@
 {
   "order": 3,
+  "directorySummary": "An ESP32 bridge from Apple Home to a Bluetooth RGB light.",
   "category": "Hardware",
   "kind": "Embedded Systems",
   "stack": [

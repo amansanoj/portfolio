@@ -87,7 +87,7 @@ function Index({ projects }: { projects: Project[] }) {
           aria-pressed={project === selected} onClick={() => inspect(project)}><Eye aria-hidden size={21}/></button>
         <div className="compact-preview">
           <EntryThumbnail entry={project} sizes="30vw" compact/>
-          <p>{project.summary.match(/^.*?[.!?](?= |$)/)?.[0] ?? project.summary}</p>
+          <p>{project.directorySummary ?? project.summary.match(/^.*?[.!?](?= |$)/)?.[0] ?? project.summary}</p>
         </div>
       </li>)}
     </ul>
@@ -115,7 +115,7 @@ export function ProjectDirectory({ projects }: { projects: Project[] }) {
   const model = useCollection(projects, controls,
     (project, state) => (!state.get('category') || project.category === state.get('category')) &&
       (!state.get('tech') || project.stack.includes(state.get('tech')!)),
-    project => [project.summary, project.kind, project.category ?? '', project.period, ...project.stack],
+    project => [project.summary, project.directorySummary ?? '', project.kind, project.category ?? '', project.period, ...project.stack],
     (a, b, order) => compareDate(a.lastUpdated, b.lastUpdated, order));
   const { results } = model;
   const gallery = model.value(view) === 'gallery';

@@ -7,7 +7,7 @@ import seedDates from './project-dates.seed.json';
 import { projectRepository, refreshProjectDates, type ActivityCache } from './lib/project-dates';
 import { prepareAssets } from './lib/content-images';
 
-type ProjectMetadata = Partial<Pick<Project, 'category' | 'kind' | 'period' | 'completed' | 'lastUpdated' | 'order' | 'stack' | 'links'>>;
+type ProjectMetadata = Partial<Pick<Project, 'category' | 'kind' | 'period' | 'directorySummary' | 'completed' | 'lastUpdated' | 'order' | 'stack' | 'links'>>;
 
 async function readContent(folder: string) {
   const source = await readFile(path.join(folder,'README.md'),'utf8');
@@ -68,7 +68,7 @@ for(const entry of await directories('projects')) {
   let metadata: ProjectMetadata={};
   try { metadata=JSON.parse(await readFile(path.join(folder,'project.json'),'utf8')); }
   catch(error) { if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error; }
-  for(const key of ['kind','period'] as const)if(metadata[key]!==undefined&&typeof metadata[key]!=='string')throw new Error(`${slug}: ${key} must be text`);
+  for(const key of ['kind','period','directorySummary'] as const)if(metadata[key]!==undefined&&typeof metadata[key]!=='string')throw new Error(`${slug}: ${key} must be text`);
   if (metadata.category !== undefined && !projectCategories.includes(metadata.category)) {
     throw new Error(`${slug}: category must be one of ${projectCategories.join(', ')}`);
   }
@@ -78,7 +78,7 @@ for(const entry of await directories('projects')) {
   if(metadata.order!==undefined&&(!Number.isFinite(metadata.order)))throw new Error(`${slug}: order must be a number`);
   if(metadata.stack&&(!Array.isArray(metadata.stack)||metadata.stack.some(item=>typeof item!=='string')))throw new Error(`${slug}: stack must be an array of strings`);
   if(metadata.links&&(!Array.isArray(metadata.links)||metadata.links.some(link=>typeof link.label!=='string'||!link.label.trim()||typeof link.url!=='string'||! /^(https:\/\/|\/(?!\/))/.test(link.url))))throw new Error(`${slug}: links require a label and HTTPS or site-relative URL`);
-  projects.push({slug,lastUpdated:metadata.lastUpdated,completed:metadata.completed,category:metadata.category,...await readContent(folder),...await prepareAssets(folder,path.join('public/projects',slug)),kind:metadata.kind||'',period:metadata.period||'',stack:metadata.stack||[],links:metadata.links||[],order:metadata.order??1000});
+  projects.push({slug,directorySummary:metadata.directorySummary,lastUpdated:metadata.lastUpdated,completed:metadata.completed,category:metadata.category,...await readContent(folder),...await prepareAssets(folder,path.join('public/projects',slug)),kind:metadata.kind||'',period:metadata.period||'',stack:metadata.stack||[],links:metadata.links||[],order:metadata.order??1000});
 }
 projects.sort((a,b)=>a.order-b.order||a.title.localeCompare(b.title));
 const cachePath = '.cache/project-dates.json';

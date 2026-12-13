@@ -1,5 +1,6 @@
 {
   "order": 1,
+  "directorySummary": "A four-switch Bluetooth controller with a native macOS app.",
   "category": "Hardware",
   "kind": "macOS App & Firmware",
   "stack": [
