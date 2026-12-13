@@ -29,6 +29,10 @@ Copy email, link and code all announce “Copied” with a check and reset after
 - The original image loads independently of optional magnification. Show busy text until load, support retry on error or timeout, and restore focus on close. Search uses the latest input when its module arrives and announces loading, counts, no results or failure.
 - Micro transitions use the 190ms token for feedback and standard transitions use 320ms for changes of state with ease-out. Preserve the carousel spring and the in-head cross-document opt-in. Under reduced motion, provide immediate navigation and stable focus.
 
+## Cover artwork
+
+Use the [project and blog cover specification](../README.md#project-and-blog-covers) for new masters. The gallery geometry and shared cover component follow the same 4:3 format as the Sharp pipeline. Ordinary inline media and the original in the viewer keep their own proportions. Coverless entries use their existing text layout.
+
 ## Technical diagrams
 
 Use core nodes and solid primary connectors for normal execution. Use supporting nodes and explicit Mermaid edge IDs prefixed with `support_` for auxiliary relationships. The renderer maps these to a safe class before stripping generated IDs. Use corrective nodes and dashed accent edges for conditional intervention. Retain accessible titles, descriptions and the source fallback.

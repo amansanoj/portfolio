@@ -31,7 +31,7 @@ export function EntryNavigation({ entries, slug, section }: {
     {[entries[index - 1], entries[index + 1]].map((entry, direction) => entry && (
       <a key={entry.slug} className={project ? 'neighbor' : undefined} href={`/${section}/${entry.slug}/`}>
         {'kind' in entry && entry.media && <span aria-hidden style={projectTransition(entry)}>
-          <MediaPreview entry={entry} sizes="(max-width: 720px) 24vw, 150px"/>
+          <MediaPreview entry={entry} sizes="(max-width: 720px) 24vw, min(12vw, 150px)"/>
         </span>}
         {project ? <span><small>{labels[direction]}</small>{entry.title}</span>
           : <><span>{labels[direction]}</span>{entry.title}</>}

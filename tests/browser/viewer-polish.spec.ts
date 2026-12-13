@@ -1,19 +1,24 @@
 import { expect, test } from '@playwright/test';
+import projects from "../../src/generated/projects.json" with { type: "json" };
 
 test('the cover viewer explains a pending request and recovers from a failed original', async ({ page }) => {
   await page.goto('/projects/tether/');
   let release!: () => void;
   const pending = new Promise<void>(resolve => { release = resolve; });
-  await page.route('**/projects/tether/cover.jpg', async route => {
+  const originalFile = projects.find(project => project.slug === 'tether')!.media!.original;
+  const cover = '**/projects/tether/' + originalFile;
+  // Both the fallback image and the lazy magnifier can request the original.
+  await page.route(cover, async route => {
     await pending;
     await route.abort();
-  }, { times: 1 });
+  });
   const opener = page.getByRole('button', { name: /Enlarge image/ }).first();
   await opener.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('status')).toHaveText('Loading image…');
   release();
   await expect(dialog.getByRole('alert')).toBeVisible();
+  await page.unroute(cover);
   await dialog.getByRole('button', { name: 'Retry' }).click();
   await expect(dialog.locator('.viewer-viewport')).toHaveAttribute('aria-busy', 'false');
   const original = dialog.locator('img').first();

@@ -52,7 +52,7 @@
 .journal-page .post-summary { max-width: 57ch; margin: .7em 0; color: var(--muted-foreground); font-size: clamp(.95rem,1.25vw,1.08rem); line-height: 1.55; }
 .project-plate-stack { margin: .9rem 0 0; font-size: var(--caption-size); line-height: 1.5; color: var(--muted-foreground); }
 .article-index-entry {
-  display: grid; grid-template-columns: minmax(0,1fr) clamp(130px,18vw,200px);
+  display: grid; grid-template-columns: minmax(0,1fr) clamp(120px,16vw,180px);
   gap: clamp(.8rem,3vw,2.75rem); align-items: start;
   padding: clamp(.9rem,2vw,1.6rem) 0; border-top: 1px solid var(--border);
 }
@@ -72,6 +72,7 @@
 .post-byline span { padding-left: 1em; border-left: 1px solid var(--border); }
 .journal-back { display: inline-flex; align-items: center; gap: .5em; text-decoration: none; min-height: var(--control-height); font-size: .88rem; margin-bottom: 1rem; }
 .article-heading, .article-frontispiece { max-width: 900px; margin-inline: auto; }
+.article-frontispiece { max-width: 720px; }
 .article-heading h1 { text-wrap: balance; }
 .journal-page .article-frontispiece { margin: clamp(24px,3vw,42px) auto; }
 .journal-page .post-body { width: 100%; max-width: 68ch; margin-inline: auto; font-size: clamp(1.015rem,1.38vw,1.17rem); line-height: 1.78; }
@@ -91,7 +92,7 @@
   .entry-navigation { grid-template-columns: 1fr; }
   .journal-article.journal-page { padding-top: 1rem; }
   .journal-page .article-frontispiece { margin-block: 1rem; }
-  .article-frontispiece img { max-height: 24svh; object-fit: contain; }
+  .article-frontispiece { max-width: calc(30svh * var(--cover-ratio)); }
 }
 
 .about-page .about-intro {

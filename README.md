@@ -33,9 +33,9 @@ The GitHub Pages workflow syncs the published brand, checks TypeScript, runs the
 
 ## Project and blog covers
 
-Supply one finished `cover.jpg`, `cover.png` or `cover.webp` in the entry folder. Design at **2560 × 1440 (16:9), sRGB**, keeping important details at least 128 pixels from each edge. Align subjects, scale, shadows and backgrounds consistently across the collection. Leave outer corners square for CSS. The viewer opens the unchanged original.
+Place a **2560 × 1920 PNG (4:3, sRGB)** named `cover.png` in `projects/<slug>/` or `posts/<dated-slug>/`. Leave at least 128 pixels of internal safe padding on every edge and keep the outer corners square. The site applies its own corner radius. Replace an existing `cover.png` in place. For an entry using `cover.jpg`, `cover.webp` or a legacy `source` setting, adding `cover.png` selects the new file automatically. Update the optional description if the subject changes. The viewer opens the unchanged original.
 
-Sharp produces 16:9 WebP previews at 384, 768 and 1200 pixels wide and features at 640, 960 and 1440 pixels wide. Older proportions fit completely with transparent space where necessary. Only the 1200 × 630 sharing JPEG uses an opaque brand background to preserve the whole image. Inline Markdown media keeps its own aspect ratio.
+Sharp generates 4:3 WebPs with preview targets of 384, 768 and 1200 pixels wide and feature targets of 640, 960 and 1440 pixels wide. It caps and deduplicates candidates using the source dimensions, preserves the entire image and adds transparent space to derivative edges only when legacy proportions require it. Embedded media keeps its native ratio. The 1200 × 630 Open Graph JPEG contains the complete cover on an opaque brand background.
 
 Describe the image in an optional `media.json` file.
 

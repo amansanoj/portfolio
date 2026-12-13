@@ -2,7 +2,7 @@
 .site-shell > .journal-header { border: 0; min-height: clamp(64px, 9vh, 90px) }
 
 .orbit {
-  --frame: min(35vw, 59svh, 528px);
+  --frame: min(35vw, 49svh, 500px);
   --pitch: 88%;
   --light: 18%;
   text-align: center;
@@ -52,7 +52,7 @@
 .orbit-links a:first-child svg { font-size: 17px }
 .orbit-gallery { margin: clamp(28px,5.1svh,64px) auto 0 }
 .orbit-track {
-  position: relative; height: calc(var(--frame) * .5625); touch-action: pan-y pinch-zoom;
+  position: relative; height: calc(var(--frame) / var(--cover-ratio)); touch-action: pan-y pinch-zoom;
   width: 100vw; margin-inline: calc(50% - 50vw); user-select:none;
 }
 .orbit-slide {
@@ -155,11 +155,11 @@
   transform: scaleX(clamp(-1,calc(-1 * var(--slot)),1));
 }
 @media(max-width:900px) {
-  .orbit { --frame: 46vw; }
+  .orbit { --frame: min(46vw, 49svh); }
   .orbit-track:not(:focus-within) { mask-image: linear-gradient(to right,transparent,#000 3%,#000 97%,transparent) }
 }
 @media(max-width:700px) {
-  .orbit { --frame: 75vw; padding-top: clamp(34px,6svh,70px) }
+  .orbit { --frame: min(73vw, 49svh); padding-top: clamp(34px,6svh,70px) }
   .orbit h1 { font-size: 14.2vw }
   .orbit > p { max-width: 17em; margin: 16px auto 24px; font-size: clamp(18px,5vw,22px) }
   .orbit-links { gap: 10px }

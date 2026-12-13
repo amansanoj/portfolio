@@ -49,7 +49,7 @@ export function BlogDirectory({ posts }: { posts: Post[] }) {
       <ul className="article-index">
         {results.map((post, index) => <li key={post.slug} className="article-index-entry post-entry" data-illustrated={Boolean(post.media)}>
           <EntryThumbnail entry={post} eager={index === 0}
-            sizes="(max-width: 650px) 25vw, 200px"/>
+            sizes="(max-width: 650px) min(24vw, 105px), clamp(120px, 16vw, 180px)"/>
           <div className="article-index-text">
             <PostByline post={post}/>
             <EntryTitle href={`/blog/${post.slug}/`} title={post.title}/>
@@ -72,7 +72,7 @@ export function PostPage({ post, posts, HtmlContent }: { HtmlContent: typeof Ren
       <a className="article-author" rel="author" href="/about/">Aman Sanoj</a>
     </div>
     {post.media && <figure className="article-frontispiece">
-      <MediaPreview entry={post} variant="feature" eager enlarge sizes="(max-width: 1000px) 100vw, 900px"/>
+      <MediaPreview entry={post} variant="feature" eager enlarge sizes="(max-width: 650px) min(90vw, 40svh), min(90vw, 720px)"/>
     </figure>}
     <HtmlContent html={post.content} variant="article"/>
     <RelatedReading post={post} posts={posts}/>

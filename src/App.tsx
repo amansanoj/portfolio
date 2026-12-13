@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+import { coverWidth, coverHeight } from './lib/cover-format';
 import { longRead } from './lib/reading';
 import rawPosts from './generated/posts.json';
 import rawProjects from './generated/projects.json';
@@ -5,6 +7,8 @@ import type { Post, Project } from './types';
 import { JournalHeader, JournalFooter } from './components/JournalShell';
 import { ImageViewerProvider } from './components/ImageViewer';
 import { BottomBlur } from './components/ReadingEffects';
+
+const coverStyle = { '--cover-ratio': coverWidth / coverHeight } as CSSProperties;
 
 export const posts = rawPosts as Post[];
 export const projects = rawProjects as Project[];
@@ -60,7 +64,7 @@ export async function loadApp(path: string) {
     entry && longRead(entry.content) ? import('./components/ReadingProgress') : null,
   ]);
   return <ImageViewerProvider>
-    <div className="site-shell">
+    <div className="site-shell" style={coverStyle}>
       <a className="skip" href="#main">Skip to Content</a>
       <JournalHeader path={path}/>
       <main id="main">{content}</main>

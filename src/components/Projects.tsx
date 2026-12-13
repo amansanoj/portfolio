@@ -9,7 +9,7 @@ import { imageCandidates, MediaPreview, projectTransition } from './MediaPreview
 import { Collection, compareDate, facet, titleSort, useCollection, type CollectionControl } from './Collection';
 import './projects.css';
 
-const sizes = '(max-width: 720px) 92vw, (max-width: 1304px) 50vw, 654px';
+const sizes = '(max-width: 720px) 89vw, min(44vw, 600px)';
 const path = (project: Project) => `/projects/${project.slug}/`;
 
 function ProjectKind({ project }: { project: Project }) {
@@ -87,14 +87,14 @@ function Index({ projects }: { projects: Project[] }) {
         <button type="button" aria-controls="project-preview" aria-label={`Preview ${project.title}`}
           aria-pressed={project === selected} onClick={() => inspect(project)}><Eye aria-hidden size={21}/></button>
         <div className="compact-preview">
-          <EntryThumbnail entry={project} sizes="30vw" compact/>
+          <EntryThumbnail entry={project} sizes="min(28vw, 176px)" compact/>
           <p>{project.directorySummary ?? project.summary.match(/^.*?[.!?](?= |$)/)?.[0] ?? project.summary}</p>
         </div>
       </li>)}
     </ul>
     <div id="project-preview" className="project-inspector-preview">
       <div className="project-reveal" key={preview.slug}>
-        <EntryThumbnail entry={preview} sizes="(max-width: 720px) 30vw, (max-width: 1304px) 50vw, 654px"/>
+        <EntryThumbnail entry={preview} sizes="min(43vw, 588px)"/>
         <EntryMetadata><Technologies stack={preview.stack}/></EntryMetadata>
         <EntryTitle level={3} href={path(preview)} title={preview.title}/>
         <p>{preview.summary}</p>
@@ -153,7 +153,7 @@ export function ProjectPage({ project, projects, HtmlContent }: { HtmlContent: t
         </ul>}
       </div>
       {project.media && <figure className="case-hero" style={projectTransition(project)}>
-        <MediaPreview entry={project} variant="feature" enlarge eager sizes="(max-width: 959px) 92vw, (max-width: 1304px) 50vw, 654px" className="project-cover"/>
+        <MediaPreview entry={project} variant="feature" enlarge eager sizes="(max-width: 959px) 89vw, min(48vw, 612px)" className="project-cover"/>
       </figure>}
     </div>
     <HtmlContent html={body} variant="project"/>

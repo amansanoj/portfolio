@@ -126,6 +126,7 @@ button:disabled { color: var(--muted-foreground); cursor: not-allowed; }
   nav { flex-wrap: wrap; }
 }
 
+.entry-cover { aspect-ratio: var(--cover-ratio); object-fit: contain; }
 .post-cover { display: block; width: auto; max-width: 100%; max-height: min(70svh, 640px); object-fit: contain; height: auto; margin: 0 auto 36px; border-radius: var(--radius); }
 .post-cover-link { display: block; width: 100%; }
 

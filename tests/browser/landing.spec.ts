@@ -153,7 +153,7 @@ test('each centered photo and its controls fit, including after a full forward w
       const rect = await photo.boundingBox();
       if (!rect) throw new Error('Missing active image for ' + slug);
       expect(Math.abs(rect.x + rect.width / 2 - width / 2)).toBeLessThan(1);
-      expect(Math.abs(rect.height - rect.width * 9 / 16)).toBeLessThan(1);
+      expect(Math.abs(rect.height - rect.width * 3 / 4)).toBeLessThan(1);
       await track.press('ArrowRight');
     }
     await expect(track.locator('.orbit-active')).toHaveAttribute('href', '/projects/cardputer-now-playing/');

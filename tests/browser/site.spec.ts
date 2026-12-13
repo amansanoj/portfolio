@@ -154,7 +154,7 @@ test('native cursors remain in both themes with zoom-in only on image triggers',
  }
 });
 
-test('directories use responsive 16:9 previews only where original artwork exists', async ({ page }) => {
+test('directories use responsive 4:3 previews only where original artwork exists', async ({ page }) => {
   for (const path of ['/blog/', '/projects/']) {
     const requested: string[] = [];
     const observe = (request: Request) => requested.push(new URL(request.url()).pathname);
@@ -185,7 +185,7 @@ test('directories use responsive 16:9 previews only where original artwork exist
           const box = element.getBoundingClientRect();
           return [[element.naturalWidth, element.naturalHeight], [box.width, box.height]];
         });
-        for (const [w, h] of metrics) expect(Math.abs(h - w * 9 / 16)).toBeLessThanOrEqual(1);
+        for (const [w, h] of metrics) expect(Math.abs(h - w * 3 / 4)).toBeLessThanOrEqual(1);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
     }

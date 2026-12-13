@@ -42,7 +42,7 @@ export function Orbit({ projects }: { projects: Project[] }) {
         {slides.map((project, i) => {
           const half = Math.floor(count / 2);
           const offset = (i - index + half + count) % count - half;
-          const photo = <MediaPreview entry={project} variant="feature" sizes="(max-width: 700px) 75vw, (max-width: 900px) 46vw, (max-width: 1500px) 35vw, 540px" eager={!offset}/>;
+          const photo = <MediaPreview entry={project} variant="feature" sizes="(max-width: 700px) min(73vw, 49svh), (max-width: 900px) min(46vw, 49svh), min(35vw, 49svh, 500px)" eager={!offset}/>;
           return <div className="orbit-slide" key={project.slug} data-position={offset} inert={Math.abs(offset) > 1} onDragStart={e => e.preventDefault()}>
             <a href={`/projects/${project.slug}/`} tabIndex={offset ? -1 : 0}
               className={offset ? 'orbit-neighbor' : 'orbit-active'} style={projectTransition(project)}

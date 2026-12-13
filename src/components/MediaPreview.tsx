@@ -24,7 +24,7 @@ export function MediaPreview({ entry, sizes, variant = 'preview', className, eag
     srcSet: imageCandidates(base, entry.media[variant]),
     sizes, width, height,
     alt: entry.media.alt,
-    className,
+    className: ['entry-cover', className].filter(Boolean).join(' '),
     loading: eager ? 'eager' as const : 'lazy' as const,
     fetchPriority: eager ? 'high' as const : undefined,
     decoding: 'async' as const,

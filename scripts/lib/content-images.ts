@@ -1,6 +1,7 @@
 import { readdir, mkdir, cp, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { coverWidth, coverHeight } from '../../src/lib/cover-format';
 import tokens from '../../public/assets/vendor/brand-tokens.json';
 import type { EntryMedia, ResponsiveImage } from '../../src/types';
 
@@ -32,15 +33,20 @@ async function readMedia(folder: string): Promise<MediaMetadata> {
   return art;
 }
 
-async function variants(destination: string, basename: string, widths: number[], input: Buffer): Promise<ResponsiveImage> {
+async function variants(destination: string, basename: string, targets: number[], input: Buffer): Promise<ResponsiveImage> {
+  const { width, height } = await sharp(input).metadata();
+  // A landscape source fills by width and a portrait source fills by height.
+  const limit = Math.max(coverWidth, Math.floor(Math.max(width / coverWidth, height / coverHeight)) * coverWidth);
+  const widths = [...new Set(targets.map(target => Math.min(target, limit)))];
   const sources = await Promise.all(widths.map(async width => {
     const file = `${basename}-${width}.webp`;
-    // Legacy covers keep their proportions. A 16:9 master fills this canvas exactly.
-    await sharp(input).resize(width, width * 9 / 16, { fit: 'contain', background: 'transparent' })
+    await sharp(input).resize(width, width * coverHeight / coverWidth, {
+      fit: 'contain', withoutEnlargement: true, background: 'transparent',
+    })
       .webp({quality:84, effort:4}).toFile(path.join(destination,file));
     return { file, width };
   }));
-  return { width: widths[0], height: widths[0] * 9 / 16, sources };
+  return { width: widths[0], height: widths[0] * coverHeight / coverWidth, sources };
 }
 
 export async function prepareAssets(folder: string, destination: string) {
@@ -53,10 +59,10 @@ export async function prepareAssets(folder: string, destination: string) {
   }
 
   const art = await readMedia(folder);
-  const cover = ['cover.jpg','cover.png','cover.webp'].find(name => files.includes(name));
+  const cover = ['cover.png','cover.jpg','cover.webp'].find(name => files.includes(name));
   const source = cover ?? art.source;
   if (!source) return { cover, dimensions:null, media:null };
-  const input = await sharp(path.join(folder,source)).rotate().png().toBuffer();
+  const input = await sharp(path.join(folder,source)).rotate().toColourspace('srgb').png().toBuffer();
   const [preview, feature] = await Promise.all([
     variants(destination,'preview',previewWidths,input),
     variants(destination,'feature',featureWidths,input),
@@ -66,7 +72,7 @@ export async function prepareAssets(folder: string, destination: string) {
   await sharp(input).flatten({background}).resize(1200,630,{fit:'contain',background})
     .jpeg({quality:88}).toFile(path.join(destination,'og.jpg'));
   if (art.alternate) {
-    const alternate = await sharp(path.join(folder,art.alternate)).rotate().png().toBuffer();
+    const alternate = await sharp(path.join(folder,art.alternate)).rotate().toColourspace('srgb').png().toBuffer();
     await variants(destination,path.parse(art.alternate).name,featureWidths,alternate);
   }
 

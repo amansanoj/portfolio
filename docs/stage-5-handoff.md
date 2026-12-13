@@ -1,5 +1,8 @@
 # Stage 5 Editorial Handoff
 
+Use the [project and blog cover specification](../README.md#project-and-blog-covers) for the artwork pass. The asset filenames in the inventory record the current originals.
+
+
 Audit baseline: `origin/master` at `fcfce8d4f0dcc531aa1e013790796a5e37d4c8c2` (13 December 2026). This inventory describes the editorial source in `posts/` and `projects/`; the site generates public routes from these directory names. No public slug, canonical URL, or article prose was changed during this pass.
 
 ## Repository conventions

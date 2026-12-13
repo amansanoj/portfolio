@@ -27,10 +27,13 @@ test('responsive media is produced only for entries with source imagery',async()
     continue;
    }
    expect(item.media.alt.length).toBeGreaterThan(8);
-   for(const [variant,ratio,widths] of [['preview',16/9,[384,768,1200]],['feature',16/9,[640,960,1440]]] as const){
+   for(const [variant,ratio,widths] of [['preview',4/3,[384,768,1200]],['feature',4/3,[640,960,1440]]] as const){
     const media=item.media[variant];
-    expect(media.sources.map(source=>source.width)).toEqual([...widths]);
-    expect([media.width,media.height]).toEqual([widths[0],Math.round(widths[0]/ratio)]);
+    const original = (await sharp(`${directory}/${item.media.original}`).metadata()).autoOrient;
+    const limit = Math.max(4, Math.floor(Math.max(original.width, original.height * ratio) / 4) * 4);
+    const expected = [...new Set(widths.map(width => Math.min(width, limit)))];
+    expect(media.sources.map(source=>source.width)).toEqual(expected);
+    expect([media.width,media.height]).toEqual([expected[0],expected[0]/ratio]);
     for(const source of media.sources){
      const decoded=await sharp(`${directory}/${source.file}`).metadata();
      expect([decoded.format,decoded.width,decoded.height]).toEqual(['webp',source.width,Math.round(source.width/ratio)]);
@@ -260,3 +263,33 @@ test('Mermaid rendering strips active content, scopes repeated SVG IDs and falls
     await closeDiagramRenderer();
   }
 }, 30000);
+
+test('a compliant PNG takes precedence and fills every cover derivative', async () => {
+  const { prepareAssets } = await import('../scripts/lib/content-images');
+  const { mkdtemp, mkdir, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = await mkdtemp(join(tmpdir(), 'portfolio-4-by-3-'));
+  try {
+    const source = join(root, 'source'), output = join(root, 'output');
+    await mkdir(source);
+    const original = await sharp({
+      create: { width: 2560, height: 1920, channels: 3, background: '#acbad4' },
+    }).png().toBuffer();
+    await Bun.write(join(source, 'cover.png'), original);
+    await Bun.write(join(source, 'cover.jpg'), await sharp(original).jpeg().toBuffer());
+    const result = await prepareAssets(source, output);
+    expect(result.media!.original).toBe('cover.png');
+    expect(await readFile(join(output, 'cover.png'))).toEqual(original);
+    for (const variant of [result.media!.preview, result.media!.feature]) {
+      for (const { file, width } of variant.sources) {
+        const decoded = await sharp(join(output, file)).stats();
+        expect(decoded.isOpaque).toBe(true);
+        const { width: w, height: h } = await sharp(join(output, file)).metadata();
+        expect([w, h]).toEqual([width, width * 3 / 4]);
+      }
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

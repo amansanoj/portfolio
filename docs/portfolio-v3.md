@@ -6,7 +6,7 @@ Move over the name to shift the weight of Instrument Sans. Drag the hardware pho
 
 On the homepage, try the Macro Pad profile selector to inspect how the same switches map to different apps. In Projects, move through the index with Tab or a pointer to inspect each build, then switch to Gallery to compare them. About lets you step through the workbench. The blog retains a narrower reading measure.
 
-The first iteration used a static editorial opening and generated covers. The shipped version uses only supplied images. Sharp prepares responsive previews and wide features, keeps originals for zoom, and reuses the NeonOS photograph for shared social metadata. Eight entries with no image use a text layout. No cover artwork is synthesized.
+The first iteration used a static editorial opening and generated covers. The shipped version uses only supplied images. Sharp prepares responsive previews and features using the [shared cover specification](../README.md#project-and-blog-covers), keeps originals for zoom, and reuses the NeonOS photograph for shared social metadata. Eight entries with no image use a text layout. No cover artwork is synthesized.
 
 ## Interaction choices
 

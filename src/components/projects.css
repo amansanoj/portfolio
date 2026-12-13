@@ -3,7 +3,7 @@
   font:600 clamp(3rem,7vw,6.5rem)/1.04 var(--font-display);
   margin:0; letter-spacing:var(--display-space); text-wrap:balance;
 }
-.project-collection .project-inspector { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
+.project-collection .project-inspector { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .project-register li.post-entry {
   position:relative; align-items:center; padding:.45rem .9rem; border:0; border-radius:var(--radius);
 }
@@ -31,15 +31,15 @@
 .compact-preview { display:none; }
 .project-collection .project-gallery { grid-template-columns:minmax(0,1fr); }
 .project-gallery li.project-plate {
-  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
   align-items:center; gap:5vw;
 }
-.project-gallery li:nth-child(even) { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); }
+.project-gallery li:nth-child(even) { grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); }
 .project-gallery li:nth-child(even) figure { order:1; }
 .project-gallery li:not(:has(figure)) .project-plate-text { grid-column:1/-1; }
 .project-gallery .project-plate h2 { font-size:clamp(2rem,4vw,4rem); text-wrap:balance; }
 .product {
-  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);
   align-items:center; gap:2rem 4%; margin:1rem 0 clamp(2.5rem,6vw,5rem);
 }
 .product h1 { margin:.18em 0 .28em; font-size:clamp(3rem,5.7vw,5.4rem); overflow-wrap:anywhere; }
@@ -67,7 +67,7 @@
 .neighbor img { width:min(12vw,150px); height:auto; display:block; border-radius:var(--radius); }
 @media(min-width:960px) {
   .product[data-category=Hardware] .case-hero { grid-column:1; grid-row:1; }
-  .product[data-category=Hardware]:has(figure) { grid-template-columns:minmax(0,1.22fr) minmax(0,1fr); }
+  .product[data-category=Hardware]:has(figure) { grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); }
   .case-study .project-body {
     max-width:none; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,65ch); column-gap:7%;
     align-items:start; width:min(100%,1120px);
