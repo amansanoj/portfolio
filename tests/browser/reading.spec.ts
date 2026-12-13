@@ -24,9 +24,9 @@ test('a keyboard jump updates the reading position and survives reload', async (
 });
 
 test('a short post keeps stable links without a contents rail or progress bar', async ({ page }) => {
-  await page.goto('/blog/2026-07-11-transferring-files-to-an-iphone-with-vlc/');
-  await expect(page.locator('.reading-toc, .reading-progress, .related-reading')).toHaveCount(0);
-  await expect(page.locator('.post-body h2 .heading-anchor').first()).toHaveAttribute('href', '#section-what-the-transfer-measured');
+  await page.goto('/blog/2025-06-07-building-gardenx-for-a-school-farm/');
+  await expect(page.locator('.reading-toc, .reading-progress')).toHaveCount(0);
+  await expect(page.locator('.post-body h2 .heading-anchor').first()).toHaveAttribute('href', '#section-the-ordering-flow-we-expected');
 });
 
 test('related reading shares metadata and excludes adjacent articles', async ({ page }) => {
@@ -34,8 +34,10 @@ test('related reading shares metadata and excludes adjacent articles', async ({ 
   const related = page.getByRole('navigation', { name: 'Related reading' });
   await expect(related.getByRole('link')).toHaveCount(1);
   await expect(related.getByRole('link')).toHaveAttribute('href', '/blog/2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal/');
-  await page.goto('/blog/2026-07-19-recovering-my-iphone-after-a-beta-update/');
-  await expect(page.locator('.related-reading')).toHaveCount(0);
+  await page.goto('/blog/2025-06-07-building-gardenx-for-a-school-farm/');
+  const gardenRelated = page.getByRole('navigation', { name: 'Related reading' });
+  await expect(gardenRelated.getByRole('link')).toHaveCount(1);
+  await expect(gardenRelated.getByRole('link')).toHaveAttribute('href', '/blog/2026-07-02-building-clarityai/');
 });
 
 test.describe('Static code', () => {

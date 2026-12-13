@@ -4,7 +4,7 @@ test('code can be copied using the keyboard', async ({ browser }) => {
   const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
   try {
     const page = await context.newPage();
-    await page.goto('http://127.0.0.1:4173/blog/2026-07-11-transferring-files-to-an-iphone-with-vlc/');
+    await page.goto('http://127.0.0.1:4173/blog/2026-11-09-the-emudhra-certificate-compromise-why-updating-your-browser-isnt-enough/');
     const example = page.locator('.journal-code').first();
     const copy = example.getByRole('button', { name: 'Copy code' });
     await copy.focus();
@@ -25,8 +25,8 @@ test('adjacent project and article links follow collection order', async ({ page
   await expect(page.getByRole('link', { name: 'Previous project Macro Pad' })).toHaveAttribute('href', '/projects/macro-pad/');
 
   await page.goto('/blog/2026-11-09-the-emudhra-certificate-compromise-why-updating-your-browser-isnt-enough/');
-  await page.getByRole('link', { name: 'Older post Recovering My iPhone After a Beta Update' }).click();
-  await expect(page.locator('h1')).toHaveText('Recovering My iPhone After a Beta Update');
+  await page.getByRole('link', { name: 'Older post Building ClarityAI at the USAII Hackathon' }).click();
+  await expect(page.locator('h1')).toHaveText('Building ClarityAI at the USAII Hackathon');
 });
 
 test('project index responds to keyboard selection and preserves links in gallery view', async ({ page }) => {

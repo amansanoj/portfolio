@@ -15,8 +15,8 @@ test('global search ranks results, preserves collection filters and restores foc
   await expect(hits.first()).toHaveAttribute('href', '/projects/gardenx/');
   await input.fill('Cloudflare Tunnel');
   await expect(hits.first()).toContainText('eMudhra');
-  await input.fill('iPhone recovery');
-  await expect(hits.first()).toContainText('Recovering My iPhone');
+  await input.fill('CBSE PVR');
+  await expect(hits.first()).toContainText('Reporting an Authorization Bug');
   await input.fill('not-a-real-match');
   await expect(dialog.getByRole('status')).toContainText('No matches');
   await input.press('Escape');

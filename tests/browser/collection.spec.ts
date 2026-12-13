@@ -89,7 +89,7 @@ test('project facets compose with search and sort, and the explicit return resto
 
 test('blog popover works with keyboard and restores three facets through All Posts', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto('/blog/?topic=Devices&year=2026&tag=iPhone&sort=title-desc');
+  await page.goto('/blog/?topic=Security&year=2026&tag=Authorization&sort=title-desc');
   const trigger = page.getByRole('button', { name: /^Filters/ });
   await trigger.press('Enter');
   await expect(page.getByLabel('Tag', { exact: true })).toBeVisible();
@@ -103,7 +103,7 @@ test('blog popover works with keyboard and restores three facets through All Pos
   await expect(trigger).toBeFocused();
   await page.locator('main h2 a').first().click();
   await page.getByRole('link', { name: 'All Posts' }).click();
-  await expect(page.locator('main h2 a')).toHaveCount(2);
+  await expect(page.locator('main h2 a')).toHaveText(['Reporting an Authorization Bug in the CBSE PVR Portal']);
   await expect(page.getByRole('button', { name: 'Remove topic filter' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove tag filter' })).toBeVisible();
 });
@@ -122,7 +122,7 @@ test('invalid collection values fall back and reset removes the owned parameters
     await page.getByLabel('Sort').selectOption(order);
     await expect(page.locator('main h2 a')).toHaveText([...entries, ...undated].map(project => project.title));
   }
-  await page.goto('/blog/2026-07-11-transferring-files-to-an-iphone-with-vlc/');
+  await page.goto('/blog/2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal/');
   await expect(page.getByRole('link', { name: 'All Posts' })).toHaveAttribute('href', '/blog/');
 });
 
@@ -133,10 +133,10 @@ test('metadata links open the correct project and article filters', async ({ pag
   await page.locator('.project-register h2 a').filter({ hasText: 'Tether' }).click();
   await page.getByRole('link', { name: 'TypeScript', exact: true }).click();
   await expect(page).toHaveURL(/tech=TypeScript/);
-  await page.goto('/blog/2026-07-11-transferring-files-to-an-iphone-with-vlc/');
-  await page.getByRole('link', { name: 'iPhone', exact: true }).click();
+  await page.goto('/blog/2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal/');
+  await page.getByRole('link', { name: 'Authorization', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Remove tag filter' })).toBeVisible();
-  await page.getByRole('link', { name: 'Devices', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Security', exact: true }).first().click();
   await expect(page.getByRole('button', { name: 'Remove topic filter' })).toBeVisible();
   await expect(page.locator('main h2 a')).toHaveCount(2);
 });

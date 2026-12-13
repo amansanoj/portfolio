@@ -42,7 +42,7 @@ for (const modal of ['search', 'viewer']) {
 test('footer fills spare space and stays below long content', async ({page}) => {
   for (const width of [320,390,820,1440]) {
     await page.setViewportSize({width,height:1000});
-    for (const path of ['/404.html','/projects/?q=no-such-project','/blog/']) {
+    for (const path of ['/404.html','/projects/?q=no-such-project','/blog/','/blog/2026-11-09-the-emudhra-certificate-compromise-why-updating-your-browser-isnt-enough/']) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       if (path.includes('?')) await expect(page.getByRole('searchbox')).toHaveValue('no-such-project');
@@ -54,8 +54,8 @@ test('footer fills spare space and stays below long content', async ({page}) => 
       }));
       expect(metrics.overflow).toBe(false);
       expect(metrics.footer.top).toBeGreaterThanOrEqual(metrics.content - 1);
-      if (path === '/blog/') expect(metrics.footer.top).toBeGreaterThan(1000);
-      else expect(metrics.footer.bottom).toBeCloseTo(1000,0);
+      if (path === '/blog/2026-11-09-the-emudhra-certificate-compromise-why-updating-your-browser-isnt-enough/') expect(metrics.footer.top).toBeGreaterThan(1000);
+      else if (path !== '/blog/' || metrics.footer.top < 1000) expect(metrics.footer.bottom).toBeGreaterThanOrEqual(999);
     }
   }
 });

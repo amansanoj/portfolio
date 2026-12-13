@@ -5,6 +5,12 @@ import sharp from 'sharp';
 import posts from '../src/generated/posts.json';
 
 test('every Markdown post has a static, readable URL and sharing metadata',async()=>{
+ const directory=await readFile('dist/blog/index.html','utf8');
+ for(const slug of ['2026-07-11-transferring-files-to-an-iphone-with-vlc','2026-07-19-recovering-my-iphone-after-a-beta-update']){
+  expect(posts.some(post=>post.slug===slug)).toBe(false);
+  expect(directory).not.toContain(`href="/blog/${slug}/"`);
+  expect(await access(`dist/blog/${slug}/index.html`).then(()=>true,()=>false)).toBe(false);
+ }
  for(const post of posts){
   const html=await readFile(`dist/blog/${post.slug}/index.html`,'utf8');
   expect(html).toContain('<div class="post-body">');
