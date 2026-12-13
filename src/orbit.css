@@ -97,7 +97,6 @@
 .orbit-controls span { width: 218px }
 .orbit-controls a svg { color: var(--secondary) }
 .orbit-controls button { width: var(--control-height); height: var(--control-height); border-radius: 50%; border: 1px solid color-mix(in srgb,var(--foreground) 20%,transparent); font-size: 18px }
-.orbit-controls button:hover { background: var(--interaction); color: var(--accent-foreground) }
 .orbit :focus-visible { outline: var(--focus); outline-offset: 3px }
 .orbit .orbit-track:focus-visible { outline: none }
 .orbit-track:focus-visible .orbit-active { outline: var(--focus); outline-offset: 4px }

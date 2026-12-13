@@ -43,9 +43,9 @@
 .collection-toolbar > .collection-select { width: clamp(8.5rem, 15vw, 12rem); }
 .collection-filter-button { flex: none; gap: .38rem; padding: 0 .6rem; }
 .collection-filter-button span:last-child:not(.filter-label) { color: var(--interaction); }
-.collection-toolbar :is(.collection-filter-button, select) { color: var(--supporting-color); }
+.collection-toolbar :is(.collection-filter-button, select) { color: var(--highlight-secondary, var(--supporting-color)); }
 .collection-status .collection-chip { color: var(--interaction); }
-.collection-toolbar .collection-filter-button:has(+ :popover-open) { background: var(--selection-surface); color: var(--interaction); }
+.collection-toolbar .collection-filter-button:has(+ :popover-open) { background: var(--selection-surface); }
 .collection-views { position: relative; isolation: isolate; flex: none; }
 .collection-views::before {
   content: ""; position: absolute; z-index: -1; inset: 3px auto 3px 3px;
@@ -57,13 +57,13 @@
   display: grid; place-items: center; width: var(--control-height); padding: 0;
   color: var(--muted-foreground); border-radius: inherit;
 }
-.collection-views button[aria-pressed=true] { color: var(--interaction); }
+.collection-filter-button > svg, .collection-views button > svg { color: var(--highlight-icon, currentColor); }
 .collection-toolbar :is(button, select):focus-visible, .collection-status button:focus-visible,
 .collection-search:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px; }
 .collection-search input:focus-visible { outline: none; }
 @media (hover: hover) {
   .collection-toolbar :is(.collection-filter-button, .collection-select):hover { border-color: var(--interaction); }
-  .collection-toolbar button:hover, .collection-status button:hover { color: var(--interaction); }
+  .collection-toolbar button:hover, .collection-status button:hover { color: var(--highlight-secondary, var(--interaction)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Rubber Segment inspired the shared moving thumb. Equal-width cells need only CSS. */

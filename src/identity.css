@@ -116,7 +116,7 @@
   display: block; color: var(--muted-foreground); padding: .52em 1em;
   border-radius: var(--radius);
 }
-.reading-toc a[aria-current] { background: var(--selection-surface); color: var(--interaction); font-weight: 550; }
+.reading-toc a[aria-current] { background: var(--selection-surface); color: var(--highlight-primary); font-weight: 550; }
 .reading-toc a:hover, .related-reading a:hover { color: var(--interaction); text-decoration: underline; }
 .related-reading h2 { font-size: 1.35rem; margin-bottom: .5em; letter-spacing: var(--title-space); }
 .related-reading a { font-size: 1rem; text-decoration: underline; }
@@ -172,20 +172,19 @@
 }
 .article-author { display: inline-flex; align-items: center; min-height: 32px; color: var(--foreground); font-size: .9rem; }
 
-/* Keep small supporting text readable on tinted selection surfaces. */
-.site-search [aria-selected=true] small { color: var(--supporting-on-tint); }
-
 .global-trigger, .theme-toggle { color: var(--primary); }
 .site-search-field > svg { color: var(--supporting-color); }
 
-.site-shell :is(.journal-link, .journal-code-tools button, .metadata-link, .collection-select select,
+.site-shell :is(.journal-link, .journal-code-tools button, .collection-select select,
   .collection-filter-button, .collection-status button, .orbit-controls a, .heading-anchor,
   .article-author, .landing-socials a, .entry-navigation a, .orbit-links a:not(:first-child)):is(:hover, :focus-visible, :active),
-.site-search-field button:hover { color: var(--interaction); }
+.site-search-field button:hover { color: var(--highlight-secondary, var(--interaction)); }
 
-:is(a,button):is(:hover,:focus-visible) > svg { color: inherit; }
-:is(.orbit-links, .not-found .links, .project-resources) a:first-child:is(:hover,:focus-visible) {
+:is(a,button):is(:hover,:focus-visible,:active) > svg { color: var(--highlight-icon, inherit); }
+:is(.orbit-links, .not-found .links, .project-resources) a:first-child:is(:hover,:focus-visible),
+.orbit-controls button:hover {
   background: var(--interaction); color: var(--accent-foreground);
+  --highlight-icon: var(--accent-foreground);
 }
 
 [role=status][data-copied=true] { color: var(--primary); font-weight: 600; }

@@ -54,7 +54,7 @@ main:has(> .landing) {
   cursor: pointer;
 }
 .landing-languages button:is(:focus-visible,:hover) {
-  color: var(--interaction);
+  color: var(--highlight-icon);
   background: var(--selection-surface);
 }
 .landing-languages button:focus-visible { outline: var(--focus); }

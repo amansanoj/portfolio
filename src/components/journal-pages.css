@@ -45,8 +45,8 @@
 .project-gallery .project-plate { min-width: 0; }
 .project-plate figure, .article-index-entry figure, .case-hero, .article-frontispiece { overflow: hidden; border-radius: var(--media-radius); }
 .project-plate-text { padding-block: clamp(12px,1.4vw,20px) 0; }
-.journal-meta { margin: 0; color: var(--supporting-color); font-size: var(--caption-size); line-height: 1.55; font-variant-numeric: tabular-nums; }
-.journal-page .post-entry h2 { margin: .25em 0 .3em; line-height: 1.19; font-size: clamp(1.5rem,2.8vw,2.75rem); letter-spacing: var(--display-space); color: var(--primary); }
+.journal-meta { margin: 0; color: var(--highlight-secondary, var(--supporting-color)); font-size: var(--caption-size); line-height: 1.55; font-variant-numeric: tabular-nums; }
+.journal-page .post-entry h2 { margin: .25em 0 .3em; line-height: 1.19; font-size: clamp(1.5rem,2.8vw,2.75rem); letter-spacing: var(--display-space); color: var(--highlight-primary, var(--primary)); }
 .journal-page .post-entry h2 a { color: inherit; text-decoration: none; }
 .journal-page .post-entry h2 a:is(:hover,:focus-visible) { color: var(--interaction); text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: 1px; }
 .journal-page .post-summary { max-width: 57ch; margin: .7em 0; color: var(--muted-foreground); font-size: clamp(.95rem,1.25vw,1.08rem); line-height: 1.55; }
@@ -136,7 +136,7 @@
 .project-register .post-entry h2 { font-size: clamp(1.4rem,2.5vw,2.7rem); margin: 0; grid-column: 1; }
 
 .project-register .journal-meta { grid-column: 1; }
-.project-register button { grid-column: 2; grid-row: 1 / 3; font-size: .8rem; min-width: var(--control-height); min-height: var(--control-height); color: var(--muted-foreground); }
+.project-register button { grid-column: 2; grid-row: 1 / 3; font-size: .8rem; min-width: var(--control-height); min-height: var(--control-height); color: var(--highlight-icon, var(--muted-foreground)); }
 .project-inspector-preview { position: sticky; top: 1.5rem; min-width: 0; }
 .project-inspector-preview figure { overflow: hidden; border-radius: var(--media-radius); }
 .project-inspector-preview > div { padding: 1rem 0 0; }
@@ -185,11 +185,11 @@
 
 .metadata-link {
   position: relative;
-  color: var(--supporting-color);
+  color: var(--highlight-secondary, var(--supporting-color));
   font-weight: 550; text-decoration: none; text-underline-offset: .2em;
 }
 .metadata-link:is(:hover, :focus-visible, :active) {
-  color: var(--interaction); text-decoration: underline;
+  color: var(--highlight-secondary, var(--interaction)); text-decoration: underline;
 }
 .project-register .metadata-link { z-index: 2; }
 .article-heading .entry-topics { margin-top: .7rem; }

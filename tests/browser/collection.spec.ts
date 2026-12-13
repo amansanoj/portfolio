@@ -37,7 +37,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     const colors = [];
     for (const [route, selector] of [
-      ['/projects/', '.project-register .journal-meta'],
+      ['/projects/', '.project-register li[data-selected=false] .journal-meta'],
       ['/projects/tether/', '.identity .journal-meta'],
       ['/blog/', '.post-byline'],
     ]) {

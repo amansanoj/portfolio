@@ -9,9 +9,11 @@ The approximate 60/30/10 balance applies to deliberate chromatic emphasis. Readi
 | Role | Earlier use | Current rule |
 | --- | --- | --- |
 | Primary | Headings, calls to action, core nodes | Use primary on the background for hierarchy, repositories, result titles and confirmation. Pair solid actions with primary foreground. Use primary 50 / 900 for inline code, retry and core nodes. |
-| Secondary | Links, dates and isolated icons | Keep supporting links and metadata gold. Use secondary 50 / 900 for technical headers, the technology pause control and supporting nodes. Use secondary 800 / base secondary on tints. Supporting edges use secondary 600. |
+| Secondary | Links, dates and isolated icons | Keep supporting links and metadata gold. Use secondary 50 / 900 for technical headers, the technology pause control and supporting nodes. Use secondary 800 / base secondary on gold tints. Supporting edges use secondary 600. |
 | Accent | Active controls, all strong text, first project even without a preview | Use interaction for focus, hover, active navigation, progress, selected controls and important emphasis. Selection uses 50 / 900. Matches use 100 / 800. Solid selections use accent foreground. |
 | Neutral | Separate modal backgrounds and backdrops | Both dialogs use popover and popover foreground, one backdrop, media radius and overlay shadow. Use muted foreground for summaries, captions and disabled controls. Retain labels, native disabled behavior and a non-color indicator. |
+
+On an accent tint, use `--highlight-primary` for titles, `--highlight-secondary` for supporting text and `--highlight-icon` for interactive icons. The shared surface rules resolve these to accent, standard foreground and accent respectively. Keep neutral text on its existing neutral token, including muted summaries. Give the role variables their usual semantic colors as fallbacks so they return automatically when the tint clears. Use accent foreground on solid accent fills. Native select menus use the operating system's selection colors. Navigation links with only an underline or focus outline retain their existing treatment.
 
 Underline inline links. Visited prose links may use the deeper supporting ink. Keep navigation colors stable across visits. Hover and keyboard focus use interaction ink. Maintain a 2px outline with room to draw, inset where scroll containers clip it. Focus on the carousel group rings the current photo. Disable the edge mask while focus is inside.
 

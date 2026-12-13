@@ -29,6 +29,26 @@
   --selection-surface: var(--accent-900);
   --highlight-color: var(--accent-600);
 }
+/* Foreground roles inherit from the surface that owns the tint. */
+:where(
+  .site-search [aria-selected=true],
+  .reading-toc a[aria-current],
+  .collection-filter-button:has(+ :popover-open),
+  .collection-views button[aria-pressed=true],
+  .landing-languages button:is(:hover,:focus-visible),
+  :is(.image-viewer,.site-search-field) button:is(:hover,:focus-visible)
+) {
+  --highlight-primary: var(--interaction);
+  --highlight-secondary: var(--foreground);
+  --highlight-icon: var(--interaction);
+}
+@media (min-width: 840px) {
+  :where(.project-register [data-selected=true]) {
+    --highlight-primary: var(--interaction);
+    --highlight-secondary: var(--foreground);
+    --highlight-icon: var(--interaction);
+  }
+}
 * { box-sizing: border-box; }
 ::selection { background-color: var(--interaction); color: var(--accent-foreground); -webkit-text-fill-color: var(--accent-foreground); text-shadow: none; }
 html { scroll-behavior: smooth; scroll-padding-top: 28px; }
@@ -179,7 +199,7 @@ dialog:is(.image-viewer,.site-search)::backdrop { background: color-mix(in srgb,
 .image-viewer .viewer-status button { color: var(--primary); background: var(--primary-surface); }
 .viewer-toolbar { display: flex; justify-content: flex-end; gap: 12px; margin-bottom: 12px; }
 .image-viewer button { min-height: var(--control-height); padding: 8px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); color: var(--foreground); font: inherit; cursor: pointer; }
-:is(.image-viewer,.site-search-field) button:is(:hover,:focus-visible) { color: var(--interaction); background: var(--selection-surface); border-radius: var(--radius); }
+:is(.image-viewer,.site-search-field) button:is(:hover,:focus-visible) { color: var(--highlight-icon); background: var(--selection-surface); border-radius: var(--radius); }
 .viewer-viewport { display: grid; place-items: center; overflow: auto; max-height: 68dvh; overscroll-behavior: contain; }
 .viewer-viewport img { display: block; max-width: 100%; max-height: 68dvh; width: auto; height: auto; }
 .viewer-caption { font-size: var(--caption-size); overflow-wrap: anywhere; margin: 12px 0 0; }
