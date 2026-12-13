@@ -136,3 +136,11 @@ The baseline build produced 21 prerendered routes. The original package scripts 
 ## Remaining approval point
 
 Review this date/identity map and the proposed future object paths before any history rewrite or force push. The author should also confirm timing for replacement cover artwork. No history rewrite is part of the current cleanup commit.
+
+## Follow-up: browser regression investigation
+
+Investigated and fixed 13 December 2026:
+
+- **Direct-route lazy search failures were test-induced request cancellations.** `GlobalSearch.open()` intentionally starts `import('../lib/site-search')` asynchronously, so the dialog becomes visible before the `site-search` and shared `search-terms` chunks finish loading. The hydration test closed the dialog and immediately navigated to the next URL; Chromium reported `net::ERR_ABORTED` for the in-flight imports. Both hashed files existed in the generated `dist/assets/`, and the same routes work when navigation waits for search results. The test now searches for GardenX and waits for the option before continuing. It also includes Chromium’s failure reason in any future script-request assertion. This was not a production load failure or stale asset reference.
+- **The gallery view-transition failure was a production opt-in timing race.** In failing runs, Chromium emitted `pageswap` with a transition for the outgoing homepage, but the incoming project page’s `pagereveal` had no `viewTransition`, although the stylesheet eventually contained the opt-in and reduced motion was not requested. The browser was discovering `@view-transition { navigation: auto }` from the external CSS too late for some cross-document navigations. The rule now lives in a small inline head style, still conditional on `prefers-reduced-motion: no-preference`; the visual transition styles remain in the stylesheet. The test now records explicit `no-transition`/`transition-error` state so a skipped transition still fails clearly.
+- **Verification after the fix:** the gallery cross-document transition case passed 100 consecutive runs; `bun run check`, `bun run test` (15/15), and `bun run test:e2e` (86/86) passed. The inline opt-in changes navigation timing only and do not change page layout or artwork.

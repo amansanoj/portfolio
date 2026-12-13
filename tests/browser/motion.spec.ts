@@ -164,10 +164,16 @@ test(`Gallery supplies the only shared photo for its case study and supports Bac
   if (browserName === 'chromium') await page.addInitScript(() => {
     window.addEventListener('pagereveal', event => {
       const transition = (event as PageRevealEvent).viewTransition;
-      transition?.ready.then(() => {
+      if (!transition) {
+        document.documentElement.dataset.photoTransition = 'no-transition';
+        return;
+      }
+      transition.ready.then(() => {
         const parts = document.getAnimations().map(animation => (animation.effect as KeyframeEffect)?.pseudoElement);
         document.documentElement.dataset.photoTransition = parts.filter(part => part?.includes('product-')).join(' ');
-      }).catch(() => {});
+      }).catch(() => {
+        document.documentElement.dataset.photoTransition = 'transition-error';
+      });
     });
   });
   await openGallery(page);

@@ -266,7 +266,6 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
 
 /* Native same-origin navigation keeps normal history and anchor behaviour. */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
   html:not([data-magicui-theme-vt]) .journal-header { view-transition-name: masthead; }
   html:not([data-magicui-theme-vt])::view-transition-new(root) {
     animation: page-arrive var(--standard) var(--ease-out) both;

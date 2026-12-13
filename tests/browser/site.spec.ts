@@ -389,7 +389,7 @@ test('every prerendered article and project retains its Markdown blocks in order
 test('direct route loads hydrate the original heading and activate delayed features', async ({ page }) => {
   const errors = capturePageErrors(page);
   page.on('requestfailed', request => {
-    if (request.resourceType() === 'script') errors.push(request.url());
+    if (request.resourceType() === 'script') errors.push(`${request.failure()?.errorText ?? 'failed'} ${request.url()}`);
   });
   page.on('console', message => {
     if (message.type() === 'warning' && /hydrat/i.test(message.text())) errors.push(message.text());
@@ -426,8 +426,11 @@ test('direct route loads hydrate the original heading and activate delayed featu
         await expect(page.locator('.project-gallery')).toBeVisible();
       } else if (path === '/about/') {
         await page.locator('.global-trigger').click();
-        await expect(page.getByRole('dialog')).toBeVisible();
-        await page.keyboard.press('Escape');
+        const dialog = page.getByRole('dialog', { name: 'Search site' });
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole('combobox').fill('GardenX');
+        await expect(dialog.getByRole('option').filter({ hasText: 'GardenX' }).first()).toBeVisible();
+        await dialog.getByRole('button', { name: 'Close search' }).click();
       } else if (path === '/blog/') {
         await page.getByRole('searchbox').fill('NeetCode');
         await expect(page.locator('main h2 a')).toHaveCount(1);
