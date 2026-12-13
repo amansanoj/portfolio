@@ -2,7 +2,7 @@
 
 import { motion, useScroll, type MotionValue, type MotionProps } from "motion/react"
 
-import { cn } from "@/lib/utils"
+import { clsx } from "clsx"
 
 interface ScrollProgressProps extends Omit<
   React.HTMLAttributes<HTMLElement>,
@@ -23,7 +23,7 @@ export function ScrollProgress({
   return (
     <motion.div
       ref={ref}
-      className={cn(
+      className={clsx(
         "fixed inset-x-0 top-0 z-50 h-px origin-left bg-[var(--accent)]",
         className
       )}

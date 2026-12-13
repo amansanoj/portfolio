@@ -1,4 +1,3 @@
-html:has(.site-search[open]) { overflow: hidden; }
 .site-search {
   width: min(36rem, 94vw); max-width: 94vw; max-height: 80dvh;
   margin: min(12dvh, 7rem) auto auto; padding: 0;
@@ -31,7 +30,7 @@ html:has(.site-search[open]) { overflow: hidden; }
   color: var(--foreground); text-decoration: none; overflow-wrap: anywhere;
 }
 .site-search [role=option] small { flex: none; color: var(--muted-foreground); font-size: .8rem; }
-.site-search [aria-selected=true] { background: var(--muted); box-shadow: inset 2px 0 var(--secondary); }
+.site-search [aria-selected=true] { background: var(--muted); color: var(--primary); font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) {
   .site-search[open] { animation: open-search var(--micro) var(--ease-out); }
   @keyframes open-search { from { opacity: 0; transform: translateY(-6px); } }

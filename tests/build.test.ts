@@ -45,7 +45,7 @@ test('responsive media is produced only for entries with source imagery',async()
  }
 });
 test('homepage, 404, verification files and custom domain survive deployment',async()=>{
- const home=await readFile('dist/index.html','utf8');expect(home).toContain('I write software');expect(home).toMatch(/<h2[^>]*id="projects-title"[^>]*>Selected builds<\/h2>/);
+ const home=await readFile('dist/index.html','utf8');expect(home).toContain('I write software');expect(home).not.toContain('Selected builds');
  const missing=await readFile('dist/404.html','utf8');expect(missing).toContain('Page Not Found');expect(missing).not.toContain('game-court');expect(missing).toContain('noindex');
  for(const file of ['CNAME','.nojekyll','google8640e0dd51c3c37e.html'])await access(`dist/${file}`);
  expect(await readFile('dist/CNAME','utf8')).toBe(await readFile('public/CNAME','utf8'));
@@ -76,15 +76,16 @@ test('all projects have readable static pages, navigation, resources and sharing
   }
  }
  expect(home).toContain('href="/projects/macro-pad/"');
- expect(home).toContain('All Projects');
+ expect(home).toContain('Explore projects');
 });
 
-test('homepage presents four selected projects and About has its own page',async()=>{
+test('homepage presents one curated gallery and About has its own page',async()=>{
  const html=await readFile('dist/index.html','utf8');
  const selection=html.split('id="projects"')[1].split('id="contact"')[0];
  const stories = [...selection.matchAll(/<a\b[^>]*href="\/projects\/([^/"]+)\/"[^>]*>(.*?)<\/a>/gs)];
- expect(stories.map(match => match[1])).toEqual(['macro-pad','tether','neon-os','cardputer-now-playing']);
- for (const [, slug, story] of stories) {
+ const photos = stories.filter(match => match[2].includes('<img'));
+ expect(photos.map(match => match[1])).toEqual(['cardputer-now-playing','neon-os','tether','terminal-portfolio','macro-pad']);
+ for (const [, slug, story] of photos) {
   expect(story).toContain(`/projects/${slug}/feature-`);
   expect(story).toMatch(/<img\b[^>]*srcset="[^"]+\d+w[^"]*"/i);
  }
@@ -95,9 +96,7 @@ test('homepage presents four selected projects and About has its own page',async
  expect(about.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1].replace(/<[^>]*>/g,'').trim()).toBeTruthy();
  expect(about).toContain('Kerala');
  expect(about).toContain('href="/about/" aria-current="page"');
- expect(selection).not.toContain('Other Projects');
- for(const name of ['Terminal Portfolio','NanoLink','UI Components'])expect(selection).not.toContain(name);
- expect(selection).toContain('All Projects');
+ expect(about).not.toContain('workbench-selector');
  expect(about).toContain('University of Wollongong in Dubai');
  expect(about).toContain('Bachelor of Computer Science, Cyber Security');
  expect(about).toContain('2026');
@@ -197,4 +196,48 @@ test('repository dates use the default branch and retain cached values on API fa
  expect(await refreshProjectDates(['owner/fresh', 'owner/cached', 'owner/missing'], cached, request, 'test-token'))
   .toEqual({ ...cached, 'owner/fresh': '2026-01-02T03:04:05.000Z' });
  expect(calls).toContain('https://api.github.com/repos/owner/fresh/commits?per_page=1');
+});
+
+test('discovery, canonical URLs, linked schema and internal targets agree', async () => {
+ const origin = 'https://amansanoj.com';
+ const sitemap = await readFile('dist/sitemap.xml','utf8');
+ expect(await readFile('dist/robots.txt','utf8')).toContain('Sitemap: '+origin+'/sitemap.xml');
+ const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+ const {default:projects}=await import('../src/generated/projects.json');
+ expect(new Set(urls).size).toBe(4+posts.length+projects.length);
+ expect(urls.length).toBe(new Set(urls).size);
+ const titles = new Set<string>();
+ const descriptions = new Set<string>();
+ for(const url of urls){
+  expect(url.startsWith(origin+'/') && url.endsWith('/') && !url.includes('?')).toBe(true);
+  const path = new URL(url).pathname;
+  const html = await readFile('dist'+path+'index.html','utf8');
+  expect(html).toContain('<link rel="canonical" href="'+url+'">');
+  expect(html).not.toContain('noindex');
+  expect(html.match(/<h1\b/g)?.length).toBe(1);
+  const title = html.match(/<title>([^<]+)<\/title>/)![1];
+  const description = html.match(/<meta name="description" content="([^"]+)"/)![1];
+  titles.add(title);
+  descriptions.add(description);
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph'];
+  const types = graph.map((node:Record<string,string>) => node['@type']);
+  expect(types).toContain('Person');
+  expect(types).toContain('WebSite');
+  if(path === '/about/') expect(types).toContain('ProfilePage');
+  if(path.split('/').length === 4){
+   expect(types).toContain(path.startsWith('/blog/')?'BlogPosting':'CreativeWork');
+   expect(types).toContain('BreadcrumbList');
+  }
+  for(const [,target] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)){
+   const file = decodeURIComponent(new URL(target,origin).pathname);
+   await access('dist'+file+(file.endsWith('/')?'index.html':''));
+  }
+ }
+ expect(titles.size).toBe(urls.length);
+ expect(descriptions.size).toBe(urls.length);
+ for(const file of ['favicon.png','favicon-dark.png','apple-touch-icon.png']){
+  const info = await sharp('dist/'+file).metadata();
+  expect(info.width).toEqual(info.height);
+  expect(info.width).toBeGreaterThanOrEqual(128);
+ }
 });

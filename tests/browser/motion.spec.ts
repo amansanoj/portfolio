@@ -159,65 +159,38 @@ test('theme changes during motion preserve the selected project and restore its 
   }
 });
 
-for (const source of ['gallery', 'selected builds']) {
-  test(`${source} supplies the only shared photo for its case study and supports Back`, async ({ page, browserName }) => {
-    // Matching CSS names alone cannot detect a skipped cross-document transition.
-    if (browserName === 'chromium') await page.addInitScript(() => {
-      window.addEventListener('pagereveal', event => {
-        const transition = (event as PageRevealEvent).viewTransition;
-        transition?.ready.then(() => {
-          const parts = document.getAnimations().map(animation => (animation.effect as KeyframeEffect)?.pseudoElement);
-          document.documentElement.dataset.photoTransition = parts.filter(part => part?.includes('product-')).join(' ');
-        }).catch(() => {});
-      });
+test(`Gallery supplies the only shared photo for its case study and supports Back`, async ({ page, browserName }) => {
+  // Matching CSS names alone cannot detect a skipped cross-document transition.
+  if (browserName === 'chromium') await page.addInitScript(() => {
+    window.addEventListener('pagereveal', event => {
+      const transition = (event as PageRevealEvent).viewTransition;
+      transition?.ready.then(() => {
+        const parts = document.getAnimations().map(animation => (animation.effect as KeyframeEffect)?.pseudoElement);
+        document.documentElement.dataset.photoTransition = parts.filter(part => part?.includes('product-')).join(' ');
+      }).catch(() => {});
     });
-    await openGallery(page);
-    // This project appears twice on the homepage, so a duplicate name would skip the transition.
-    const path = `/projects/${first}/`;
-    const link = page.locator(source === 'gallery' ? '.orbit-active' : `.build-entry[href="${path}"]`);
-    await link.hover();
-    const name = 'product-' + first;
-    const sharedNames = () => page.locator('main *').evaluateAll(nodes =>
-      nodes.map(node => getComputedStyle(node).viewTransitionName).filter(value => value.startsWith('product-'))
-    );
-    await expect.poll(sharedNames).toEqual([name]);
-    await expect(link.locator(source === 'gallery' ? 'img' : '.build-picture')).toHaveCSS('view-transition-name', name);
-    await link.click();
-    await expect(page).toHaveURL(path);
-    await expect(page.locator('.case-hero')).toHaveCSS('view-transition-name', name);
-    await expect(page.locator('.case-hero img')).toHaveAttribute('src', new RegExp('^' + path));
-    if (browserName === 'chromium') {
-      for (const layer of ['old', 'new']) {
-        await expect.poll(() => page.locator('html').getAttribute('data-photo-transition'))
-          .toContain(`::view-transition-${layer}(${name})`);
-      }
+  });
+  await openGallery(page);
+  const path = `/projects/${first}/`;
+  const link = page.locator('.orbit-active');
+  await link.hover();
+  const name = 'product-' + first;
+  const sharedNames = () => page.locator('main *').evaluateAll(nodes =>
+    nodes.map(node => getComputedStyle(node).viewTransitionName).filter(value => value.startsWith('product-'))
+  );
+  await expect.poll(sharedNames).toEqual([name]);
+  await expect(link.locator('img')).toHaveCSS('view-transition-name', name);
+  await link.click();
+  await expect(page).toHaveURL(path);
+  await expect(page.locator('.case-hero')).toHaveCSS('view-transition-name', name);
+  await expect(page.locator('.case-hero img')).toHaveAttribute('src', new RegExp('^' + path));
+  if (browserName === 'chromium') {
+    for (const layer of ['old', 'new']) {
+      await expect.poll(() => page.locator('html').getAttribute('data-photo-transition'))
+        .toContain(`::view-transition-${layer}(${name})`);
     }
-    await page.goBack();
-    await expect(page).toHaveURL('/');
-    await expect(page.locator('.orbit-track')).toBeVisible();
-  });
-}
-
-test('a delayed preview cannot blank the frame or replace a later selection', async ({page}) => {
-  let finish!: () => void;
-  const wait = new Promise<void>(resolve => { finish = resolve; });
-  await page.route('**/tether/feature-*.webp', async route => {
-    await wait;
-    await route.continue();
-  });
-  try {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('.logoloop')).toBeVisible();
-    const entries = page.locator('.build-entry');
-    const visible = page.locator('.build-entry[data-preview=true]');
-    await entries.first().locator('img').evaluate((img: HTMLImageElement) => img.decode());
-    await entries.nth(1).focus();
-    await expect(entries.nth(1)).toHaveAttribute('data-active', 'true');
-    await expect(visible).toHaveAttribute('href', '/projects/macro-pad/');
-    await entries.nth(2).focus();
-    await expect(visible).toHaveAttribute('href', '/projects/neon-os/');
-    finish();
-    await entries.nth(1).locator('img').evaluate((img: HTMLImageElement) => img.decode());
-    await expect(visible).toHaveAttribute('href', '/projects/neon-os/');
-  } finally { finish(); }
+  }
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('.orbit-track')).toBeVisible();
 });

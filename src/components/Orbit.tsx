@@ -1,6 +1,6 @@
 import { useAtmosphere } from './useAtmosphere';
 import { useOrbit } from './useOrbit';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, GithubLogo, LinkedinLogo } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, GithubLogo, LinkedinLogo } from '@phosphor-icons/react';
 import type { Project } from '../types';
 import { VariableProximity } from './reactbits/VariableProximity';
 import { MediaPreview, projectTransition } from './MediaPreview';
@@ -19,11 +19,11 @@ export function Orbit({ projects }: { projects: Project[] }) {
     <h1 id="name" aria-label="Aman Sanoj"><VariableProximity text="Aman Sanoj"/></h1>
     <p>I write software and build things with electronics.</p>
     <div className="orbit-links">
-      <a href="#projects">Explore projects <ArrowDown/></a>
+      <a href="/projects/">Explore projects <ArrowRight/></a>
       <a href="https://github.com/amansanoj" aria-label="GitHub"><GithubLogo weight="fill"/><span>GitHub</span></a>
       <a href="https://www.linkedin.com/in/amansanoj" aria-label="LinkedIn"><LinkedinLogo weight="fill"/><span>LinkedIn</span></a>
     </div>
-    {current && <div className="orbit-gallery" role="region" aria-roledescription="carousel" aria-label="Featured projects"
+    {current && <div id="projects" className="orbit-gallery" role="region" aria-roledescription="carousel" aria-label="Featured projects"
       onKeyDown={e => {
         if (e.key === 'Enter' && e.target === e.currentTarget.querySelector('.orbit-track')) {
           e.currentTarget.querySelector<HTMLAnchorElement>('.orbit-active')?.click();

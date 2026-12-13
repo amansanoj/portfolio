@@ -1,3 +1,4 @@
+import { showModal } from '../lib/modal';
 import { createContext, useContext, useRef, useState, useEffect, type ImgHTMLAttributes, type ReactNode, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 const DialogLens = lazy(() => import('./DialogLens').then(module => ({ default: module.DialogLens })));
@@ -6,7 +7,7 @@ export function useImageViewer(){return useContext(Context);}
 export function ImageViewerProvider({children}:{children:ReactNode}) {
   const [image,setImage]=useState<{src:string;alt:string}|null>(null);
   const dialog=useRef<HTMLDialogElement>(null),opener=useRef<HTMLElement|null>(null);
-  useEffect(()=>{if(image)dialog.current?.showModal();},[image]);
+  useEffect(()=>{if(image && dialog.current) showModal(dialog.current);},[image]);
   const open=(src:string,alt:string,button:HTMLElement)=>{opener.current=button;setImage({src,alt});};
   const close=()=>{setImage(null);opener.current?.focus({preventScroll:true});};
   return <Context.Provider value={open}>{children}{image&&createPortal(<dialog ref={dialog} className="image-viewer" aria-label="Image viewer" onClose={close} onClick={event=>{if(event.target===event.currentTarget){const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.current?.close();}}}>

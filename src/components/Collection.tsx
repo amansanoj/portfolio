@@ -139,7 +139,7 @@ export function Collection({ title, noun, controls, model, children }: {
             event.currentTarget.style.setProperty('--filter-top', opensAbove ? 'auto' : `${anchor.bottom + 8}px`);
             event.currentTarget.style.setProperty('--filter-bottom', opensAbove ? `${innerHeight - anchor.top + 8}px` : 'auto');
             event.currentTarget.style.setProperty('--filter-room', `${Math.max(0, (opensAbove ? above : below) - 20)}px`);
-            event.currentTarget.style.setProperty('--filter-right', `clamp(12px, ${innerWidth - anchor.right}px, max(12px, calc(100vw - 20rem - 12px)))`);
+            event.currentTarget.style.setProperty('--filter-right', `clamp(12px, ${document.documentElement.clientWidth - anchor.right}px, max(12px, calc(100% - 20rem - 12px)))`);
           }}>
           <div className="collection-filter-heading">
             <strong>Filters</strong>

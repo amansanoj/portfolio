@@ -27,16 +27,11 @@ test('dragging the active photo advances without following the link', async ({ p
   await expect(page).toHaveURL('/');
 });
 
-test('project previews respond to pointer and keyboard selection', async ({ page }) => {
+test('the gallery leads to the complete directory without a duplicate index', async ({ page }) => {
   await page.goto('/');
-  const selected = page.locator('.build-entry[data-active=true]');
-  await page.locator('.build-entry[href="/projects/tether/"]').hover();
-  await expect(selected).toContainText('Tether');
-  const neon = page.locator('.build-entry[href="/projects/neon-os/"]');
-  await neon.focus();
-  await expect(selected).toContainText('NeonOS');
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/projects\/neon-os\/$/);
+  await expect(page.locator('.build-entry')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Explore projects' }).press('Enter');
+  await expect(page).toHaveURL(/\/projects\/$/);
 });
 
 test('gallery and static technology list work on touch with reduced motion', async ({ browser }) => {
@@ -48,7 +43,7 @@ test('gallery and static technology list work on touch with reduced motion', asy
     await expect(page.locator('.orbit-active')).toHaveAttribute('href', '/projects/neon-os/');
     await expect(page.locator('.orbit-active')).toHaveCSS('animation-name', 'none');
     await expect(page.locator('.language-static')).toBeVisible();
-    await expect(page.locator('.build-entry')).toHaveCount(4);
+    await expect(page.locator('.orbit-slide')).toHaveCount(5);
     await expect(page.locator('.landing-posts article')).toHaveCount(3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally {
@@ -62,8 +57,8 @@ test('prerendered project and writing links work before hydration', async ({ bro
     const page = await context.newPage();
     await page.goto('/');
     await expect(page.locator('.landing-posts article a')).toHaveCount(3);
-    await page.locator('#projects a[href="/projects/macro-pad/"]').click();
-    await expect(page).toHaveURL(/\/projects\/macro-pad\/$/);
+    await page.locator('.orbit-active').click();
+    await expect(page).toHaveURL(/\/projects\/cardputer-now-playing\/$/);
   } finally {
     await context.close();
   }

@@ -48,8 +48,6 @@ try {
   await page.locator('header a[href="/about/"]').tap();
   await page.locator('.activity').waitFor();
   await pause();
-  await page.locator('.workbench-selector button').nth(1).tap();
-  await pause();
   await page.locator('.global-trigger').tap();
   await page.getByRole('combobox').fill('security');
   await page.locator('[role=option]').first().waitFor();

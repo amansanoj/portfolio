@@ -1,5 +1,6 @@
+import { showModal } from '../lib/modal';
 import { MagnifyingGlass, X } from '@phosphor-icons/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import './search.css';
 
@@ -16,14 +17,14 @@ export function GlobalSearch() {
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
-  const results = engine?.search(query) ?? [];
+  const results = useMemo(() => engine?.search(query) ?? [], [engine, query]);
 
   function open(from: HTMLElement | null) {
     if (document.querySelector('dialog[open]')) return;
     opener.current = from;
     // Keep focus inside the initiating gesture for the iOS software keyboard.
     flushSync(() => setVisible(true));
-    dialog.current?.showModal();
+    if (dialog.current) showModal(dialog.current);
     input.current?.focus();
     setFailed(false);
     void import('../lib/site-search').then(setEngine, () => setFailed(true));
