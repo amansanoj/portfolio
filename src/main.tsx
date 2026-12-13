@@ -10,6 +10,7 @@ import 'virtual:journal-brand.css';
 import './styles.css';
 import './landing.css';
 import './orbit.css';
+import './identity.css';
 
 const root = document.getElementById('root')!;
 // Route chunks can import shared bindings from this entry. Finish evaluating

@@ -1,11 +1,6 @@
 .site-shell:has(.orbit) { overflow: clip }
 .site-shell > .journal-header { border: 0; min-height: clamp(64px, 9vh, 90px) }
 
-.journal-header .journal-monogram { border-radius: 9px; background: var(--primary); color: var(--primary-foreground) }
-.journal-header nav a { position: relative; padding-block: 10px }
-.journal-header nav a[aria-current=page]::after {
-  content: ''; position: absolute; inset: auto 20% 3px; height: 2px; background: var(--secondary);
-}
 .orbit {
   --frame: min(35vw, 59svh, 528px);
   --pitch: 88%;

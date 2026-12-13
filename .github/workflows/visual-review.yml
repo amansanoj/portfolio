@@ -1,0 +1,52 @@
+name: Visual review
+on:
+  pull_request:
+    paths:
+      - 'src/components/About.tsx'
+      - 'src/components/JournalShell.tsx'
+      - 'src/components/HtmlContent.tsx'
+      - 'src/identity.css'
+      - 'scripts/visual-review.mjs'
+      - '.github/workflows/visual-review.yml'
+permissions:
+  contents: read
+concurrency:
+  group: visual-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: before
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: after
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Build both revisions
+        run: |
+          for revision in before after; do
+            (cd "$revision" && bun install --frozen-lockfile && bun run build)
+          done
+      - name: Capture desktop and touch flows
+        working-directory: after
+        run: |
+          bunx playwright install --with-deps chromium
+          python3 -m http.server 4301 --bind 127.0.0.1 --directory ../before/dist &
+          python3 -m http.server 4303 --bind 127.0.0.1 --directory dist &
+          node scripts/visual-review.mjs ../review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-review
+          path: review/
+          retention-days: 30
+          if-no-files-found: error

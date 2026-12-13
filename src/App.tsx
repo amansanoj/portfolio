@@ -1,3 +1,4 @@
+import { longRead } from './lib/reading';
 import rawPosts from './generated/posts.json';
 import rawProjects from './generated/projects.json';
 import type { Post, Project } from './types';
@@ -47,9 +48,10 @@ async function loadPage(page: ReturnType<typeof route>) {
 
 export async function loadApp(path: string) {
   const page = route(path);
+  const entry = page.post ?? page.project;
   const [content, progress] = await Promise.all([
     loadPage(page),
-    page.post || page.project ? import('./components/ReadingProgress') : null,
+    entry && longRead(entry.content) ? import('./components/ReadingProgress') : null,
   ]);
   return <ImageViewerProvider>
     <div className="site-shell">
@@ -58,6 +60,7 @@ export async function loadApp(path: string) {
       <main id="main">{content}</main>
       <JournalFooter home={page.home}/>
     </div>
-    {progress && <><BottomBlur/><progress.ReadingProgress/></>}
+    {entry && <BottomBlur/>}
+    {progress && <progress.ReadingProgress/>}
   </ImageViewerProvider>;
 }
