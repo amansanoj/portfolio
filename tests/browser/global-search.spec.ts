@@ -16,7 +16,7 @@ test('global search ranks results, preserves collection filters and restores foc
   await input.fill('Cloudflare Tunnel');
   await expect(hits.first()).toContainText('eMudhra');
   await input.fill('CBSE PVR');
-  await expect(hits.first()).toContainText('Reporting an Authorization Bug');
+  await expect(hits.first()).toContainText('Reporting an Authorization Vulnerability');
   await input.fill('not-a-real-match');
   await expect(dialog.getByRole('status')).toContainText('No matches');
   await input.press('Escape');
