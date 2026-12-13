@@ -58,7 +58,11 @@ test('all projects have readable static pages, navigation, resources and sharing
  const {default:projects}=await import('../src/generated/projects.json');
  const directory=await readFile('dist/projects/index.html','utf8');
  const home=await readFile('dist/index.html','utf8');
- expect(projects.length).toBeGreaterThanOrEqual(9);
+ expect(projects.length).toBeGreaterThanOrEqual(8);
+ for(const slug of ['nanolink','mail-relay','ui-components']){
+  expect(projects.some(project=>project.slug===slug)).toBe(false);
+  expect(directory).not.toContain(`href="/projects/${slug}/"`);
+ }
  for(const project of projects){
   const url=`/projects/${project.slug}/`;
   expect(directory).toContain(`href="${url}"`);
