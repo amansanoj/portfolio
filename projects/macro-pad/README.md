@@ -13,9 +13,7 @@ flowchart TB
   accTitle: Switch event pipeline
   accDescr: The switch passes through GPIO debounce and a BLE notification. CoreBluetooth receives the event, looks up the profile and dispatches the action.
   A["Switch"] --> B["GPIO debounce"] --> C["BLE notification"] --> D["CoreBluetooth"] --> E["Profile lookup"] --> F["Action dispatcher"]
-  class A,C,D core
-  class B,E supporting
-  class F highlight
+  class A,B,C,D,E,F core
 ```
 
 The app can launch applications, send keyboard shortcuts, open HTTP(S) URLs, run Apple Shortcuts, or start a configured process. Profiles match applications by bundle identifier, so the same physical switch can have different assignments in different apps.

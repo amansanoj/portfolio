@@ -116,10 +116,23 @@ After publishing, confirm access to the amansanoj.com property in Google Search 
 
 Use a Mermaid fence in a project or article. For a mobile-friendly flowchart,
 start with `flowchart TB`, then add `accTitle:` and `accDescr:` on separate
-lines. Describe the important relationships in the description. Assign a
-role with `class A,B core`, `class C supporting` or `class D highlight`.
-Those roles use the published blue, gold and rose scales in both themes.
-Keep labels short and distinguish connections with arrows and text as needed.
+lines. Describe the important relationships in the description. Choose roles
+by what each node does in the depicted system.
+
+- `class A core` uses blue for primary participants, core processing stages
+  and ordinary execution. A diagram may use blue throughout.
+- `class B supporting` uses gold for auxiliary components, external services
+  and independent data sources. A routine stage in the main path is core.
+- `class C corrective` uses rose for corrections, decisions, feedback and
+  exceptional or conditional behavior. Use this role where the node's
+  behavior warrants it, regardless of its prominence.
+
+Ordinary connectors are solid blue, including standard calls to external
+services. For a corrective or conditional route, use Mermaid’s dotted arrow syntax
+`A -.-> C`. The portfolio renders dotted arrows as dashed rose connectors. Use neutral labels and structural elements. Describe
+the relationship in labels or accessible text so the meaning survives
+without color. The site's overall color proportions do not set quotas for
+individual diagrams.
 
 The Markdown preparation step uses offline Playwright Chromium to lay out
 the diagram using the included display font. It strips active content and

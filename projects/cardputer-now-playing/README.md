@@ -15,8 +15,8 @@ flowchart TB
   accTitle: Bidirectional playback communication
   accDescr: Apple Music and the macOS Python bridge communicate both ways. The bridge and Cardputer communicate both ways via BLE or Wi-Fi.
   A["Apple Music"] <--> B["macOS Python bridge"] <--> C["BLE / Wi-Fi"] <--> D["Cardputer"]
-  class A,B,D core
-  class C supporting
+  class B,C,D core
+  class A supporting
 ```
 
 The bridge supplies metadata and artwork, while the device remains responsible for drawing the interface and interpreting its keyboard input.

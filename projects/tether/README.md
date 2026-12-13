@@ -12,10 +12,9 @@ The default implementation starts correcting drift beyond three seconds and retu
 flowchart TB
   accTitle: Playback synchronization
   accDescr: The player heartbeat is compared with the server clock to estimate drift, adjust playback rate and send the next heartbeat.
-  A["Player heartbeat"] --> B["Server clock comparison"] --> C["Drift estimate"] --> D["Rate adjustment"] --> E["Next heartbeat"]
-  class A,B,E core
-  class C supporting
-  class D highlight
+  A["Player heartbeat"] --> B["Server clock comparison"] --> C["Drift estimate"] -.-> D["Rate adjustment"] --> E["Next heartbeat"]
+  class A,B,C,E core
+  class D corrective
 ```
 
 These are correction thresholds, not a measured guarantee that every combination of player and network stays within a fixed latency.

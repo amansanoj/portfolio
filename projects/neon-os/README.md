@@ -14,9 +14,8 @@ flowchart TB
   accDescr: Apple Home sends commands through HomeSpan to the requested light state. That state drives the BLE controller and feeds OLED and persistence.
   A["Apple Home"] --> B["HomeSpan"] --> C["Requested light state"] --> D["BLE controller"]
   C --> E["OLED and persistence"]
-  class A,B core
-  class E supporting
-  class C,D highlight
+  class B,C core
+  class A,D,E supporting
 ```
 
 The hardware target is an ESP32-WROOM-32 with 4 MB of flash, an SSD1306 128×64 OLED, and the board’s BOOT button. Click patterns select and adjust settings; holding the button controls display sleep.

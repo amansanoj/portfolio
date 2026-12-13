@@ -119,7 +119,7 @@ function TechnicalDiagram({ children }: { children: ReactNode }) {
     // Copy only the presentation properties required by the vector geometry.
     for (const [index, node] of elements.entries()) {
       const style = getComputedStyle(original[index]);
-      for (const property of ['fill', 'stroke', 'stroke-width', 'rx', 'ry', 'text-anchor', 'font-size', 'font-weight', 'white-space']) {
+      for (const property of ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'rx', 'ry', 'text-anchor', 'font-size', 'font-weight', 'white-space']) {
         const value = style.getPropertyValue(property);
         if (value) (node as SVGElement).style.setProperty(property, value);
       }

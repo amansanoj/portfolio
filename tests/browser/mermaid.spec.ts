@@ -4,7 +4,14 @@ test('all migrated diagrams render as readable static vector figures', async ({ 
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 850 } });
   try {
     const page = await context.newPage();
-    for (const slug of ['tether', 'macro-pad', 'neon-os', 'cardputer-now-playing', 'terminal-portfolio']) {
+    const roles = {
+      tether: { supporting: 0, corrective: 1 },
+      'macro-pad': { supporting: 0, corrective: 0 },
+      'neon-os': { supporting: 3, corrective: 0 },
+      'cardputer-now-playing': { supporting: 1, corrective: 0 },
+      'terminal-portfolio': { supporting: 1, corrective: 0 },
+    };
+    for (const [slug, counts] of Object.entries(roles)) {
       await page.goto('/projects/' + slug + '/');
       const diagram = page.locator('.technical-diagram');
       await expect(diagram.getByRole('img')).toBeVisible();
@@ -14,6 +21,11 @@ test('all migrated diagrams render as readable static vector figures', async ({ 
       await expect(diagram.locator('.node text').first()).toHaveCSS('font-size', '16px');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
       await expect(diagram.locator('pre, button')).toHaveCount(0);
+      await expect(diagram.locator('.node.supporting')).toHaveCount(counts.supporting);
+      await expect(diagram.locator('.node.corrective')).toHaveCount(counts.corrective);
+      const correctivePath = diagram.locator('.flowchart-link.edge-pattern-dotted');
+      await expect(correctivePath).toHaveCount(counts.corrective);
+      if (counts.corrective) await expect(correctivePath).toHaveCSS('stroke-dasharray', '4px, 3px');
     }
     await expect(page.locator('.technical-diagram [marker-end]').first()).toBeAttached();
   } finally {
