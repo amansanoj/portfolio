@@ -118,7 +118,7 @@ test('homepage presents one curated gallery and About has its own page',async()=
  expect(html).not.toContain('id="about"');
  const about=await readFile('dist/about/index.html','utf8');
  expect(about.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1].replace(/<[^>]*>/g,'').trim()).toBeTruthy();
- expect(about).toContain('Kerala');
+ expect(about).not.toContain('about-kicker');
  expect(about).toContain('href="/about/" aria-current="page"');
  expect(about).not.toContain('workbench-selector');
  expect(about).toContain('University of Wollongong in Dubai');

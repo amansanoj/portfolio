@@ -239,7 +239,6 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
 .project-resources { margin-top: 20px; }
 
 .about-intro { display: block; padding: 54px 0 50px; }
-.about-kicker { margin: 0 0 10px; color: var(--secondary); font-size: 14px; }
 .about-intro h1 { max-width: 680px; margin: 0; color: var(--primary); font-size: clamp(38px, 7vw, 58px); line-height: 1.12; text-wrap: balance; }
 .about-lead { max-width: 660px; margin: 24px 0 0; color: var(--foreground); font-size: clamp(19px, 2.8vw, 23px); line-height: 1.55; }
 .about-content { padding-bottom: 42px; }

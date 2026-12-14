@@ -102,7 +102,6 @@
   align-items: center;
   padding: 0 0 clamp(36px,5.5vw,72px);
 }
-.about-opening .about-kicker { font-size: .92rem; margin-bottom: 1.25rem; }
 .about-page .about-opening h1 { font-size: clamp(2.35rem,5.15vw,4.8rem); line-height: 1.11; letter-spacing: var(--display-space); text-wrap: balance; }
 .about-opening .about-lead { max-width: 49ch; font-size: clamp(1.02rem,1.55vw,1.28rem); line-height: 1.55; margin: 1.2rem 0 0; text-wrap: pretty; }
 .about-page .about-content { max-width: 980px; margin-inline: auto; padding-bottom: 0; display: grid; row-gap: clamp(40px,5vw,68px); }

@@ -4,7 +4,6 @@ export function About() {
   return <article className="about-page journal-page">
     <div className="about-intro">
       <div className="about-opening">
-        <p className="about-kicker">Kerala <span aria-hidden="true">→</span> Dubai</p>
         <h1>I’m Aman</h1>
       </div>
       <div>

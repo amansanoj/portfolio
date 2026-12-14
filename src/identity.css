@@ -43,8 +43,6 @@
 
 /* About */
 .about-page .about-opening h1 { font-size: clamp(3.35rem,8.8vw,7.75rem); line-height: 1; letter-spacing: -.055em; }
-.about-opening .about-kicker { display: flex; gap: .7em; color: var(--foreground); font-weight: 500; }
-.about-kicker span { color: var(--secondary); }
 .about-opening p { max-width: 46ch; text-wrap: pretty; }
 .about-intro .about-lead { max-width: 38ch; font-size: clamp(1.22rem,2vw,1.62rem); line-height: 1.42; }
 .about-page .about-content { max-width: none; }
