@@ -66,6 +66,8 @@
 .chapters li:not(:last-child) { padding-bottom: 2.5rem; }
 .chapters h3 { color: var(--primary); letter-spacing: var(--title-space); }
 .about-page .chapters .study-period { font-size: .88rem; margin-top: .5rem; color: var(--secondary); }
+.about-page .chapters .education-entry p { margin-block: .2rem; line-height: 1.5; }
+.about-page .chapters .education-entry .education-institution { font-weight: 600; color: var(--foreground); margin-top: .75rem; }
 
 /* Reading tools share the article measure and leave the artwork untouched. */
 .entry-actions, .share-link { display: flex; align-items: center; justify-content: space-between; }

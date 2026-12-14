@@ -34,10 +34,11 @@ export function About() {
             <h3>Software and hardware</h3>
             <p>My projects include <a href="/projects/tether/">Tether</a>, a watch-party app, and <a href="/projects/macro-pad/">Macro Pad</a>, a set of physical buttons I can assign to actions on a Mac. I play chess and listen to music outside programming. I also built <a href="/projects/cardputer-now-playing/">a pocket-sized remote</a> for music playing on my Mac.</p>
           </li>
-          <li>
+          <li className="education-entry">
             <h3>Education</h3>
-            <p className="study-period">Bachelor of Computer Science (Cyber Security) · Started September 2026 · Expected completion in 2029</p>
-            <p>I study at the University of Wollongong in Dubai.</p>
+            <p className="education-institution">University of Wollongong in Dubai</p>
+            <p>Bachelor of Computer Science (Cyber Security)</p>
+            <p className="study-period">Sep 2026 – 2029 (expected)</p>
           </li>
         </ol>
       </section>

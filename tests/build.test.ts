@@ -123,8 +123,8 @@ test('homepage presents one curated gallery and About has its own page',async()=
  expect(about).not.toContain('workbench-selector');
  expect(about).toContain('University of Wollongong in Dubai');
  expect(about).toContain('Bachelor of Computer Science (Cyber Security)');
- expect(about).toContain('September 2026');
- expect(about).toContain('Expected completion in 2029');
+ expect(about).toContain('Sep 2026 – 2029 (expected)');
+ expect(about).not.toContain('I study at the University of Wollongong in Dubai.');
  expect(about).not.toContain('GEMS Our Own Indian School');
  const navigation=html.split('aria-label="Main navigation"')[1].split('</nav>')[0];
  expect(navigation.indexOf('>About<')).toBeLessThan(navigation.indexOf('>Projects<'));
