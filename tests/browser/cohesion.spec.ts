@@ -73,16 +73,13 @@ test('selection uses no stripes and focus stays visible', async ({page}) => {
 test('failed clipboard writes expose the exact selectable value', async ({page}) => {
   await page.addInitScript(() => Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await page.goto('/projects/macro-pad/');
-  for (const kind of ['link','email']) {
-    const button = page.getByRole('button',{name:'Copy '+kind,exact:true});
-    await button.press('Enter');
-    const field = page.locator('.manual-copy');
-    await expect(field).toBeFocused();
-    expect(await field.evaluate((el:HTMLInputElement) => el.value.slice(el.selectionStart!, el.selectionEnd!)))
-      .toBe(kind === 'email' ? 'me@amansanoj.com' : page.url());
-    await field.press('Escape');
-    await expect(button).toBeFocused();
-  }
+  const button = page.getByRole('button',{name:'Copy link',exact:true});
+  await button.press('Enter');
+  const field = page.locator('.manual-copy');
+  await expect(field).toBeFocused();
+  expect(await field.evaluate((el:HTMLInputElement) => el.value.slice(el.selectionStart!, el.selectionEnd!))).toBe(page.url());
+  await field.press('Escape');
+  await expect(button).toBeFocused();
 });
 
 test('masthead tools reflow with enlarged text', async ({page}) => {

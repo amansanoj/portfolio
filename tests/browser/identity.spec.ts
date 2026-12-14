@@ -16,17 +16,13 @@ test('the mobile masthead keeps all destinations and tools reachable', async ({ 
   await expect(page.locator('.journal-footer a[href="#top"]')).toBeVisible();
 });
 
-test('the contact action copies the same address as the email link', async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
-    value: { writeText: async (s: string) => { document.body.dataset.copied = s; } },
-  }));
-  for (const path of ['/', '/about/', '/404.html']) {
+test('contact uses a single direct email link without a redundant copy action', async ({ page }) => {
+  for (const path of ['/', '/about/', '/404.html', '/projects/macro-pad/', '/blog/']) {
     await page.goto(path);
-    const button = page.getByRole('button', { name: 'Copy email' });
-    await button.press('Enter');
-    await expect(button).toContainText('Copied');
-    await expect(page.locator('body')).toHaveAttribute('data-copied', 'me@amansanoj.com');
-    await expect(page.locator('a[href="mailto:me@amansanoj.com"]')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy email' })).toHaveCount(0);
+    const email = page.locator('a[href="mailto:me@amansanoj.com"]');
+    await expect(email).toHaveCount(1);
+    await expect(email).toBeVisible();
   }
 });
 
@@ -77,7 +73,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const email = footer.getByRole('link', { name: 'me@amansanoj.com', exact: true });
       await expect(email).toHaveAttribute('href', 'mailto:me@amansanoj.com');
       await expect(footer.getByRole('group', { name: 'Social profiles' }).getByRole('link')).toHaveCount(2);
-      await expect(footer.getByRole('button', { name: 'Copy email' })).toBeVisible();
+      await expect(footer.getByRole('button', { name: 'Copy email' })).toHaveCount(0);
       const sizes = await footer.evaluate(el => ({
         overflow: document.documentElement.scrollWidth - innerWidth,
         email: parseFloat(getComputedStyle(el.querySelector('.footer-email')!).fontSize),

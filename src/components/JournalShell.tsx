@@ -1,6 +1,6 @@
 import { ArrowUp, ArrowUpRight } from '@phosphor-icons/react';
 import { GlobalSearch } from './GlobalSearch';
-import { CopyEmail, email } from './CopyAction';
+import { email } from './CopyAction';
 import { SplitText } from './reactbits/TextEffects';
 import { ThemeControl } from './ThemeControl';
 
@@ -32,7 +32,7 @@ function SocialLinks() {
 }
 
 export function ContactLinks() {
-  return <><CopyEmail/><SocialLinks/></>;
+  return <SocialLinks/>;
 }
 
 export function JournalFooter({ home }: { home: boolean }) {
@@ -40,10 +40,7 @@ export function JournalFooter({ home }: { home: boolean }) {
     {!home && <div className="footer-contact">
       <div className="footer-address">
         <span className="footer-label">Contact</span>
-        <div className="footer-email-row">
-          <a className="footer-email" href={'mailto:' + email}>{email}</a>
-          <CopyEmail compact/>
-        </div>
+        <a className="footer-email" href={'mailto:' + email}>{email}</a>
       </div>
       <div className="footer-socials" role="group" aria-label="Social profiles"><SocialLinks/></div>
     </div>}

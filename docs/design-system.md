@@ -17,7 +17,7 @@ On an accent tint, use `--highlight-primary` for titles, `--highlight-secondary`
 
 Underline inline links. Visited prose links may use the deeper supporting ink. Keep navigation colors stable across visits. Hover and keyboard focus use interaction ink. Maintain a 2px outline with room to draw, inset where scroll containers clip it. Focus on the carousel group rings the current photo. Disable the edge mask while focus is inside.
 
-Copy email, link and code all announce “Copied” with a check and reset after three seconds. If clipboard access fails, select the original value and explain manual copying. Keep errors legible in foreground text with an alert or status and a recovery path. Reserve destructive for destructive operations. Warnings require explanatory text. A transient success or warning does not imply selection.
+Copy link and code both announce “Copied” with a check and reset after three seconds. If clipboard access fails, select the original value and explain manual copying. Keep errors legible in foreground text with an alert or status and a recovery path. Reserve destructive for destructive operations. Warnings require explanatory text. A transient success or warning does not imply selection.
 
 ## Type, controls and layout
 
@@ -25,7 +25,7 @@ Copy email, link and code all announce “Copied” with a check and reset after
 - Use the journal gutter, width and reading measure. Case studies keep the wider figure span and desktop side headings. Use body weight for marked text and ordinary bold for supporting facts. In the current Markdown renderer, double asterisks opt into the marker. Use inline b markup for unmarked visual emphasis.
 - Size standard touch controls with the 44px control token. Outlined collection fields add two border pixels. Use brand radius for actions, media radius for artwork and dialogs. Preserve native selects, the reset action and live result counts. Filters and view state remain in the URL.
 - Use compact project rows below 840px. Only a visible inspector warrants a selected row. Gallery retains its separate 720px stacking threshold. Preserve text-led entries when artwork is unavailable.
-- The footer uses one contact hierarchy: primary email, compact copy action, supporting social links, and muted copyright and back-to-top metadata. Keep it in normal document flow, use the journal gutter, and do not repeat the homepage contact section.
+- The footer uses one contact hierarchy: a single direct email link, supporting social links, and muted copyright and back-to-top metadata. Keep it in normal document flow, use the journal gutter, and do not repeat the homepage contact section.
 - Use native details for article contents. Open the rail from 1050px. Track sections against the document scroll padding and respect clamped targets at the bottom. Progress starts at prose and completes when its end is visible. A cover edge effect may run only inside the bounds of artwork continuing below the viewport.
 - The original image loads independently of optional magnification. Show busy text until load, support retry on error or timeout, and restore focus on close. Search uses the latest input when its module arrives and announces loading, counts, no results or failure.
 - Micro transitions use the 190ms token for feedback and standard transitions use 320ms for changes of state with ease-out. Preserve the carousel spring and the in-head cross-document opt-in. Under reduced motion, provide immediate navigation and stable focus.

@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, LinkSimple, ShareNetwork } from '@phosphor-icons/react';
+import { Check, LinkSimple, ShareNetwork } from '@phosphor-icons/react';
 
 export const email = 'me@amansanoj.com';
 
-function CopyAction({ kind, compact = false }: { kind: 'email' | 'link'; compact?: boolean }) {
+function CopyAction() {
   const [message, setMessage] = useState('');
   const [manual, setManual] = useState('');
   const timer = useRef<number>(0);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const Icon = message === 'Copied' ? Check : kind === 'email' ? Copy : LinkSimple;
-  const label = 'Copy ' + kind;
+  const Icon = message === 'Copied' ? Check : LinkSimple;
+  const label = 'Copy link';
   async function copy() {
-    const text = kind === 'email' ? email : location.origin + location.pathname;
+    const text = location.origin + location.pathname;
     clearTimeout(timer.current);
     setManual('');
     try {
@@ -24,10 +24,10 @@ function CopyAction({ kind, compact = false }: { kind: 'email' | 'link'; compact
     }
     timer.current = window.setTimeout(() => setMessage(''), 3000);
   }
-  return <><button className={'copy-' + kind} type="button" onClick={copy} aria-label={label}>
-    <Icon aria-hidden/><span role="status" data-copied={message === 'Copied'}>{message || (compact ? 'Copy' : label)}</span>
+  return <><button className="copy-link" type="button" onClick={copy} aria-label={label}>
+    <Icon aria-hidden/><span role="status" data-copied={message === 'Copied'}>{message || label}</span>
   </button>
-    {manual && <input className="manual-copy" readOnly value={manual} aria-label={kind + ' to copy manually'}
+    {manual && <input className="manual-copy" readOnly value={manual} aria-label="link to copy manually"
       ref={field => { if (field) { field.focus(); field.select(); } }}
       onClick={event => event.currentTarget.select()}
       onKeyDown={event => {
@@ -40,13 +40,11 @@ function CopyAction({ kind, compact = false }: { kind: 'email' | 'link'; compact
   </>;
 }
 
-export const CopyEmail = ({ compact = false }: { compact?: boolean }) => <CopyAction kind="email" compact={compact}/>;
-
 export function ShareLink() {
   const [native, setNative] = useState(false);
   useEffect(() => setNative(typeof navigator.share === 'function'), []);
   return <div className="share-link">
-    <CopyAction kind="link"/>
+    <CopyAction/>
     {native && <button type="button" aria-label="Share" onClick={async () => {
       try { await navigator.share({ title: document.title, url: location.origin + location.pathname }); }
       catch (error) { if ((error as Error).name !== 'AbortError') setNative(false); }
