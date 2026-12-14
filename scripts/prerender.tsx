@@ -13,10 +13,10 @@ const template = (await readFile('dist/index.html', 'utf8'))
 await sharp('public/favicon.png').resize(180).flatten({background: 'white'}).png().toFile('dist/apple-touch-icon.png');
 const urls: string[] = [];
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
-for(const path of ['/','/about/','/blog/','/projects/','/404.html',...projects.map(p=>`/projects/${p.slug}/`),...posts.map(p=>`/blog/${p.slug}/`)]){
+for(const path of ['/','/about/','/blog/','/projects/','/sitemap/','/404.html',...projects.map(p=>`/projects/${p.slug}/`),...posts.map(p=>`/blog/${p.slug}/`)]){
  const page=route(path),post=page.post, project=page.project, entry=post||project;
- const title=entry?`${entry.title} - Aman Sanoj`:page.home?'Aman Sanoj – Software and Electronics':page.about?'About - Aman Sanoj':page.list?'Cybersecurity and Software Blog - Aman Sanoj':page.projectList?'Software and Hardware Projects - Aman Sanoj':'Page Not Found - Aman Sanoj';
- const description=entry?.summary||(path==='/404.html'?'This page could not be found. Return to Aman Sanoj’s homepage, projects, or blog.':page.home?'Aman Sanoj’s projects and writing on web apps, macOS tools and electronics.':page.about?'Aman Sanoj studies Computer Science at the University of Wollongong in Dubai and builds web apps, Mac tools and electronics projects.':page.projectList?'Web apps, hardware and developer tools by Aman Sanoj.':'Aman Sanoj writes about software projects, security disclosures and experiments with devices.');
+ const title=entry?`${entry.title} - Aman Sanoj`:page.home?'Aman Sanoj – Software and Electronics':page.about?'About - Aman Sanoj':page.list?'Cybersecurity and Software Blog - Aman Sanoj':page.projectList?'Software and Hardware Projects - Aman Sanoj':page.sitemap?'Sitemap - Aman Sanoj':'Page Not Found - Aman Sanoj';
+ const description=entry?.summary||(path==='/404.html'?'This page could not be found. Return to Aman Sanoj’s homepage, projects, or blog.':page.home?'Aman Sanoj’s projects and writing on web apps, macOS tools and electronics.':page.about?'Aman Sanoj studies Computer Science at the University of Wollongong in Dubai and builds web apps, Mac tools and electronics projects.':page.projectList?'Web apps, hardware and developer tools by Aman Sanoj.':page.sitemap?'A complete index of Aman Sanoj’s published pages, projects and articles.':'Aman Sanoj writes about software projects, security disclosures and experiments with devices.');
  let meta=`<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:type" content="${post?'article':'website'}"><meta property="og:url" content="${origin}${path}">`;
  if(path==='/404.html')meta+='<meta name="robots" content="noindex">';else meta+=`<link rel="canonical" href="${origin}${path}">`;
  const image=entry?.media?`${origin}${path}og.jpg`:`${origin}/assets/og/site.jpg`;
@@ -37,7 +37,7 @@ for(const path of ['/','/about/','/blog/','/projects/','/404.html',...projects.m
  const target=path.endsWith('.html')?`dist${path}`:`dist${path}index.html`;
  await mkdir(target.slice(0,target.lastIndexOf('/')),{recursive:true});await writeFile(target,html);
 }
-console.log(`Prerendered ${posts.length+projects.length+5} static pages`);
+console.log(`Prerendered ${posts.length+projects.length+6} static pages`);
 
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

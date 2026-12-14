@@ -185,7 +185,7 @@ test('every prerendered page links to existing local routes, images and anchors'
 
 test('sharing metadata uses real entry imagery or the shared NeonOS photograph',async()=>{
  const {default:projects}=await import('../src/generated/projects.json');
- const pages=[...['','about/','blog/','projects/','404.html'].map(path=>({path,cover:false})),...posts.map(post=>({path:`blog/${post.slug}/`,cover:Boolean(post.media)})),...projects.map(project=>({path:`projects/${project.slug}/`,cover:Boolean(project.media)}))];
+ const pages=[...['','about/','blog/','projects/','sitemap/','404.html'].map(path=>({path,cover:false})),...posts.map(post=>({path:`blog/${post.slug}/`,cover:Boolean(post.media)})),...projects.map(project=>({path:`projects/${project.slug}/`,cover:Boolean(project.media)}))];
  const fallback='https://amansanoj.com/assets/og/site.jpg';
  const sharedPhoto=await readFile('dist/assets/og/site.jpg');
  expect(sharedPhoto.equals(await readFile('dist/projects/neon-os/og.jpg'))).toBe(true);
@@ -228,7 +228,7 @@ test('discovery, canonical URLs, linked schema and internal targets agree', asyn
  expect(await readFile('dist/robots.txt','utf8')).toContain('Sitemap: '+origin+'/sitemap.xml');
  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
  const {default:projects}=await import('../src/generated/projects.json');
- expect(new Set(urls).size).toBe(4+posts.length+projects.length);
+ expect(new Set(urls).size).toBe(5+posts.length+projects.length);
  expect(urls.length).toBe(new Set(urls).size);
  const titles = new Set<string>();
  const descriptions = new Set<string>();
@@ -313,4 +313,17 @@ test('a compliant PNG takes precedence and fills every cover derivative', async 
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test('the HTML sitemap and global footer expose current published destinations',async()=>{
+ const {default:projects}=await import('../src/generated/projects.json');
+ const map=await readFile('dist/sitemap/index.html','utf8');
+ for(const entry of projects) expect(map).toContain('href="/projects/'+entry.slug+'/"');
+ for(const entry of posts) expect(map).toContain('href="/blog/'+entry.slug+'/"');
+ for(const file of ['dist/index.html','dist/about/index.html','dist/404.html']){
+  const html=await readFile(file,'utf8');
+  expect(html).toContain('aria-label="Footer navigation"');
+  expect(html).toContain('href="/sitemap/"');
+  expect(html.match(/href="mailto:me@amansanoj.com"/g)?.length).toBe(1);
+ }
 });

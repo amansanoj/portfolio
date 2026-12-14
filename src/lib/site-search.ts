@@ -17,6 +17,7 @@ const entries = [
   entry({ title: 'About', href: '/about/', kind: 'Page' }, 'Aman Sanoj contact email education GitHub'),
   entry({ title: 'Projects', href: '/projects/', kind: 'Page' }),
   entry({ title: 'Blog', href: '/blog/', kind: 'Page' }, 'writing articles posts'),
+  entry({ title: 'Sitemap', href: '/sitemap/', kind: 'Page' }, 'site map index navigation'),
   ...projects.map(p => entry({ title: p.title, summary: p.summary, href: '/projects/' + p.slug + '/', kind: 'Project' },
     [p.category, p.kind, ...p.stack].join(' '), p.summary + ' ' + p.content)),
   ...posts.map(p => entry({ title: p.title, summary: p.summary, href: '/blog/' + p.slug + '/', kind: 'Post' },

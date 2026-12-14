@@ -72,11 +72,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const footer = page.locator('.journal-footer');
       const email = footer.getByRole('link', { name: 'me@amansanoj.com', exact: true });
       await expect(email).toHaveAttribute('href', 'mailto:me@amansanoj.com');
-      await expect(footer.getByRole('group', { name: 'Social profiles' }).getByRole('link')).toHaveCount(2);
+      await expect(footer.getByRole('navigation', { name: 'Footer navigation' }).getByRole('link', { name: 'GitHub' })).toBeVisible();
+      await expect(footer.getByRole('link', { name: 'Sitemap', exact: true })).toHaveAttribute('href', '/sitemap/');
       await expect(footer.getByRole('button', { name: 'Copy email' })).toHaveCount(0);
       const sizes = await footer.evaluate(el => ({
         overflow: document.documentElement.scrollWidth - innerWidth,
-        email: parseFloat(getComputedStyle(el.querySelector('.footer-email')!).fontSize),
+        email: parseFloat(getComputedStyle(el.querySelector('.footer-name')!).fontSize),
         signature: parseFloat(getComputedStyle(el.querySelector('.signature')!).fontSize),
         controls: Array.from(el.querySelectorAll('a, button'), control => control.getBoundingClientRect().height),
       }));
@@ -87,7 +88,21 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThanOrEqual(1);
     }
     await page.goto('/');
-    await expect(page.locator('.journal-footer .footer-contact')).toHaveCount(0);
+    await expect(page.locator('.journal-footer .footer-main')).toHaveCount(1);
     await expect(page.locator('a[href="mailto:me@amansanoj.com"]')).toHaveCount(1);
   });
 }
+
+test('footer search uses the shared dialog and restores its own focus', async ({ page }) => {
+ await page.goto('/about/');
+ const trigger=page.getByRole('button',{name:'Search the website'});
+ await trigger.click();
+ const dialog=page.getByRole('dialog',{name:'Search site'});
+ await expect(dialog).toBeVisible();
+ await dialog.getByRole('combobox').fill('Sitemap');
+ await expect(dialog.getByRole('option').first()).toHaveAttribute('href','/sitemap/');
+ await page.keyboard.press('Escape');
+ await expect(trigger).toBeFocused();
+ await page.locator('footer').getByRole('link',{name:'Sitemap',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Sitemap',level:1})).toBeVisible();
+});

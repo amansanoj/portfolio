@@ -18,6 +18,7 @@ export function route(path: string) {
   return {
     home: clean === '/',
     about: clean === '/about',
+    sitemap: clean === '/sitemap',
     list: clean === '/blog',
     projectList: clean === '/projects',
     project: projects.find(p => clean === `/projects/${p.slug}`),
@@ -35,6 +36,10 @@ async function loadPage(page: ReturnType<typeof route>) {
   if (page.about) {
     const { About } = await import('./components/About');
     return <About/>;
+  }
+  if (page.sitemap) {
+    const { Sitemap } = await import('./components/Sitemap');
+    return <Sitemap projects={projects} posts={posts}/>;
   }
   if (page.projectList || page.project) {
     const [{ ProjectDirectory, ProjectPage }, renderer] = await Promise.all([
@@ -68,7 +73,7 @@ export async function loadApp(path: string) {
       <a className="skip" href="#main">Skip to Content</a>
       <JournalHeader path={path}/>
       <main id="main">{content}</main>
-      <JournalFooter home={page.home}/>
+      <JournalFooter/>
     </div>
     {entry && <BottomBlur/>}
     {progress && <progress.ReadingProgress/>}

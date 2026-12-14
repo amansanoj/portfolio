@@ -304,7 +304,9 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
 
 .journal-header nav { width: auto; flex-wrap: nowrap; gap: clamp(10px, 2vw, 30px); }
 
-.site-shell > .journal-footer { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; border-top: 1px solid var(--border); padding-block: .4rem clamp(1rem,2vw,1.75rem); font-size: 13px; }
+.site-shell > .journal-footer { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; border-top: 1px solid var(--border); padding-block: 0 clamp(1rem,2vw,1.75rem); font-size: 13px; }
+.site-shell:has(.landing) > .journal-footer { margin-top: var(--journal-section); }
+.site-shell > #contact.journal-footer { border-top: 1px solid var(--border); padding-block: 0 clamp(1rem,2vw,1.75rem); }
 .journal-footer a { color: var(--supporting-color); text-decoration-thickness: 1px; }
 @media (max-width: 480px) {
   .site-shell > .journal-header { min-height: 60px; }

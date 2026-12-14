@@ -18,9 +18,9 @@ main:has(> .landing) {
   line-height: 1.5;
 }
 .landing a { text-decoration: none; }
-.landing :is(.journal-link,.landing-socials a):hover { text-decoration: underline; }
+.landing .journal-link:hover { text-decoration: underline; }
 .landing a:focus-visible { outline-offset: 4px; }
-.journal-link, .landing-socials a {
+.journal-link {
   display: inline-flex;
   align-items: center;
   gap: .55em;
@@ -72,7 +72,7 @@ main:has(> .landing) {
 .language-static svg { height: 27px; font-size: 27px; }
 
 .landing #projects { border: 0; padding: 0; }
-.landing-writing, .landing-background, .landing-contact { margin-top: var(--journal-section); }
+.landing-writing, .landing-background { margin-top: var(--journal-section); }
 .journal-section-heading {
   display: flex;
   align-items: center;
@@ -125,7 +125,7 @@ main:has(> .landing) {
 .landing-posts article:first-child a { padding-top: 0; }
 .landing-posts article:last-child a { padding-bottom: 0; }
 .landing-posts article + article { border-top: 1px solid color-mix(in srgb, var(--foreground) 11%,transparent); }
-.landing-writing, .landing-background, .landing-contact {
+.landing-writing, .landing-background {
   display: grid;
   grid-template-columns: var(--column) minmax(0,1fr);
   column-gap: var(--figure-gap);
@@ -141,34 +141,18 @@ main:has(> .landing) {
   line-height: 1.6;
   text-wrap: pretty;
 }
-.landing #contact { padding: 0 0 clamp(2rem,4vw,4rem); border: 0; }
-.contact-email {
-  display: inline-flex;
-  align-items: center;
-  gap: .2em;
-  justify-self: start;
-  max-width: 100%;
-  font: 520 clamp(1.5rem,4.45vw,3.8rem)/1.15 var(--font-display);
-  color: var(--primary);
-  letter-spacing: -.018em;
-}
-.contact-email svg { width: .68em; height: .68em; color: var(--secondary); }
-.contact-email:hover { color: var(--interaction); }
-.landing-socials { display: flex; grid-column: 2; gap: 1.5rem; margin-top: .65rem; }
 @media (prefers-reduced-motion: no-preference) {
   .journal-post-link h3 { transition: color var(--micro); }
-  .journal-link svg, .contact-email svg, .journal-post-link img { transition: transform var(--standard) var(--figure-ease); }
+  .journal-link svg, .journal-post-link img { transition: transform var(--standard) var(--figure-ease); }
   .journal-post-link:is(:focus-visible,:hover) img { transform: scale(1.035); }
   .journal-link:hover svg { transform: translateX(3px); }
-  .contact-email:hover svg { transform: translate(3px,-3px); }
 }
 @media (max-width: 900px) {
-  .landing-writing, .landing-background, .landing-contact { display: block; }
+  .landing-writing, .landing-background { display: block; }
   .landing-background h2 { font-size: clamp(1.55rem, 3.45vw, 2rem); }
   .landing-writing .journal-section-heading { display: flex; }
   .landing-writing .journal-link { margin-top: 0; }
   .landing-background p { margin-top: 1rem; }
-  .contact-email { font-size: min(7.65vw,3.5rem); margin-top: .65rem; min-height: var(--control-height); }
 }
 @media (max-width: 700px) {
   .landing-languages { gap: .5rem; }
@@ -186,12 +170,11 @@ main:has(> .landing) {
   }
   .landing-languages button:active,
   .journal-post-link:active .journal-post-image { scale: .96 }
-  .landing-socials svg, .journal-footer a { transition: transform var(--micro) var(--ease-out) }
-  .landing-socials a:hover svg { transform: translate(2px,-2px) }
+  .journal-footer a { transition: transform var(--micro) var(--ease-out) }
   .journal-footer a[href="#top"]:hover { transform: translateY(-2px) }
   @supports (animation-timeline: view()) {
     .landing-writing .journal-post-link,
-    .landing-background h2, .landing-contact .contact-email {
+    .landing-background h2 {
       animation: meet-page linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 22%;

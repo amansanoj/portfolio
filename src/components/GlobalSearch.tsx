@@ -16,6 +16,16 @@ function highlight(text: string, terms: string[]) {
     .map((part, i) => i % 2 ? <mark key={i}>{part}</mark> : part);
 }
 
+// Both entry points open the same dialog and restore focus to their own opener.
+export function FooterSearch() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return ready ? <button type="button" className="footer-search" aria-haspopup="dialog"
+    onClick={event => document.dispatchEvent(new CustomEvent('portfolio:open-search', { detail: event.currentTarget }))}>
+    <MagnifyingGlass size={18} aria-hidden/><span>Search the website</span><kbd aria-hidden>⌘ K</kbd>
+  </button> : null;
+}
+
 export function GlobalSearch() {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -71,8 +81,16 @@ export function GlobalSearch() {
       else open(document.activeElement instanceof HTMLElement && document.activeElement !== document.body
         ? document.activeElement : trigger.current);
     }
+    function fromFooter(event: Event) {
+      const from = (event as CustomEvent<HTMLElement>).detail;
+      open(from);
+    }
     document.addEventListener('keydown', shortcut);
-    return () => document.removeEventListener('keydown', shortcut);
+    document.addEventListener('portfolio:open-search', fromFooter);
+    return () => {
+      document.removeEventListener('keydown', shortcut);
+      document.removeEventListener('portfolio:open-search', fromFooter);
+    };
   }, []);
 
   return <>
