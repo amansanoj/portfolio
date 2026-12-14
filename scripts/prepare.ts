@@ -9,6 +9,7 @@ import { projectRepository, refreshProjectDates, type ActivityCache } from './li
 import { updateActivity } from './refresh-activity';
 import { prepareAssets } from './lib/content-images';
 import { prepareFavicons } from './lib/favicons';
+import { writeImageManifest } from './lib/image-manifest';
 
 type ProjectMetadata = Partial<Pick<Project, 'category' | 'kind' | 'period' | 'directorySummary' | 'completed' | 'lastUpdated' | 'order' | 'stack' | 'links'>>;
 
@@ -106,4 +107,5 @@ console.log(`Prepared ${posts.length} posts and ${projects.length} projects with
 
 await mkdir('public/assets/og', { recursive:true });
 await copyFile('public/projects/neon-os/og.jpg','public/assets/og/site.jpg');
+await writeImageManifest();
 await closeDiagramRenderer();

@@ -25,7 +25,7 @@ export function MediaPreview({ entry, sizes, variant = 'preview', className, eag
     sizes, width, height,
     alt: entry.media.alt,
     className: ['entry-cover', className].filter(Boolean).join(' '),
-    loading: eager ? 'eager' as const : 'lazy' as const,
+    loading: 'eager' as const,
     fetchPriority: eager ? 'high' as const : undefined,
     decoding: 'async' as const,
   };

@@ -47,6 +47,8 @@ Describe the image in an optional `media.json` file.
 
 Legacy `source` is used only when no cover exists. Older `alternate` files still get responsive variants. The builder ignores legacy crop, padding and background instructions. Entries without source imagery use a text-only layout and share the NeonOS social image.
 
+The first page in a browser tab eagerly loads its own images, including offscreen gallery slides and embedded media. After those images settle, a generated, content-versioned manifest warms the remaining published artwork, responsive variants and full-size originals with three low-priority image requests at a time. Successful preloads stay referenced for that document; later navigations reuse the browser HTTP cache. A session marker skips a completed warmup for the same asset version; failures can retry on later pages. Browser cache eviction and HTTP freshness still apply; no offline storage or loading overlay is introduced.
+
 Generated JSON, responsive media and prerendered pages live under ignored output directories. Edit the Markdown, source media and metadata to publish changes.
 
 ## Design and accessibility

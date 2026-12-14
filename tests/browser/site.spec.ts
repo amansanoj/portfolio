@@ -1,4 +1,4 @@
-import { test,expect, type Page, type Request } from '@playwright/test';
+import { test,expect, type Page } from '@playwright/test';
 import posts from '../../src/generated/posts.json' with { type: 'json' };
 import projects from '../../src/generated/projects.json' with { type: 'json' };
 
@@ -156,9 +156,6 @@ test('native cursors remain in both themes with zoom-in only on image triggers',
 
 test('directories use responsive 4:3 previews only where original artwork exists', async ({ page }) => {
   for (const path of ['/blog/', '/projects/']) {
-    const requested: string[] = [];
-    const observe = (request: Request) => requested.push(new URL(request.url()).pathname);
-    page.on('request', observe);
     await page.goto(path);
     if (path === '/projects/') await page.getByRole('button', { name: /gallery/i }).click();
     const catalog = path === '/projects/' ? projects : posts;
@@ -181,6 +178,8 @@ test('directories use responsive 4:3 previews only where original artwork exists
         await image.evaluate((element: HTMLImageElement) => element.decode());
         await expect(image).toHaveAttribute('srcset', /\d+w/);
         await expect(image).toHaveAttribute('sizes', /.+/);
+        await expect(image).toHaveAttribute('loading', 'eager');
+        expect(await image.evaluate((element: HTMLImageElement) => element.currentSrc)).toMatch(/\/preview-\d+\.webp$/);
         const metrics = await image.evaluate((element: HTMLImageElement) => {
           const box = element.getBoundingClientRect();
           return [[element.naturalWidth, element.naturalHeight], [box.width, box.height]];
@@ -190,8 +189,6 @@ test('directories use responsive 4:3 previews only where original artwork exists
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
     }
 
-    page.off('request', observe);
-    expect(requested.filter(url => /\/cover\.(jpg|jpeg|png|webp)$/i.test(url))).toEqual([]);
   }
 });
 

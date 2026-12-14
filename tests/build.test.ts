@@ -345,3 +345,26 @@ test('the HTML sitemap and global footer expose current published destinations',
   expect(html.match(/href="mailto:me@amansanoj.com"/g)?.length).toBe(1);
  }
 });
+
+test('image warmup manifest includes responsive candidates, originals and embedded images',async()=>{
+ const {default:manifest}=await import('../src/generated/image-preload.json');
+ const {default:projects}=await import('../src/generated/projects.json');
+ expect(manifest.version).toMatch(/^[a-f0-9]{64}$/);
+ expect(new Set(manifest.urls).size).toBe(manifest.urls.length);
+ for(const [section,entries] of [['projects',projects],['blog',posts]] as const){
+  for(const entry of entries){
+   if(!entry.media)continue;
+   const base='/'+section+'/'+entry.slug+'/';
+   for(const source of [...entry.media.preview.sources,...entry.media.feature.sources])
+    expect(manifest.urls).toContain(base+source.file);
+   if(entry.media.original)expect(manifest.urls).toContain(base+entry.media.original);
+  }
+ }
+ for(const url of manifest.urls)await access('dist'+decodeURIComponent(url));
+ expect(manifest.urls).toContain('/projects/cardputer-now-playing/demo.gif');
+ expect(manifest.urls).toContain('/projects/macro-pad/profiles.png');
+ const home=await readFile('dist/index.html','utf8');
+ const gallery=home.match(/<img\b[^>]*>/g)??[];
+ expect(gallery.length).toBeGreaterThan(4);
+ for(const image of gallery)expect(image).toContain('loading="eager"');
+});

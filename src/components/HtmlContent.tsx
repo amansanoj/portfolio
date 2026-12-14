@@ -192,12 +192,12 @@ export function HtmlContent({ html, variant }: { html: string; variant: 'article
       const child = node.children[0];
       if (child instanceof Element && child.name === 'img') {
         return <figure className="journal-figure">
-          <ViewableImage {...attributesToProps(child.attribs)} loading="lazy"/>
+          <ViewableImage {...attributesToProps(child.attribs)} loading="eager" decoding="async"/>
           {child.attribs.alt && <figcaption>{child.attribs.alt}</figcaption>}
         </figure>;
       }
     }
-    if (node.name === 'img') return <ViewableImage {...attributesToProps(node.attribs)} loading="lazy"/>;
+    if (node.name === 'img') return <ViewableImage {...attributesToProps(node.attribs)} loading="eager" decoding="async"/>;
     if (node.name === 'pre') {
       const code = node.children.find(child => child instanceof Element && child.name === 'code');
       const language = code instanceof Element ? code.attribs.class?.match(/\blanguage-([^\s]+)/)?.[1] : undefined;

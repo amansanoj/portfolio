@@ -1,5 +1,6 @@
 import { hydrateRoot, createRoot } from 'react-dom/client';
 import { loadApp } from './App';
+import { warmImages } from './lib/image-preload';
 // Prerendered pages need these styles before JS loads, even without hydration.
 import './components/journal-pages.css';
 import './components/projects.css';
@@ -18,4 +19,7 @@ const root = document.getElementById('root')!;
 loadApp(window.location.pathname).then(app => {
   if (root.hasChildNodes()) hydrateRoot(root, app);
   else createRoot(root).render(app);
+  // The prerendered page starts image requests before JavaScript. Give a
+  // client-only render a frame to mount before collecting its images, too.
+  requestAnimationFrame(() => requestAnimationFrame(() => void warmImages()));
 });

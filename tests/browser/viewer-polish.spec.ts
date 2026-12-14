@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import projects from "../../src/generated/projects.json" with { type: "json" };
 
 test('the cover viewer explains a pending request and recovers from a failed original', async ({ page }) => {
-  await page.goto('/projects/tether/');
   let release!: () => void;
   const pending = new Promise<void>(resolve => { release = resolve; });
   const originalFile = projects.find(project => project.slug === 'tether')!.media!.original;
@@ -12,6 +11,7 @@ test('the cover viewer explains a pending request and recovers from a failed ori
     await pending;
     await route.abort();
   });
+  await page.goto('/projects/tether/', { waitUntil: 'domcontentloaded' });
   const opener = page.getByRole('button', { name: /Enlarge image/ }).first();
   await opener.click();
   const dialog = page.getByRole('dialog');
