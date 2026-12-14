@@ -24,21 +24,32 @@ export function JournalHeader({ path }: { path: string }) {
   </header>;
 }
 
-export function ContactLinks() {
+function SocialLinks() {
   return <>
-    <CopyEmail/>
     <a href="https://github.com/amansanoj">GitHub <ArrowUpRight aria-hidden/></a>
     <a href="https://www.linkedin.com/in/amansanoj">LinkedIn <ArrowUpRight aria-hidden/></a>
   </>;
 }
 
+export function ContactLinks() {
+  return <><CopyEmail/><SocialLinks/></>;
+}
+
 export function JournalFooter({ home }: { home: boolean }) {
   return <footer className="journal-footer">
-    <span className="signature">© <span id="year">{new Date().getUTCFullYear()}</span> Aman Sanoj</span>
     {!home && <div className="footer-contact">
-      <a href={'mailto:' + email}>{email}</a>
-      <ContactLinks/>
+      <div className="footer-address">
+        <span className="footer-label">Contact</span>
+        <div className="footer-email-row">
+          <a className="footer-email" href={'mailto:' + email}>{email}</a>
+          <CopyEmail compact/>
+        </div>
+      </div>
+      <div className="footer-socials" role="group" aria-label="Social profiles"><SocialLinks/></div>
     </div>}
-    <a href="#top">Back to top <ArrowUp aria-hidden/></a>
+    <div className="footer-meta">
+      <span className="signature">© <span id="year">{new Date().getUTCFullYear()}</span> Aman Sanoj</span>
+      <a className="footer-top" href="#top">Back to top <ArrowUp aria-hidden/></a>
+    </div>
   </footer>;
 }

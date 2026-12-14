@@ -65,3 +65,33 @@ for (const width of [320, 1440]) for (const colorScheme of ['light', 'dark'] as 
     expect(await subject.evaluate(el => el.clientHeight)).toBeGreaterThan(30);
   });
 }
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`footer has a readable contact hierarchy at all widths in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    for (const width of [320, 390, 430, 768, 1440]) {
+      await page.setViewportSize({ width, height: 850 });
+      await page.goto('/about/');
+      await page.evaluate(() => document.fonts.ready);
+      const footer = page.locator('.journal-footer');
+      const email = footer.getByRole('link', { name: 'me@amansanoj.com', exact: true });
+      await expect(email).toHaveAttribute('href', 'mailto:me@amansanoj.com');
+      await expect(footer.getByRole('group', { name: 'Social profiles' }).getByRole('link')).toHaveCount(2);
+      await expect(footer.getByRole('button', { name: 'Copy email' })).toBeVisible();
+      const sizes = await footer.evaluate(el => ({
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        email: parseFloat(getComputedStyle(el.querySelector('.footer-email')!).fontSize),
+        signature: parseFloat(getComputedStyle(el.querySelector('.signature')!).fontSize),
+        controls: Array.from(el.querySelectorAll('a, button'), control => control.getBoundingClientRect().height),
+      }));
+      expect(sizes.overflow).toBeLessThanOrEqual(1);
+      expect(sizes.email).toBeGreaterThan(sizes.signature);
+      expect(Math.min(...sizes.controls)).toBeGreaterThanOrEqual(44);
+      await footer.getByRole('link', { name: 'Back to top' }).click();
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThanOrEqual(1);
+    }
+    await page.goto('/');
+    await expect(page.locator('.journal-footer .footer-contact')).toHaveCount(0);
+    await expect(page.locator('a[href="mailto:me@amansanoj.com"]')).toHaveCount(1);
+  });
+}

@@ -304,13 +304,12 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
 
 .journal-header nav { width: auto; flex-wrap: nowrap; gap: clamp(10px, 2vw, 30px); }
 
-.site-shell > .journal-footer { display: flex; gap: 1rem 2rem; align-items: center; border-top: 1px solid var(--border); padding-block: 20px 28px; font-size: 13px; }
+.site-shell > .journal-footer { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; border-top: 1px solid var(--border); padding-block: .4rem clamp(1rem,2vw,1.75rem); font-size: 13px; }
 .journal-footer a { color: var(--supporting-color); text-decoration-thickness: 1px; }
 @media (max-width: 480px) {
   .site-shell > .journal-header { min-height: 60px; }
 
   .journal-header nav { gap: clamp(10px,3.6vw,15px); }
-  .site-shell > .journal-footer { gap: 0 16px; }
 }
 
 /* Native same-origin navigation keeps normal history and anchor behaviour. */
