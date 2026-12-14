@@ -259,6 +259,24 @@ test('discovery, canonical URLs, linked schema and internal targets agree', asyn
  }
  expect(titles.size).toBe(urls.length);
  expect(descriptions.size).toBe(urls.length);
+ const brand = JSON.parse(await readFile('public/assets/vendor/brand-tokens.json','utf8'));
+ for (const [file,theme] of [['favicon.png','light'],['favicon-dark.png','dark']] as const) {
+  const expected = brand.color.rgb[theme].base.primary.match(/\d+/g).map(Number);
+  const {data,info}=await sharp('dist/'+file).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  expect([info.width,info.height,info.channels]).toEqual([128,128,4]);
+  let solid=0, transparent=0;
+  for(let i=0;i<data.length;i+=4){
+   if(data[i+3]===0)transparent++;
+   if(data[i+3]===255){
+    solid++;
+    for(let c=0;c<3;c++)expect(Math.abs(data[i+c]-expected[c])).toBeLessThanOrEqual(1);
+   }
+  }
+  expect(solid).toBeGreaterThan(100);
+  expect(transparent).toBeGreaterThan(100);
+ }
+ const ico=await readFile('dist/favicon.ico');
+ expect([...ico.subarray(0,6)]).toEqual([0,0,1,0,1,0]);
  for(const file of ['favicon.png','favicon-dark.png','apple-touch-icon.png']){
   const info = await sharp('dist/'+file).metadata();
   expect(info.width).toEqual(info.height);

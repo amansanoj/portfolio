@@ -6,6 +6,10 @@ test('the mobile masthead keeps all destinations and tools reachable', async ({ 
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/about/');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  const home = page.getByRole('link', { name: 'Aman Sanoj, home' });
+  await expect(home).toHaveText('AS');
+  await expect(home).toHaveCSS('white-space', 'nowrap');
+  expect(await home.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Geist');
   await expect(nav.getByRole('button', { name: 'Search site' })).toBeVisible();
   for (const control of await nav.locator('a, button').all()) {
     await expect(control).toBeInViewport({ ratio: 1 });

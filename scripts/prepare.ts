@@ -8,6 +8,7 @@ import seedDates from './project-dates.seed.json';
 import { projectRepository, refreshProjectDates, type ActivityCache } from './lib/project-dates';
 import { updateActivity } from './refresh-activity';
 import { prepareAssets } from './lib/content-images';
+import { prepareFavicons } from './lib/favicons';
 
 type ProjectMetadata = Partial<Pick<Project, 'category' | 'kind' | 'period' | 'directorySummary' | 'completed' | 'lastUpdated' | 'order' | 'stack' | 'links'>>;
 
@@ -36,6 +37,7 @@ async function directories(folder: string) {
   return (await readdir(folder,{withFileTypes:true})).filter(entry=>entry.isDirectory());
 }
 
+await prepareFavicons();
 await mkdir('src/generated',{recursive:true});
 await rm('public/blog',{recursive:true,force:true});
 await mkdir('public/blog',{recursive:true});

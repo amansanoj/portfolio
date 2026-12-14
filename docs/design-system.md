@@ -21,6 +21,7 @@ Copy link and code both announce “Copied” with a check and reset after three
 
 ## Type, controls and layout
 
+- The masthead home mark is AS in Geist Bold, using primary ink in each theme. Generate the browser icons from the same vendored font and brand primary colors; do not add a badge, border or decorative background to the tab mark.
 - Use Instrument Sans and display tracking for titles. Use Geist for controls, reading, summaries and captions. Use the shared caption size for standard metadata and media captions. Keep time and date figures tabular.
 - Use the journal gutter, width and reading measure. Case studies keep the wider figure span and desktop side headings. Use body weight for marked text and ordinary bold for supporting facts. In the current Markdown renderer, double asterisks opt into the marker. Use inline b markup for unmarked visual emphasis.
 - Size standard touch controls with the 44px control token. Outlined collection fields add two border pixels. Use brand radius for actions, media radius for artwork and dialogs. Preserve native selects, the reset action and live result counts. Filters and view state remain in the URL.

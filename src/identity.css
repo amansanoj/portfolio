@@ -165,7 +165,7 @@
 @media (max-width: 510px) {
 }
 
-.journal-header .home { min-height: var(--control-height); line-height: 1.12; font-family: var(--font-display); }
+.journal-header .home { min-height: var(--control-height); min-width: var(--control-height); flex-shrink: 0; white-space: nowrap; font: 700 1.4rem/1 var(--font-body); letter-spacing: -.04em; }
 .journal-header nav a[aria-current] {
   color: var(--interaction);
   font-weight: 650;
@@ -185,12 +185,10 @@
   .share-link:has(.manual-copy) { flex-wrap: wrap; }
 }
 @media (max-width: 410px) {
-  .journal-header .home { width: 3.5em; }
   .journal-header nav { gap: clamp(3px, 1.6vw, 7px); font-size: .8125rem; }
 }
 @media (max-width: 355px) {
   .site-shell > .journal-header { flex-wrap: wrap; padding-block: 0; gap: 0; }
-  .journal-header .home { width: auto; }
   .journal-header nav { width: 100%; justify-content: space-between; }
 }
 @media (scripting: none) {

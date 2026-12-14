@@ -300,7 +300,7 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
   padding-block: 10px;
   border-bottom: 1px solid var(--border);
 }
-.journal-header .home { display: inline-flex; align-items: center; gap: .7rem; letter-spacing: -.012em; font-size: 1rem; }
+.journal-header .home { display: inline-flex; align-items: center; }
 
 .journal-header nav { width: auto; flex-wrap: nowrap; gap: clamp(10px, 2vw, 30px); }
 

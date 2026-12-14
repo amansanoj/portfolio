@@ -46,7 +46,8 @@ test('footer fills spare space and stays below long content', async ({page}) => 
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       if (path.includes('?')) await expect(page.getByRole('searchbox')).toHaveValue('no-such-project');
-      await expect(page.locator('.home')).toHaveText('Aman Sanoj');
+      await expect(page.locator('.home')).toHaveText('AS');
+      await expect(page.locator('.home')).toHaveAccessibleName('Aman Sanoj, home');
       const metrics = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth > innerWidth,
         footer: document.querySelector('footer')!.getBoundingClientRect().toJSON(),

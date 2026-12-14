@@ -12,7 +12,7 @@ const destinations = [
 
 export function JournalHeader({ path }: { path: string }) {
   return <header id="top" className="journal-header">
-    <a className="home" href="/" aria-label="Aman Sanoj, home">Aman Sanoj</a>
+    <a className="home" href="/" aria-label="Aman Sanoj, home">AS</a>
     <nav aria-label="Main navigation">
       {destinations.map(({ label, href }) => <a key={href} href={href}
         aria-current={path === href.slice(0, -1) || path.startsWith(href) ? 'page' : undefined}>
