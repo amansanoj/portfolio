@@ -26,10 +26,17 @@ async function initials(colors: Colors, size: number, opaque = false) {
   const trimmed = await sharp(mark).trim().png().toBuffer();
   const inset = Math.round(size * (opaque ? .16 : .055));
   const glyph = await sharp(trimmed).resize(size - 2 * inset, size - 2 * inset, { fit: 'inside' }).png().toBuffer();
-  const background = opaque ? hex(colors.background) : { r: 0, g: 0, b: 0, alpha: 0 };
-  const canvas = sharp({ create: { width: size, height: size, channels: 4, background } })
-    .composite([{ input: glyph, gravity: 'centre' }]);
-  return opaque ? canvas.removeAlpha().png().toBuffer() : canvas.png().toBuffer();
+  // Resampling may perturb RGB through alpha premultiplication. Preserve
+  // the rendered coverage mask, then assign the exact brand ink.
+  const { data, info } = await sharp({ create: {
+    width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 },
+  }}).composite([{ input: glyph, gravity: 'centre' }]).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const ink = colors.primary.match(/\d+/g)!.map(Number);
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = ink[0]; data[i+1] = ink[1]; data[i+2] = ink[2];
+  }
+  const canvas = sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } });
+  return opaque ? canvas.flatten({ background: hex(colors.background) }).png().toBuffer() : canvas.png().toBuffer();
 }
 
 // ICO supports an embedded PNG. This is a real ICO container, not a

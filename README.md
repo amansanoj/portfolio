@@ -67,8 +67,13 @@ Projects can add a `completed` field in `YYYY-MM` format when the completion mon
 
 ## Personal activity and review
 
-About displays the newest verified commit the build discovers for
-`amansanoj` (account ID 72658023), ordered by Git committer timestamp.
+About ranks public repositories by the number of distinct commits authored
+by `amansanoj` (account ID 72658023) with Git committer timestamps in the
+rolling 24 hours preceding the refresh. It displays the newest verified
+commit from the highest-count repository. Ties favor the latest commit,
+then repository name. A SHA repeated across branches counts once per
+repository. Issues, reviews and pull-request events are not commits and
+are not included in this ranking.
 Commit search can find work across owners but indexes default branches.
 Public events can reveal recent pushes to other refs, but GitHub delays
 and caps that feed. GraphQL contributions with authentication discover
@@ -87,15 +92,17 @@ workflow run and revoke the old credential. An unavailable or rejected
 token leaves a smaller anonymous REST budget.
 
 GitHub offers no exhaustive account-wide index of all commits across every
-public ref. The scan uses up to 100 search results, three pages each of
-public events and personal repositories, up to 100 contribution repositories,
-the first 100 branches per discovered repository, and up to 15 authored
-commits per history. Request budgets and a 35-second discovery deadline
-can reduce that coverage. Anonymous verification tries up to 12 candidates.
-A seven-day cache supplies candidate discovery during outages. Cached
-candidates still require a successful anonymous verification in the
-current build and are labeled when only the cache surfaced them. If
-visibility cannot be verified, the site shows only the profile link.
+public ref. The scan pages through up to 1,000 matching search results, three pages
+each of public events and personal repositories, up to 100 contribution
+repositories, and paginated branches and 24-hour histories in discovered
+repositories. Request budgets and a 60-second discovery deadline can
+reduce coverage; the ranking is based on discovered commits, not a
+guarantee of an exhaustive account-wide count. Anonymous verification
+tries the latest commit in up to 12 ranked repositories. The cached item
+helps rediscover a repository and is eligible as a labeled fallback only
+when no new candidates are found and its commit is still in the window.
+It must pass renewed anonymous verification. If no eligible recent commit
+can be verified, the site shows only the profile link.
 
 Pages refreshes on pushes to master and every six hours. Each scheduled
 run rebuilds the static Pages artifact. A separately served activity

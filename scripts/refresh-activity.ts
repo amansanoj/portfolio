@@ -11,6 +11,7 @@ export async function updateActivity() {
   await writeFile(path, JSON.stringify(snapshot));
   await writeFile('src/generated/activity.json', JSON.stringify(snapshot && {
     ...snapshot.item, verifiedAt: snapshot.verifiedAt, cached: snapshot.cached ?? false,
+    commitCount: snapshot.commitCount,
   }));
 }
 
