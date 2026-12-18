@@ -10,8 +10,9 @@ test('the mobile masthead keeps all destinations and tools reachable', async ({ 
   await expect(home).toHaveText('Aman Sanoj');
   await expect(home).toHaveCSS('white-space', 'nowrap');
   expect(await home.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Geist');
-  await expect(nav.getByRole('button', { name: 'Search site' })).toBeVisible();
-  for (const control of await nav.locator('a, button').all()) {
+  const header = page.getByRole('banner');
+  await expect(header.getByRole('button', { name: 'Search site' })).toBeVisible();
+  for (const control of await header.locator('a, button').all()) {
     await expect(control).toBeInViewport({ ratio: 1 });
     expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
@@ -125,8 +126,20 @@ test('one-row mobile masthead uses the official symbol and a stable navigation r
     expect(Math.max(...boxes.map(b => b.y)) - Math.min(...boxes.map(b => b.y))).toBeLessThan(2);
     expect(boxes.every((b,i) => b.height >= 44 && b.right <= width && (!i || b.left >= boxes[i-1].right - 1))).toBe(true);
     const active = header.locator('a[aria-current]');
-    const rule = await active.evaluate(el => getComputedStyle(el,'::after').width);
-    expect(parseFloat(rule)).toBeCloseTo((await active.boundingBox())!.width,0);
+    const geometry = await active.evaluate(el => {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      const rule = getComputedStyle(el, '::after');
+      return { width: parseFloat(rule.width), label: text.getBoundingClientRect().width,
+        offset: parseFloat(rule.left), inset: text.getBoundingClientRect().left - el.getBoundingClientRect().left };
+    });
+    expect(geometry.width).toBeCloseTo(geometry.label, 0);
+    expect(geometry.offset).toBeCloseTo(geometry.inset, 0);
+    await expect(header.locator('.global-trigger kbd')).toBeVisible({visible: width > 640});
+    if (width <= 640) {
+      expect(boxes[4].width).toEqual(boxes[5].width);
+      expect(boxes[4].width).toBe(44);
+    }
   }
   await page.setViewportSize({width:375,height:844});
   await page.locator('.monogram').click();
@@ -149,4 +162,18 @@ test('CERT-In punctuation is readable in lists, global search and article metada
   for (const selector of ['meta[name=description]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
     await expect(page.locator(selector)).toHaveAttribute('content', /India's.*CBSE's/);
   }
+});
+
+test('masthead tab order follows identity, links, theme and search', async ({page}) => {
+  await page.goto('/about/');
+  const header = page.getByRole('banner');
+  await header.locator('.home').focus();
+  for (const selector of ['a[href="/about/"]', 'a[href="/projects/"]', 'a[href="/blog/"]', '#theme', '.global-trigger']) {
+    await page.keyboard.press('Tab');
+    await expect(header.locator(selector)).toBeFocused();
+  }
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('combobox', {name: 'Search site'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(header.locator('.global-trigger')).toBeFocused();
 });

@@ -104,11 +104,6 @@ button:disabled { color: var(--muted-foreground); cursor: not-allowed; }
 .post-cover { display: block; width: auto; max-width: 100%; max-height: min(70svh, 640px); object-fit: contain; height: auto; margin: 0 auto 36px; border-radius: var(--radius); }
 .post-cover-link { display: block; width: 100%; }
 
-.theme-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: var(--control-height); min-height: var(--control-height); padding: 8px; margin: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--foreground); cursor: pointer; }
-.theme-toggle .theme-icon { color: inherit; }
-.theme-toggle .icon { width: 21px; height: 21px; }
-.theme-toggle:focus-visible { outline: var(--focus); outline-offset: 3px; }
-
 .post-body li { margin: 8px 0; }
 .post-body pre:focus-visible { outline: var(--focus); outline-offset: 3px; }
 .post-entry :is(h2, h3) { overflow-wrap: anywhere; text-wrap: pretty; }

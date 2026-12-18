@@ -104,7 +104,7 @@ export function GlobalSearch() {
       style={mounted ? undefined : { visibility: 'hidden' }} aria-haspopup="dialog"
       title="Search site (Ctrl or ⌘ + K)" aria-keyshortcuts="Control+k Meta+k"
       onClick={() => open(trigger.current)}>
-      <MagnifyingGlass size={19} aria-hidden/><SearchShortcut/>
+      <MagnifyingGlass size={20} aria-hidden/><SearchShortcut/>
     </button>
     {visible && createPortal(<dialog className="site-search" ref={dialog} aria-label="Search site"
       onClose={() => {

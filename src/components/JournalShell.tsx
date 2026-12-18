@@ -19,9 +19,11 @@ export function JournalHeader({ path }: { path: string }) {
         aria-current={path === href.slice(0, -1) || path.startsWith(href) ? 'page' : undefined}>
         {label}
       </a>)}
-      <GlobalSearch/>
-      <ThemeControl/>
     </nav>
+    <div className="header-utilities">
+      <ThemeControl/>
+      <GlobalSearch/>
+    </div>
   </header>;
 }
 

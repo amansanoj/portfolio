@@ -32,7 +32,7 @@ export function ThemeControl() {
       applyTheme(nextDark);
       setDark(nextDark);
     }}>
-    <span className="theme-icon theme-light"><SunIcon className="icon" weight="duotone" /></span>
-    <span className="theme-icon theme-dark"><MoonIcon className="icon" weight="duotone" /></span>
+    <span className="theme-icon theme-light"><SunIcon size={20} aria-hidden /></span>
+    <span className="theme-icon theme-dark"><MoonIcon size={20} aria-hidden /></span>
   </AnimatedThemeToggler>;
 }
