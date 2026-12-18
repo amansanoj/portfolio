@@ -12,11 +12,11 @@ export function NotFound(){
  return <section className="journal-page not-found">
   <div className="fuzzy-error" aria-hidden="true">
    <span className="fuzzy-fallback">404</span>
-   {animate&&<Suspense fallback={null}><FuzzyText fontSize="clamp(100px, 22vw, 220px)" fontWeight={600} baseIntensity={.12} hoverIntensity={.38} fuzzRange={24} fps={30} intro={false} colorSplit={0} className="fuzzy-canvas">404</FuzzyText></Suspense>}
+   {animate&&<Suspense fallback={null}><FuzzyText fontSize="clamp(100px, 22vw, 220px)" fontWeight={600} baseIntensity={0} hoverIntensity={.22} fuzzRange={16} fps={24} intro={false} colorSplit={0} className="fuzzy-canvas">404</FuzzyText></Suspense>}
   </div>
   <div className="not-found-copy"><h1>Page Not Found</h1>
   <p>This page may have moved or been removed.</p>
-  <div className="links"><a href="/"><ArrowLeft aria-hidden="true"/> Home</a><a href="/projects/">Projects</a><a href="/blog/">Blog</a></div>
+  <div className="links"><a href="/"><ArrowLeft aria-hidden="true"/> Home</a><a href="/projects/">Projects</a><a href="/blog/">Blog</a><a href="/sitemap/">Sitemap</a></div>
   </div>
  </section>;
 }

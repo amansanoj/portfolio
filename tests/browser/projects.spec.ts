@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import projects from '../../src/generated/projects.json' with { type: 'json' };
 
 test('directory keeps a complete preview while a superseded image decodes', async ({ page }) => {
+  // Isolate demand-driven decoding from speculative background requests.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
   let release!: () => void;
   const gate = new Promise<void>(resolve => { release = resolve; });
   await page.route('**/tether/preview-*.webp', async route => {

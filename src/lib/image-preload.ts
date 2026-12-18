@@ -26,10 +26,15 @@ export async function warmImages() {
   started = true;
   const root = document.documentElement;
   root.dataset.imageWarmup = 'page';
-  // All initial DOM images, including offscreen carousel slides and
-  // article illustrations, take precedence over cross-page preloading.
-  const pageImages = Array.from(document.images);
-  for (const image of pageImages) image.loading = 'eager';
+  const connection = (navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  }).connection;
+  if (connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '')) {
+    root.dataset.imageWarmup = 'skipped';
+    return;
+  }
+  // Leave below-fold media under native lazy loading.
+  const pageImages = Array.from(document.images).filter(image => image.loading !== 'lazy');
   const loaded = new Set<string>();
   await Promise.all(pageImages.map(async image => {
     try {
@@ -40,7 +45,8 @@ export async function warmImages() {
 
   try {
     const { default: manifest } = await import('../generated/image-preload.json');
-    const key = 'portfolio:image-warmup';
+    const target = Math.min(768, Math.round(innerWidth * devicePixelRatio));
+    const key = 'portfolio:image-warmup:' + (target <= 384 ? 'small' : 'medium');
     try {
       if (sessionStorage.getItem(key) === manifest.version) {
         root.dataset.imageWarmup = 'ready';
@@ -48,8 +54,18 @@ export async function warmImages() {
       }
     } catch { /* Optional storage, including private browsing. */ }
     root.dataset.imageWarmup = 'site';
-    const pending = manifest.urls.map(path => new URL(path, location.origin).href)
-      .filter(url => !loaded.has(url));
+    // Select the smallest adequate candidate, falling back to the largest available.
+    const previews = new Map<string, { width: number; url: string }>();
+    for (const path of manifest.urls) {
+      const url = new URL(path, location.origin).href;
+      const directory = new URL('.', url).href;
+      const width = Number(path.match(/preview-(\d+)/)?.[1]);
+      const current = previews.get(directory)?.width;
+      if (!current || (current < target ? width > current : width >= target && width < current)) {
+        previews.set(directory, { width, url });
+      }
+    }
+    const pending = [...previews.values()].map(item => item.url).filter(url => !loaded.has(url));
     let cursor = 0;
     let success = true;
     // Bounded low-priority requests leave room for the visitor's next action.

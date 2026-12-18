@@ -19,7 +19,7 @@ Choose the structure for each post. A learning note can be short. A retrospectiv
 - Begin with one H1 and use sentence-case H2s and H3s in order. Keep paragraphs readable and use lists or tables where they make steps or data easier to scan.
 - Fence code with its language and check each example. Use descriptive link text and preserve existing canonical page URLs.
 - Use HTML `<b>` for ordinary bold. Markdown `**strong**` renders with an accent marker. Reserve it for a distinction, result or warning that warrants it.
-- Use native Mermaid fences with an accessible title and description. Use blue core nodes and normal connectors, gold supporting relationships and dashed rose corrective paths as defined in the [design system](docs/design-system.md).
+- Use native Mermaid fences with an accessible title and description. Use blue core nodes and normal connectors, gold supporting relationships and dashed blue corrective paths as defined in the [design system](docs/design-system.md).
 - Inspect an image before writing alt text. Describe what it shows, and add a caption only if it provides context beyond the description.
 
 ## Metadata and publication

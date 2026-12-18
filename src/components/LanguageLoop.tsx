@@ -32,8 +32,8 @@ export function LanguageLoop() {
           {logos.map(logo => <li key={logo.title}>{logo.node}</li>)}
         </ul>
       : <>
-          <LogoLoop logos={logos} speed={paused ? 0 : 17} direction="left" logoHeight={27}
-            gap={46} hoverSpeed={0} labels="hover" draggable fadeOut fadeOutWidth={.065} magnify={.13}
+          <LogoLoop logos={logos} speed={paused ? 0 : 14} direction="left" logoHeight={24}
+            gap={46} hoverSpeed={0} labels="hover" draggable fadeOut fadeOutWidth={.065} magnify={0}
             intro={false} ariaLabel="Languages" />
           <button type="button" onClick={() => setPaused(value => !value)}
             aria-label={paused ? 'Resume technology strip' : 'Pause technology strip'}>

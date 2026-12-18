@@ -26,8 +26,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectColor(first.locator('button svg'), '--accent');
       await second.locator('h2 a').hover();
       await expectColor(second.locator('.metadata-link'), '--foreground');
-      await expectColor(first.locator('.metadata-link'), '--secondary');
-      await expectColor(first.locator('h2 a'), '--primary');
+      await expectColor(first.locator('.metadata-link'), '--primary');
+      await expectColor(first.locator('h2 a'), '--foreground');
 
       const filter = page.locator('.collection-filter-button');
       await filter.click();
@@ -46,7 +46,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectColor(hit.locator('small'), '--foreground');
       await expectColor(hit.locator('.search-summary'), '--muted-foreground');
       await page.keyboard.press('ArrowDown');
-      await expectColor(hit.locator('small'), '--secondary');
+      await expectColor(hit.locator('small'), '--muted-foreground');
       const close = search.getByRole('button', { name: 'Close search' });
       await search.getByRole('combobox').press('Tab');
       await expect(close).toBeFocused();

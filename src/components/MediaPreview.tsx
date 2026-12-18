@@ -8,6 +8,7 @@ interface MediaPreviewProps {
   variant?: 'preview' | 'feature';
   className?: string;
   eager?: boolean;
+  lazy?: boolean;
   enlarge?: boolean;
 }
 
@@ -15,7 +16,7 @@ export function imageCandidates(base: string, { sources }: ResponsiveImage) {
   return sources.map(source => `${base}${source.file} ${source.width}w`).join(', ');
 }
 
-export function MediaPreview({ entry, sizes, variant = 'preview', className, eager, enlarge }: MediaPreviewProps) {
+export function MediaPreview({ entry, sizes, variant = 'preview', className, eager, lazy, enlarge }: MediaPreviewProps) {
   if (!entry.media) return null;
   const base = `/${'date' in entry ? 'blog' : 'projects'}/${entry.slug}/`;
   const { width, height, sources } = entry.media[variant];
@@ -25,7 +26,7 @@ export function MediaPreview({ entry, sizes, variant = 'preview', className, eag
     sizes, width, height,
     alt: entry.media.alt,
     className: ['entry-cover', className].filter(Boolean).join(' '),
-    loading: 'eager' as const,
+    loading: lazy ? 'lazy' as const : 'eager' as const,
     fetchPriority: eager ? 'high' as const : undefined,
     decoding: 'async' as const,
   };

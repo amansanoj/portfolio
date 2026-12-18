@@ -1,18 +1,6 @@
-# Stage 5 Editorial Handoff
+# Editorial source record · 13 December 2026
 
-Use the [project and blog cover specification](../README.md#project-and-blog-covers) for the artwork pass. The asset filenames in the inventory record the current originals.
-
-
-Audit baseline: `origin/master` at `fcfce8d4f0dcc531aa1e013790796a5e37d4c8c2` (13 December 2026). This inventory describes the editorial source in `posts/` and `projects/`; the site generates public routes from these directory names. No public slug, canonical URL, or article prose was changed during this pass.
-
-## Repository conventions
-
-- Each entry has a `README.md` with one H1 title. The folder name is its permanent slug.
-- Posts use `posts/YYYY-MM-DD-slug/` and optional `post.json` fields `topic` and `tags`. The date in the folder name is the published date used for routes and Article metadata. There is no separate modified-date field.
-- Projects use `projects/slug/` and `project.json` for order, summary, category, kind, completion or display period, stack, and links. A `completed` month is distinct from automatic repository activity (`lastUpdated`). Activity is fetched from the GitHub default branch, with `scripts/project-dates.seed.json` as offline fallback.
-- `media.json` supplies cover alt text and display settings where present. Source artwork and any inline media live in the same entry folder. The build creates responsive derivatives under ignored `public/blog/` and `public/projects/`; do not hand-edit those outputs.
-- Mermaid diagrams use fenced `mermaid` blocks. Rendering and SVG sanitization happen during preparation. Internal links use canonical site routes. Code fences should keep explicit language identifiers.
-- The repository already uses these conventions consistently. No CMS or content-framework migration is recommended.
+Historical research at `fcfce8d`. This snapshot preserves sourcing notes and questions for the author. See [the publishing guide](../EDITORIAL.md) for current conventions.
 
 ## Projects
 
@@ -70,22 +58,4 @@ Each project page has an editorial first paragraph and a `directorySummary`; the
 - Git first introduces six articles together in migration commit `78ed33b` (“Publish seven posts from project and technical history”, 2026-11-09); the eMudhra article first appears in `08c0a1a` on the same date. Those commit dates therefore do not verify the earlier article publication dates.
 - All nine case-study README files first appear together in `adf2254` (“Add project directory and nine detailed project pages”, 2026-11-10). That migration commit does not establish project completion dates.
 - Only the `completed` fields for Falak Academy (2024-08) and GardenX (2025-03) assert completion months. Seven projects have no completion date. The activity dates refreshed from repositories are separate and must not be copied into completion fields.
-- Preserve the seven article dates and the two recorded completion months pending primary-source evidence. The standalone date/identity correction map and history plan is `docs/stage-4.5-history-plan.md`.
-
-## Content inconsistencies and priorities
-
-At the time of this audit, 24 of 26 unique external HTTPS references returned HTTP 200 to a HEAD request. The two eMudhra incident domains (`dv-g3b-emudhra.we-have-a-problem.com` and `we-have-a-problem.com`) returned HTTP 503; treat them as temporarily unavailable or stale until verified in a browser. The existing build test checks internal routes, local image targets, and anchors and passed on baseline.
-
-1. Confirm original publication dates and project completion dates from source records or original repositories before changing any metadata.
-2. Reconcile claims against linked repositories, incident/vendor sources, event records, and contemporaneous notes. Prioritize security, device recovery, model/privacy, quantified sales, and certificate-revocation claims.
-3. Refresh the NeetCode progress note and any time-sensitive software/version references.
-4. Add a project repository link for GardenX and a direct source link or explicit archive note for Falak Academy if one can be verified. Do not guess missing repositories.
-5. Keep directory summaries, project introductions, the four homepage feature cards (Macro Pad, Tether, NeonOS, Cardputer Now Playing), About’s GardenX/Falak/Tether/Macro Pad/Cardputer examples, and related articles distinct enough that the same paragraph is not repeated across routes.
-6. Retain local relative media references, image alt text, Mermaid accessibility titles/descriptions, explicit code-fence languages, and canonical internal routes. Build tests currently check generated routes, metadata, Mermaid sanitization, local links, and image targets.
-
-## Open decisions for the author
-
-- Provide original evidence or preferred date corrections for any article date or project completion month that differs from the current values.
-- Confirm current status and preferred wording for the NeetCode routine and any product/repository claims that have changed since the article was written.
-- Confirm whether historic project and blog cover artwork will be replaced in Stage 5; the history compaction plan is deliberately scheduled after that artwork change.
-- Decide whether to retain private/local recovery ref `work` after review. It is an ancestor of `master` and has no unique commits, but is kept in this checkout for now.
+- Preserve the seven article dates and the two recorded completion months pending primary-source evidence.

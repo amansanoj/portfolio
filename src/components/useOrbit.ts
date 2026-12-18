@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 
 // Distances are measured in project spacings. Only the DOM positions wrap.
 // Keeping the trajectory unbounded makes a reversal through zero continuous.
-const motion = { frequency: 17, damping: .86, horizon: .105, threshold: .16, pitch: .88 };
+const motion = { frequency: 18, damping: .91, horizon: .095, threshold: .16 };
 const wrap = (value: number, count: number) => ((value % count) + count) % count;
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
 
@@ -21,13 +21,12 @@ export function useOrbit(count: number) {
   function paint() {
     const el = track.current;
     if (!el) return;
-    const { position, target } = state.current;
+    const { position } = state.current;
     for (let i = 0; i < count; i++) {
       const slot = wrap(i - position + count / 2, count) - count / 2;
       const slide = el.children[i] as HTMLElement;
       slide.style.setProperty('--slot', slot.toFixed(4));
     }
-    el.style.setProperty('--travel', clamp(target - position, 1).toFixed(3));
   }
 
   function settle() {
@@ -110,7 +109,8 @@ export function useOrbit(count: number) {
   function start(e: PointerEvent<HTMLDivElement>) {
     if (!e.isPrimary || e.button !== 0) return;
     dragged.current = false;
-    const pitch = (e.currentTarget.children[0] as HTMLElement).offsetWidth * motion.pitch;
+    const slide = e.currentTarget.children[0] as HTMLElement;
+    const pitch = slide.offsetWidth * parseFloat(getComputedStyle(slide).getPropertyValue('--pitch'));
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, pitch,
       from: state.current.position, last: e.clientX, time: e.timeStamp, velocity: 0 };
   }

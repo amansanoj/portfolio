@@ -25,7 +25,7 @@ export function EntryThumbnail({ entry, sizes, eager, compact = false }: {
 }) {
   if (!entry.media) return null;
   return <figure style={'kind' in entry ? projectTransition(entry) : undefined}>
-    <MediaPreview entry={entry} sizes={sizes} eager={eager} enlarge={!compact}/>
+    <MediaPreview entry={entry} sizes={sizes} eager={eager} lazy={compact} enlarge={!compact}/>
   </figure>;
 }
 

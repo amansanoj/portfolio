@@ -1,7 +1,7 @@
 import { searchTerms } from '../lib/search-terms';
 import { restoreCollectionPosition, saveCollectionPosition } from '../lib/collection-return';
 import { CaretDown, Faders, List, MagnifyingGlass, SquaresFour, X } from '@phosphor-icons/react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 
 type Option = { value: string; label: string };
 export type CollectionControl = {
@@ -12,7 +12,7 @@ export type CollectionControl = {
   filter?: boolean;
 };
 
-export function useCollection<T extends { title: string }>(
+export function useCollection<T extends { title: string; slug: string }>(
   entries: T[],
   controls: CollectionControl[],
   matches: (entry: T, state: URLSearchParams) => boolean,
@@ -95,8 +95,9 @@ function Choice({ control, model }: { control: CollectionControl; model: ReturnT
   </label>;
 }
 
-export function Collection({ title, noun, controls, model, children }: {
+export function Collection({ title, introduction, noun, controls, model, children }: {
   title: string;
+  introduction: string;
   noun: string;
   controls: CollectionControl[];
   model: ReturnType<typeof useCollection>;
@@ -110,6 +111,7 @@ export function Collection({ title, noun, controls, model, children }: {
   return <>
     <div className="collection-masthead">
       <h1>{title}</h1>
+      <p>{introduction}</p>
     </div>
     <div className="collection-toolbar" role="search" aria-label={`Browse ${noun}s`}>
       <div className="collection-search">
@@ -170,6 +172,8 @@ export function Collection({ title, noun, controls, model, children }: {
         input.current?.focus();
       }}>Reset</button>
     </div>
-    {model.results.length ? children : <p className="collection-empty">No matching {noun}s. Try a different search or reset the filters.</p>}
+    <Fragment key={model.results.map(entry => entry.slug).join(',')}>
+      {model.results.length ? children : <p className="collection-empty">No matching {noun}s. Try a different search or reset the filters.</p>}
+    </Fragment>
   </>;
 }

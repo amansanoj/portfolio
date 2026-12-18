@@ -8,13 +8,11 @@ import {execFileSync} from 'node:child_process';
 export async function syncBrand(){
  const sourcesPath='public/assets/vendor/sources.json';
  const sources=JSON.parse(await readFile(sourcesPath,'utf8'));
- const response=await fetch('https://registry.npmjs.org/@amansanoj%2fbrand/latest',{signal:AbortSignal.timeout(30000)});
+ const version=sources.brand.version;
+ const response=await fetch(`https://registry.npmjs.org/@amansanoj%2fbrand/${version}`,{signal:AbortSignal.timeout(30000)});
  if(!response.ok)throw new Error(`Brand registry returned HTTP ${response.status}`);
  const manifest=await response.json() as {name:string;version:string;dist:{tarball:string;integrity:string}};
- if(manifest.name!=='@amansanoj/brand'||!/^\d+\.\d+\.\d+$/.test(manifest.version))throw new Error('Unexpected brand package metadata');
- const compare=(a:string,b:string)=>{const left=a.split('.').map(Number),right=b.split('.').map(Number);return left[0]!-right[0]!||left[1]!-right[1]!||left[2]!-right[2]!;};
- const comparison=compare(manifest.version,sources.brand.version);
- if(comparison<0||(comparison===0&&sources.brand.integrity)){console.log(`Brand ${sources.brand.version} is current`);return;}
+ if(manifest.name!=='@amansanoj/brand'||manifest.version!==version || manifest.dist.integrity!==sources.brand.integrity)throw new Error('Unexpected brand package metadata');
  if(!manifest.dist.tarball.startsWith('https://registry.npmjs.org/@amansanoj/brand/-/'))throw new Error('Unexpected brand archive URL');
  const archiveResponse=await fetch(manifest.dist.tarball,{signal:AbortSignal.timeout(30000)});
  if(!archiveResponse.ok)throw new Error(`Brand archive returned HTTP ${archiveResponse.status}`);

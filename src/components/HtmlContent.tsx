@@ -2,13 +2,11 @@ import parse, { attributesToProps, domToReact, Element, type DOMNode, type HTMLR
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LinkSimple } from '@phosphor-icons/react';
 import { longRead } from '../lib/reading';
-import { useReducedMotion } from 'motion/react';
 import { useImageViewer, ViewableImage } from './ImageViewer';
 import { Highlighter } from './magicui/highlighter';
 import './journal-pages.css';
 
 function Emphasis({ children }: { children: ReactNode }) {
-  const reduce = useReducedMotion();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -18,7 +16,7 @@ function Emphasis({ children }: { children: ReactNode }) {
   }, []);
 
   return ready
-    ? <Highlighter color="var(--highlight-color)" iterations={1} animationDuration={500} isView={!reduce} animate={!reduce} multiline><strong>{children}</strong></Highlighter>
+    ? <Highlighter><strong>{children}</strong></Highlighter>
     : <strong>{children}</strong>;
 }
 

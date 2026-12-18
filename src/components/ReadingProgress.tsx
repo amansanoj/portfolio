@@ -1,9 +1,7 @@
-import { useEffect } from 'react';
-import { useMotionValue } from 'motion/react';
-import { ScrollProgress } from './magicui/scroll-progress';
+import { useEffect, useRef } from 'react';
 
 export function ReadingProgress() {
-  const progress = useMotionValue(0);
+  const progress = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const body = document.querySelector('.post-body');
     if (!body) return;
@@ -16,7 +14,7 @@ export function ReadingProgress() {
       const distance = rect.height - (innerHeight - inset);
       const fraction = rect.bottom <= innerHeight + 1 ? 1
         : distance <= 0 ? 0 : (inset - rect.top) / distance;
-      progress.set(Math.max(0, Math.min(1, fraction)));
+      if (progress.current) progress.current.style.transform = `scaleX(${Math.max(0, Math.min(1, fraction))})`;
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
@@ -32,6 +30,6 @@ export function ReadingProgress() {
       resize.disconnect();
       events.forEach(event => removeEventListener(event, schedule));
     };
-  }, [progress]);
-  return <ScrollProgress className="reading-progress" aria-hidden="true" progress={progress}/>;
+  }, []);
+  return <div className="reading-progress" aria-hidden="true" ref={progress}/>;
 }

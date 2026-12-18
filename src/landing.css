@@ -7,28 +7,16 @@ main:has(> .landing) {
 .landing {
   --picture-edge: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
   --figure-gap: clamp(20px, 3vw, 50px);
-  --figure-ease: var(--ease-out);
-  --column: 36%;
+  --column: 33%;
 }
 .landing time {
   display: block;
   color: var(--muted-foreground);
-  font-size: var(--caption-size);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.5;
+  font: 450 .8125rem/1.5 var(--font-mono);
 }
 .landing a { text-decoration: none; }
 .landing .journal-link:hover { text-decoration: underline; }
 .landing a:focus-visible { outline-offset: 4px; }
-.journal-link {
-  display: inline-flex;
-  align-items: center;
-  gap: .55em;
-  min-height: var(--control-height);
-  color: var(--secondary);
-  font-size: .9rem;
-  font-weight: 550;
-}
 .landing svg { width: 1.05em; height: 1.05em; flex-shrink: 0; }
 .landing-languages {
   position: relative;
@@ -37,7 +25,7 @@ main:has(> .landing) {
   display: flex;
   align-items: center;
   gap: .7rem;
-  color: color-mix(in srgb, var(--foreground) 82%, var(--background));
+  color: var(--muted-foreground);
   padding-block: .4rem;
 }
 .landing-languages .logoloop { min-width: 0; }
@@ -46,7 +34,7 @@ main:has(> .landing) {
   height: var(--control-height);
   display: grid;
   place-items: center;
-  background: var(--support-surface);
+  background: transparent;
   border-radius: 50%;
   color: var(--foreground);
   font: inherit;
@@ -69,10 +57,8 @@ main:has(> .landing) {
   justify-content: space-between;
   line-height: 0;
 }
-.language-static svg { height: 27px; font-size: 27px; }
+.language-static svg { font-size: 24px; }
 
-.landing #projects { border: 0; padding: 0; }
-.landing-writing, .landing-background { margin-top: var(--journal-section); }
 .journal-section-heading {
   display: flex;
   align-items: center;
@@ -83,18 +69,21 @@ main:has(> .landing) {
 .journal-section-heading a { white-space: nowrap; }
 .landing h2 {
   margin: 0;
-  font: 560 clamp(1.55rem, 3.45vw, 3rem)/1.16 var(--font-display);
+  font: 560 clamp(1.55rem, 3.1vw, 2.625rem)/1.16 var(--font-display);
   letter-spacing: var(--display-space);
-  color: var(--primary);
+  color: var(--foreground);
 }
 .landing .journal-post-link:hover { text-decoration: none; }
 .landing-posts h3 {
-  font: 550 clamp(1.16rem, 2.1vw, 1.875rem)/1.19 var(--font-display);
+  margin: .36rem 0 0;
+  max-width: 42ch;
+  text-wrap: balance;
+  font: 550 clamp(1.1rem, 1.9vw, 1.7rem)/1.26 var(--font-display);
   color: var(--foreground);
   letter-spacing: var(--title-space);
 }
 .journal-post-link:is(:hover,:focus-visible) h3 { color: var(--interaction); }
-.journal-post-recognition { margin: .4em 0 0; color: var(--secondary); font-size: .9rem; line-height: 1.5; }
+.journal-post-recognition { margin: .4em 0 0; color: var(--supporting-on-tint); font-size: .9rem; line-height: 1.5; }
 .journal-post-link:is(:hover,:focus-visible) .journal-post-recognition { color: var(--foreground); }
 
 .journal-post-link {
@@ -112,20 +101,16 @@ main:has(> .landing) {
   overflow: hidden;
   outline: var(--picture-edge);
   outline-offset: -1px;
-  border-radius: calc(var(--media-radius) * .75);
+  border-radius: var(--media-radius);
 }
 .journal-post-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.landing-posts h3 {
-  margin-top: .36rem;
-  max-width: 42ch;
-  text-wrap: balance;
-  line-height: 1.26;
-  font-size: clamp(1.1rem, 1.9vw, 1.7rem);
-}
 .landing-posts article:first-child a { padding-top: 0; }
 .landing-posts article:last-child a { padding-bottom: 0; }
-.landing-posts article + article { border-top: 1px solid color-mix(in srgb, var(--foreground) 11%,transparent); }
+.landing-posts article + article { border-top: 1px solid var(--border); }
 .landing-writing, .landing-background {
+  margin-top: var(--journal-section);
+  border-top: 1px solid var(--border);
+  padding-top: clamp(1.5rem,3vw,3rem);
   display: grid;
   grid-template-columns: var(--column) minmax(0,1fr);
   column-gap: var(--figure-gap);
@@ -133,7 +118,6 @@ main:has(> .landing) {
 }
 .landing-writing .journal-section-heading { display: block; }
 .landing-writing .journal-link { margin-top: .4rem; }
-.landing-background h2 { font-size: clamp(1.8rem,2.95vw,2.65rem); }
 .landing-background p {
   max-width: 57ch;
   margin: 0 0 .45rem;
@@ -141,15 +125,8 @@ main:has(> .landing) {
   line-height: 1.6;
   text-wrap: pretty;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .journal-post-link h3 { transition: color var(--micro); }
-  .journal-link svg, .journal-post-link img { transition: transform var(--standard) var(--figure-ease); }
-  .journal-post-link:is(:focus-visible,:hover) img { transform: scale(1.035); }
-  .journal-link:hover svg { transform: translateX(3px); }
-}
 @media (max-width: 900px) {
   .landing-writing, .landing-background { display: block; }
-  .landing-background h2 { font-size: clamp(1.55rem, 3.45vw, 2rem); }
   .landing-writing .journal-section-heading { display: flex; }
   .landing-writing .journal-link { margin-top: 0; }
   .landing-background p { margin-top: 1rem; }
@@ -162,28 +139,4 @@ main:has(> .landing) {
   .journal-post-image { flex-basis: min(24vw, 144px); }
   .landing time { font-size: .8rem; }
   .journal-section-heading .journal-link { font-size: .8rem; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .landing-languages button, .journal-post-image {
-    transition: scale var(--micro) var(--ease-out), background-color var(--micro);
-  }
-  .landing-languages button:active,
-  .journal-post-link:active .journal-post-image { scale: .96 }
-  .journal-footer a { transition: transform var(--micro) var(--ease-out) }
-  .journal-footer a[href="#top"]:hover { transform: translateY(-2px) }
-  @supports (animation-timeline: view()) {
-    .landing-writing .journal-post-link,
-    .landing-background h2 {
-      animation: meet-page linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 22%;
-    }
-    .landing-writing .journal-post-link { --rise: 9px }
-    .landing-background h2 { --rise: 20px }
-    @keyframes meet-page {
-      from { translate: 0 var(--rise,14px); opacity: .86 }
-      to { translate: 0 0; opacity: 1 }
-    }
-  }
 }

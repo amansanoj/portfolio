@@ -16,14 +16,20 @@ function highlight(text: string, terms: string[]) {
     .map((part, i) => i % 2 ? <mark key={i}>{part}</mark> : part);
 }
 
+function SearchShortcut() {
+  const [apple, setApple] = useState(false);
+  useEffect(() => setApple(/Mac|iPhone|iPad/.test(navigator.platform)), []);
+  return <kbd aria-hidden>{apple ? '⌘ K' : 'Ctrl K'}</kbd>;
+}
+
 // Both entry points open the same dialog and restore focus to their own opener.
 export function FooterSearch() {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  return ready ? <button type="button" className="footer-search" aria-haspopup="dialog"
+  return <button type="button" className="footer-search" hidden={!ready} aria-haspopup="dialog"
     onClick={event => document.dispatchEvent(new CustomEvent('portfolio:open-search', { detail: event.currentTarget }))}>
-    <MagnifyingGlass size={18} aria-hidden/><span>Search the website</span><kbd aria-hidden>⌘ K</kbd>
-  </button> : null;
+    <MagnifyingGlass size={18} aria-hidden/><span>Search the website</span><SearchShortcut/>
+  </button>;
 }
 
 export function GlobalSearch() {
@@ -94,11 +100,11 @@ export function GlobalSearch() {
   }, []);
 
   return <>
-    <button type="button" ref={trigger} className="global-trigger" aria-label="Search site, ⌘ K, Control K"
+    <button type="button" ref={trigger} className="global-trigger" aria-label="Search site, Ctrl K, ⌘ K"
       style={mounted ? undefined : { visibility: 'hidden' }} aria-haspopup="dialog"
       title="Search site (Ctrl or ⌘ + K)" aria-keyshortcuts="Control+k Meta+k"
       onClick={() => open(trigger.current)}>
-      <MagnifyingGlass size={19} aria-hidden/><kbd aria-hidden>⌘ K</kbd>
+      <MagnifyingGlass size={19} aria-hidden/><SearchShortcut/>
     </button>
     {visible && createPortal(<dialog className="site-search" ref={dialog} aria-label="Search site"
       onClose={() => {
@@ -137,7 +143,7 @@ export function GlobalSearch() {
         {results.map((item, i) => <a role="option" key={item.href} id={'site-hit-' + i} tabIndex={-1}
           aria-selected={i === index} href={item.href} onClick={() => dialog.current?.close()}
           onPointerMove={event => { if (event.pointerType === 'mouse') setIndex(i); }}>
-          <span>{highlight(item.title, terms)}
+          <span className="search-title">{highlight(item.title, terms)}
             {item.summary && <span className="search-summary">{highlight(item.summary, terms)}</span>}
           </span>
           <small>{item.kind}</small>

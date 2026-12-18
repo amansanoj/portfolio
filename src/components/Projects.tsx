@@ -20,6 +20,13 @@ function ProjectKind({ project }: { project: Project }) {
   </>;
 }
 
+const updatedFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+
+function Updated({ project }: { project: Project }) {
+  if (!project.lastUpdated) return null;
+  return <time dateTime={project.lastUpdated}>Updated <span>{updatedFormat.format(new Date(project.lastUpdated))}</span></time>;
+}
+
 function Technologies({ stack }: { stack: string[] }) {
   return <MetadataLinks section="projects" items={stack.map(value => ({ field: 'tech', value }))}/>;
 }
@@ -28,7 +35,7 @@ function Plate({ project, eager }: { project: Project; eager: boolean }) {
   return <li className="project-plate post-entry">
     <EntryThumbnail entry={project} eager={eager} sizes={sizes}/>
     <div className="project-plate-text">
-      <EntryMetadata><ProjectKind project={project}/></EntryMetadata>
+      <EntryMetadata className="project-facts"><span><ProjectKind project={project}/></span><Updated project={project}/></EntryMetadata>
       <EntryTitle href={path(project)} title={project.title}/>
       <EntrySummary>{project.summary}</EntrySummary>
       <p className="project-plate-stack"><Technologies stack={project.stack.slice(0, 3)}/></p>
@@ -84,6 +91,7 @@ function Index({ projects }: { projects: Project[] }) {
         onFocus={event => { if (event.target.matches(':focus-visible')) inspect(project); }}>
         <EntryTitle href={path(project)} title={project.title} indicator={false}/>
         <span className="journal-meta"><ProjectKind project={project}/></span>
+        <Updated project={project}/>
         <button type="button" aria-controls="project-preview" aria-label={`Preview ${project.title}`}
           aria-pressed={project === selected} onClick={() => inspect(project)}><Eye aria-hidden size={21}/></button>
         <div className="compact-preview">
@@ -121,10 +129,10 @@ export function ProjectDirectory({ projects }: { projects: Project[] }) {
   const { results } = model;
   const gallery = model.value(view) === 'gallery';
   return <section className="project-collection journal-page">
-    <Collection title="Projects" noun="project" controls={controls} model={model}>
+    <Collection title="Projects" introduction="Hardware, web applications and tools I’ve built." noun="project" controls={controls} model={model}>
       {gallery ? <ul className="project-gallery">
         {results.map((project, index) => <Plate project={project} eager={!index} key={project.slug}/>)}
-      </ul> : <Index key={results.map(project => project.slug).join(',')} projects={results}/>}
+      </ul> : <Index projects={results}/>}
     </Collection>
   </section>;
 }
@@ -134,16 +142,15 @@ export function ProjectPage({ project, projects, HtmlContent }: { HtmlContent: t
   const body = opening ? project.content.slice(opening[0].length) : project.content;
   return <article className="case-study journal-page">
     <div className="entry-actions"><CollectionBackLink section="projects"/><ShareLink/></div>
-    <div className="product" data-category={project.category}>
+    <div className="product">
       <div className="identity">
-        <p className="journal-meta"><ProjectKind project={project}/>
-          {project.period && ` · ${project.period}`}</p>
-        {project.lastUpdated && <EntryMetadata>
-          Updated <time dateTime={project.lastUpdated}>{new Intl.DateTimeFormat('en-GB', {
-            dateStyle: 'medium', timeZone: 'UTC',
-          }).format(new Date(project.lastUpdated))}</time>
-        </EntryMetadata>}
+        <EntryMetadata className="project-facts">
+          <span><ProjectKind project={project}/>{project.period && ` · ${project.period}`}</span>
+          <Updated project={project}/>
+        </EntryMetadata>
         <h1>{project.title}</h1>
+      </div>
+      <div className="case-description">
         {opening && <div className="case-introduction"><HtmlContent html={opening[1]} variant="opening"/></div>}
         {!!project.links.length && <div className="project-resources">
           {project.links.map(link => <a key={link.url} href={link.url}>{link.label} {link.url.startsWith('/') ? <ArrowRight aria-hidden/> : <ArrowUpRight aria-hidden/>}</a>)}
@@ -153,7 +160,7 @@ export function ProjectPage({ project, projects, HtmlContent }: { HtmlContent: t
         </ul>}
       </div>
       {project.media && <figure className="case-hero" style={projectTransition(project)}>
-        <MediaPreview entry={project} variant="feature" enlarge eager sizes="(max-width: 959px) 89vw, min(48vw, 612px)" className="project-cover"/>
+        <MediaPreview entry={project} variant="feature" enlarge eager sizes="(max-width: 959px) 89vw, min(50vw, 660px)" className="project-cover"/>
       </figure>}
     </div>
     <HtmlContent html={body} variant="project"/>

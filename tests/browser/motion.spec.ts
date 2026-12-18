@@ -200,3 +200,28 @@ test(`Gallery supplies the only shared photo for its case study and supports Bac
   await expect(page).toHaveURL('/');
   await expect(page.locator('.orbit-track')).toBeVisible();
 });
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`shared toolbar, overlay and artwork motion in ${reducedMotion} mode`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    const enabled = reducedMotion === 'no-preference';
+    for (const path of ['/projects/', '/blog/']) {
+      await page.goto(path);
+      const filter = page.locator('.collection-filter-button');
+      await expect(filter).toHaveCSS('transition-duration', enabled ? '0.18s, 0.18s, 0.18s, 0.1s' : '0s');
+      await filter.click();
+      await expect(page.locator('.collection-filter-panel')).toHaveCSS('animation-name', enabled ? 'arrive' : 'none');
+      await page.keyboard.press('Escape');
+      await page.locator('.global-trigger').click();
+      await expect(page.locator('.site-search')).toHaveCSS('animation-name', enabled ? 'arrive' : 'none');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.global-trigger')).toBeFocused();
+    }
+    for (const [path, selector] of [['/', '.orbit-active'], ['/projects/?view=gallery', '.project-gallery figure']]) {
+      await page.goto(path);
+      const artwork = page.locator(selector).first();
+      await artwork.hover();
+      await expect(artwork).toHaveCSS('translate', enabled ? '0px -3px' : 'none');
+    }
+  });
+}

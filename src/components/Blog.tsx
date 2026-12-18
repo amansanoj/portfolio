@@ -44,14 +44,14 @@ export function BlogDirectory({ posts }: { posts: Post[] }) {
     (a, b, order) => compareDate(a.date, b.date, order));
   const { results } = model;
   return <section className="blog-collection journal-page">
-    <Collection title="Blog"
+    <Collection title="Blog" introduction="Build notes, security research and lessons from the field."
       noun="post" controls={controls} model={model}>
       <ul className="article-index">
         {results.map((post, index) => <li key={post.slug} className="article-index-entry post-entry" data-illustrated={Boolean(post.media)}>
+          <PostByline post={post}/>
           <EntryThumbnail entry={post} eager={index === 0}
-            sizes="(max-width: 650px) min(24vw, 105px), clamp(120px, 16vw, 180px)"/>
+            sizes="(max-width: 650px) 24vw, clamp(128px, 17vw, 220px)"/>
           <div className="article-index-text">
-            <PostByline post={post}/>
             <EntryTitle href={`/blog/${post.slug}/`} title={post.title}/>
             <EntrySummary>{post.summary}</EntrySummary>
             <PostTopics post={post}/>
@@ -66,13 +66,15 @@ export function PostPage({ post, posts, HtmlContent }: { HtmlContent: typeof Ren
   return <article className="journal-article journal-page">
     <div className="article-heading">
       <div className="entry-actions"><CollectionBackLink section="blog"/><ShareLink/></div>
-      <PostByline post={post}/>
-      <h1>{post.title}</h1>
       <PostTopics post={post}/>
-      <a className="article-author" rel="author" href="/about/">Aman Sanoj</a>
+      <h1>{post.title}</h1>
+      <div className="article-credit">
+        <a className="article-author" rel="author" href="/about/">Aman Sanoj</a>
+        <PostByline post={post}/>
+      </div>
     </div>
     {post.media && <figure className="article-frontispiece">
-      <MediaPreview entry={post} variant="feature" eager enlarge sizes="(max-width: 650px) min(90vw, 40svh), min(90vw, 720px)"/>
+      <MediaPreview entry={post} variant="feature" eager enlarge sizes="(max-width: 650px) min(90vw, 40svh), min(86vw, 672px)"/>
     </figure>}
     <HtmlContent html={post.content} variant="article"/>
     <RelatedReading post={post} posts={posts}/>

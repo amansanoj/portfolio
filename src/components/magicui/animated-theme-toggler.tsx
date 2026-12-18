@@ -8,13 +8,11 @@ import { preserveTransitionBlur } from "@/lib/themeTransitionBlur"
 type AnimatedThemeTogglerProps = Omit<ComponentPropsWithoutRef<"button">, "onClick"> & {
   onToggle: () => void
   shouldAnimate: boolean | (() => boolean)
-  duration?: number
 }
 
 export function AnimatedThemeToggler({
   onToggle,
   shouldAnimate,
-  duration = 400,
   children,
   ...props
 }: AnimatedThemeTogglerProps) {
@@ -29,7 +27,6 @@ export function AnimatedThemeToggler({
     activeAnimation.current?.cancel()
     restoreBlur.current?.()
     delete document.documentElement.dataset.magicuiThemeVt
-    document.documentElement.style.removeProperty("--theme-wipe-duration")
   }, [])
 
   function toggle() {
@@ -41,10 +38,12 @@ export function AnimatedThemeToggler({
       onToggle()
       return
     }
+    const motion = getComputedStyle(root)
+    const duration = parseFloat(motion.getPropertyValue("--expressive"))
+    const easing = motion.getPropertyValue("--ease-out").trim()
     busy.current = true
     setTransitioning(true)
     root.dataset.magicuiThemeVt = "active"
-    root.style.setProperty("--theme-wipe-duration", `${duration}ms`)
     restoreBlur.current = preserveTransitionBlur()
     let applied = false
     const apply = () => { applied = true; flushSync(onToggle) }
@@ -57,7 +56,6 @@ export function AnimatedThemeToggler({
       activeAnimation.current = null
       activeTransition.current = null
       delete root.dataset.magicuiThemeVt
-      root.style.removeProperty("--theme-wipe-duration")
     }
     try {
       const transition = document.startViewTransition(apply)
@@ -69,7 +67,7 @@ export function AnimatedThemeToggler({
         }
         activeAnimation.current = root.animate(
           { clipPath: ["inset(0 0 100% 0)", "inset(0 0 0% 0)"] },
-          { duration, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards",
+          { duration, easing, fill: "forwards",
             pseudoElement: "::view-transition-new(root)" }
         )
       }).catch(() => {})

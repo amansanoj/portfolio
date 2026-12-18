@@ -5,22 +5,17 @@ export function About() {
     <div className="about-intro">
       <div className="about-opening">
         <h1>I’m Aman</h1>
-      </div>
-      <div>
         <p className="about-lead">I started making websites when I was 12. I write here about the software and electronics projects I work on.</p>
       </div>
+      <section className="education-entry">
+        <h2>Education</h2>
+        <p className="education-institution">University of Wollongong in Dubai</p>
+        <p>Bachelor of Computer Science (Cyber Security)</p>
+        <p className="study-period">Sep 2026 – 2029 (expected)</p>
+      </section>
     </div>
 
     <div className="about-content">
-      <section aria-labelledby="about-disclosure">
-        <h2 id="about-disclosure">Security disclosure</h2>
-        <div className="chapters">
-          <h3><a href="/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/">Recognized by CERT-In</a></h3>
-          <p className="study-period">Responsible vulnerability disclosure · 2 June 2026</p>
-          <p>While checking my examination application, I discovered an authorization vulnerability in CBSE’s post-result services portal that exposed another student's personal information. I reported it to CBSE and CERT-In, independently verified the fix, and received formal appreciation from CERT-In, India’s national computer emergency response team.</p>
-          <p><a className="journal-link" href="/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/">Read the full disclosure case study</a></p>
-        </div>
-      </section>
       <Activity/>
       <section aria-labelledby="about-background">
         <h2 id="about-background">Background</h2>
@@ -34,13 +29,16 @@ export function About() {
             <h3>Software and hardware</h3>
             <p>My projects include <a href="/projects/tether/">Tether</a>, a watch-party app, and <a href="/projects/macro-pad/">Macro Pad</a>, a set of physical buttons I can assign to actions on a Mac. I play chess and listen to music outside programming. I also built <a href="/projects/cardputer-now-playing/">a pocket-sized remote</a> for music playing on my Mac.</p>
           </li>
-          <li className="education-entry">
-            <h3>Education</h3>
-            <p className="education-institution">University of Wollongong in Dubai</p>
-            <p>Bachelor of Computer Science (Cyber Security)</p>
-            <p className="study-period">Sep 2026 – 2029 (expected)</p>
-          </li>
         </ol>
+      </section>
+      <section aria-labelledby="about-disclosure">
+        <h2 id="about-disclosure">Security disclosure</h2>
+        <div className="chapters">
+          <h3><a href="/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/">Recognized by CERT-In</a></h3>
+          <p className="study-period">Responsible vulnerability disclosure · 2 June 2026</p>
+          <p>While checking my examination application, I discovered an authorization vulnerability in CBSE’s post-result services portal that exposed another student's personal information. I reported it to CBSE and CERT-In, independently verified the fix, and received formal appreciation from CERT-In, India’s national computer emergency response team.</p>
+          <p><a className="journal-link" href="/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/">Read the full disclosure case study</a></p>
+        </div>
       </section>
     </div>
   </article>;

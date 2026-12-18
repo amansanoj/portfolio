@@ -9,6 +9,8 @@
   margin-top: .2rem; font-size: var(--caption-size); font-weight: 400; color: var(--muted-foreground);
 }
 .site-search mark { color: var(--interaction); background: var(--match-surface); font-weight: 650; }
+.site-search-field > svg { color: var(--primary); }
+.site-search .search-title { min-width: 0; font-weight: 550; }
 .site-search-field {
   flex: none; display: flex; align-items: center; gap: .65rem; padding: .4rem .5rem .4rem 1rem;
   border-bottom: 1px solid var(--border);
@@ -24,19 +26,15 @@
   background: transparent; color: inherit; border: 0; cursor: pointer;
 }
 .site-search-field button:focus-visible { outline-offset: -4px; }
-.site-search [role=status] { padding: .85rem 1rem .3rem; font-size: .85rem; color: var(--muted-foreground); }
+.site-search [role=status] { padding: .85rem 1rem .3rem; font: 500 .8rem/1.45 var(--font-mono); color: var(--muted-foreground); }
 .site-search [role=listbox] { padding: .3rem .45rem .55rem; overflow-y: auto; overscroll-behavior: contain; }
 .site-search [role=option] {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 1rem; min-height: 46px; border-radius: var(--radius); padding: .7rem .65rem;
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: .75rem; min-height: 46px; border-radius: var(--radius); padding: .7rem .65rem;
   color: var(--highlight-primary, var(--primary)); text-decoration: none; overflow-wrap: anywhere;
 }
-.site-search [role=option] small { flex: none; color: var(--highlight-secondary, var(--supporting-color)); font-size: .8rem; }
-.site-search [aria-selected=true] { background: var(--selection-surface); font-weight: 600; }
-@media (prefers-reduced-motion: no-preference) {
-  .site-search[open] { animation: open-search var(--micro) var(--ease-out); }
-  @keyframes open-search { from { opacity: 0; transform: translateY(-6px); } }
-}
+.site-search [role=option] small { flex: none; color: var(--highlight-secondary, var(--muted-foreground)); font: 500 .75rem/1.4 var(--font-mono); }
+.site-search [aria-selected=true] { background: var(--selection-surface); color: var(--interaction); }
 @media (max-width: 650px), (max-height: 580px) {
   .site-search { margin-top: max(2dvh, env(safe-area-inset-top)); max-height: 49dvh; }
 }

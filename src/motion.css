@@ -1,0 +1,86 @@
+/* Durations are in milliseconds. The theme reveal reads these same values. */
+:root {
+  --immediate: 100ms;
+  --micro: 180ms;
+  --standard: 280ms;
+  --expressive: 400ms;
+  --ease-out: cubic-bezier(.22,.75,.22,1);
+  --feedback: var(--micro) var(--ease-out);
+  --movement: var(--standard) var(--ease-out);
+  --lift: -3px;
+}
+
+/* Theme-only view transition. Pin the first frame to prevent an unclipped flash. */
+html[data-magicui-theme-vt="active"]::view-transition-old(root),
+html[data-magicui-theme-vt="active"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-magicui-theme-vt="active"]::view-transition-group(root) {
+  animation-duration: var(--expressive);
+}
+html[data-magicui-theme-vt="active"]::view-transition-old(root) { z-index: 1; }
+html[data-magicui-theme-vt="active"]::view-transition-new(root) {
+  z-index: 2;
+  clip-path: inset(0 0 100% 0);
+}
+
+/* Resting, focused and selected states work without animation. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(a, button, input, select, .collection-select, .journal-post-link h3, .icon) {
+    transition: color var(--feedback), background-color var(--feedback),
+      border-color var(--feedback), scale var(--immediate) var(--ease-out);
+  }
+  :is(button:enabled:not(.image-view-trigger), .orbit-links a, .project-resources a:first-child, .not-found .links a:first-child):active {
+    scale: .98;
+  }
+  :is(.journal-link, .collection-entry-link, .orbit-caption a, .journal-back) svg {
+    transition: translate var(--feedback);
+  }
+  :is(.journal-link, .collection-entry-link, .orbit-caption a):is(:hover,:focus-visible) svg { translate: 2px 0; }
+  .journal-back:is(:hover,:focus-visible) svg { translate: -2px 0; }
+  .journal-header nav a::after, .collection-views::before { transition: transform var(--movement); }
+  .project-register::before { transition: transform var(--movement), height var(--movement); }
+
+  /* Share a small lift without changing hit targets or the carousel geometry. */
+  :is(.orbit-slide a, .project-gallery figure, .project-inspector-preview figure,
+      .article-index-entry figure, .journal-post-image, .neighbor img) {
+    transition: translate var(--movement);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .orbit-track:not([data-moving],[data-dragging]) .orbit-slide a:hover,
+    :is(.project-gallery li, .article-index-entry, .project-inspector-preview):hover figure,
+    .journal-post-link:hover .journal-post-image, .neighbor:hover img { translate: 0 var(--lift); }
+    .proximity-word b {
+      font-weight: calc(530 + 90 * var(--near, 0));
+      transition: font-weight var(--feedback);
+    }
+    .logoloop__content { transition: opacity var(--feedback), filter var(--feedback), color var(--feedback); }
+    .logoloop__tip { transition: opacity var(--feedback), translate var(--feedback); }
+  }
+
+  /* Native dismissal is immediate so focus can return to the opener. */
+  dialog[open], .collection-filter-panel:popover-open {
+    animation: arrive var(--feedback);
+  }
+  dialog[open]::backdrop, .viewer-lens-surface > div { animation: fade-in var(--feedback); }
+  .project-reveal, .orbit-caption a, .collection-status + :is(ul,.project-inspector,.collection-empty) {
+    animation: arrive var(--movement);
+  }
+  .collection-chip { animation: fade-in var(--feedback); }
+  @keyframes arrive { from { opacity: 0; translate: 0 4px; } }
+  @keyframes fade-in { from { opacity: 0; } }
+
+  html:not([data-magicui-theme-vt]) .journal-header { view-transition-name: masthead; }
+  html:not([data-magicui-theme-vt]) :is(.orbit-active img, .project-inspector-preview figure,
+    .case-hero, .project-gallery figure, .neighbor span[aria-hidden], .compact-preview figure) {
+    view-transition-name: var(--project-transition, none);
+  }
+  html:not([data-magicui-theme-vt])::view-transition-new(root) {
+    animation: arrive var(--movement) both;
+  }
+  html:not([data-magicui-theme-vt])::view-transition-group(*) {
+    animation-duration: var(--expressive);
+    animation-timing-function: var(--ease-out);
+  }
+}

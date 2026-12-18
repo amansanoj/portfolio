@@ -33,7 +33,7 @@ for(const width of [390,1440])test(`theme, hydration, dialog, blog and 404 at ${
  expect(errors).toEqual([]);
 });
 
-test('highlights stay attached through magnetic movement, scrolling and reflow',async({page})=>{
+test('highlights stay attached through pointer movement, scrolling and reflow',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
  await page.goto('/blog/');await page.locator('main h2 a').first().click();
  await page.evaluate(()=>document.fonts.ready);
@@ -88,7 +88,7 @@ test('bottom blur remains unchanged while the theme wipe is in flight',async({pa
  await expect(page.locator('.bottom-blur')).toHaveClass(/is-visible/);
  const clip={x:0,y:744,width:1000,height:56};
  const before=await page.screenshot({clip});
- // Isolate the wipe from magnetic motion triggered by moving the mouse.
+ // Trigger the wipe without moving the pointer.
  await page.locator('#theme').evaluate((button:HTMLButtonElement)=>button.click());
  await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement,'::view-transition-group(theme-edge-blur-7)').backdropFilter)).toBe('blur(8px)');
  // Let the named backdrop layers reach the compositor while the wipe stays paused.

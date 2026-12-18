@@ -2,7 +2,7 @@
 
 import React from "react"
 
-import { clsx } from "clsx"
+
 
 export interface ProgressiveBlurProps {
   className?: string
@@ -23,7 +23,7 @@ export function ProgressiveBlur({
 
   return (
     <div
-      className={clsx(
+      className={[
         "gradient-blur pointer-events-none absolute inset-x-0 z-10",
         className,
         position === "top"
@@ -31,7 +31,7 @@ export function ProgressiveBlur({
           : position === "bottom"
             ? "bottom-0"
             : "inset-y-0"
-      )}
+      ].join(" ")}
       style={{
         height: position === "both" ? "100%" : height,
       }}

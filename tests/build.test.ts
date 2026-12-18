@@ -346,7 +346,7 @@ test('the HTML sitemap and global footer expose current published destinations',
  }
 });
 
-test('image warmup manifest includes responsive candidates, originals and embedded images',async()=>{
+test('image warmup manifest only includes responsive previews',async()=>{
  const {default:manifest}=await import('../src/generated/image-preload.json');
  const {default:projects}=await import('../src/generated/projects.json');
  expect(manifest.version).toMatch(/^[a-f0-9]{64}$/);
@@ -355,14 +355,13 @@ test('image warmup manifest includes responsive candidates, originals and embedd
   for(const entry of entries){
    if(!entry.media)continue;
    const base='/'+section+'/'+entry.slug+'/';
-   for(const source of [...entry.media.preview.sources,...entry.media.feature.sources])
+   for(const source of entry.media.preview.sources)
     expect(manifest.urls).toContain(base+source.file);
-   if(entry.media.original)expect(manifest.urls).toContain(base+entry.media.original);
+   if(entry.media.original)expect(manifest.urls).not.toContain(base+entry.media.original);
   }
  }
  for(const url of manifest.urls)await access('dist'+decodeURIComponent(url));
- expect(manifest.urls).toContain('/projects/cardputer-now-playing/demo.gif');
- expect(manifest.urls).toContain('/projects/macro-pad/profiles.png');
+ expect(manifest.urls.every(path=>/\/preview-\d+\.webp$/.test(path))).toBe(true);
  const home=await readFile('dist/index.html','utf8');
  const gallery=home.match(/<img\b[^>]*>/g)??[];
  expect(gallery.length).toBeGreaterThan(4);

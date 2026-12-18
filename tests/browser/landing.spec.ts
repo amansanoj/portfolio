@@ -201,3 +201,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(email).toBeFocused();
   });
 }
+
+test('Home and End move to the gallery boundaries and announce the position', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const track = page.locator('.orbit-track');
+  await track.press('End');
+  await expect(page.locator('.orbit-count')).toHaveText('05 / 05');
+  await expect(page.locator('.orbit-active')).toHaveAttribute('href', '/projects/macro-pad/');
+  await track.press('Home');
+  await expect(page.locator('.orbit-count')).toHaveText('01 / 05');
+  await expect(track).toBeFocused();
+});

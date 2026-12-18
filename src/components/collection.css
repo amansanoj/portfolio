@@ -1,10 +1,17 @@
 .journal-page:is(.project-collection, .blog-collection) {
-  padding-top: clamp(1rem, 3vw, 2.75rem);
+  padding-top: clamp(1.5rem, 4vw, 4rem);
 }
-.collection-masthead { margin-bottom: clamp(1rem, 2.5vw, 1.75rem); }
+.collection-masthead {
+  display: flex; flex-wrap: wrap; gap: .65rem 2rem; align-items: baseline;
+  justify-content: space-between; margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+.collection-masthead p {
+  margin: 0; color: var(--muted-foreground); text-wrap: balance;
+  font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.5;
+}
 .collection-toolbar {
   --field-height: calc(var(--control-height) + 2px);
-  display: flex; align-items: center; flex-wrap: wrap; gap: .4rem;
+  display: flex; align-items: center; flex-wrap: wrap; gap: .5rem;
 }
 .collection-toolbar :is(button, select, input), .collection-status button {
   color: var(--foreground); font: inherit;
@@ -16,7 +23,7 @@
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--background);
 }
 .collection-search { flex: 1 1 13rem; padding-inline-start: .75rem; gap: .5rem; }
-.collection-search > svg { flex: none; color: var(--supporting-color); }
+.collection-search > svg { flex: none; color: var(--primary); }
 .collection-search input {
   appearance: none; -webkit-appearance: none; margin: 0;
   flex: 1; width: 0; height: 100%; border: 0; background: transparent;
@@ -32,7 +39,7 @@
 .collection-toolbar > .collection-select > span {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
 }
-.collection-select > svg { color: var(--supporting-color); position: absolute; right: .55rem; pointer-events: none; }
+.collection-select > svg { color: var(--primary); position: absolute; right: .55rem; pointer-events: none; }
 .collection-toolbar .collection-select select {
   /* Keep the OS picker, with an explicit closed-control box in Safari. */
   appearance: none; -webkit-appearance: none; border: 0; background: transparent; margin: 0;
@@ -43,7 +50,7 @@
 .collection-toolbar > .collection-select { width: clamp(8.5rem, 15vw, 12rem); }
 .collection-filter-button { flex: none; gap: .38rem; padding: 0 .6rem; }
 .collection-filter-button span:last-child:not(.filter-label) { color: var(--interaction); }
-.collection-toolbar :is(.collection-filter-button, select) { color: var(--highlight-secondary, var(--supporting-color)); }
+.collection-toolbar :is(.collection-filter-button, select) { color: var(--highlight-secondary, var(--primary)); }
 .collection-status .collection-chip { color: var(--interaction); }
 .collection-toolbar .collection-filter-button:has(+ :popover-open) { background: var(--selection-surface); }
 .collection-views { position: relative; isolation: isolate; flex: none; }
@@ -65,17 +72,12 @@
   .collection-toolbar :is(.collection-filter-button, .collection-select):hover { border-color: var(--interaction); }
   .collection-toolbar button:hover, .collection-status button:hover { color: var(--highlight-secondary, var(--interaction)); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  /* Rubber Segment inspired the shared moving thumb. Equal-width cells need only CSS. */
-  .collection-views::before { transition: transform var(--standard) var(--ease-out); }
-  .collection-views button svg { transition: scale var(--micro) var(--ease-out); }
-  .collection-views button:active svg { scale: .88; }
-}
-.collection-status { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem .55rem; min-height: 42px; }
+.collection-status { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem .55rem; min-height: 52px; }
+.collection-status [role=status] { font: 500 .8125rem/1.5 var(--font-mono); }
 .collection-status button { text-decoration: underline; text-underline-offset: .15em; }
 .collection-status .collection-chip { display: inline-flex; align-items: center; gap: .35rem; text-decoration: none; }
 .collection-status .collection-chip:hover { text-decoration: underline; }
-.collection-empty { padding-block: 1rem; }
+.collection-empty { padding-block: clamp(1rem, 4vw, 3rem); margin: 0; border-top: 1px solid var(--border); color: var(--muted-foreground); text-wrap: balance; }
 .collection-filter-panel {
   inset: var(--filter-top, 6rem) var(--filter-right, 12px) var(--filter-bottom, auto) auto;
   width: min(20rem, calc(100% - 24px)); box-sizing: border-box; margin: 0;
@@ -89,6 +91,7 @@
 .collection-filter-heading button { display: grid; place-items: center; min-width: var(--control-height); min-height: var(--control-height); border: 0; background: transparent; }
 @media (max-width: 720px) {
   .collection-search { flex-basis: 100%; }
+  .collection-toolbar > .collection-select { flex: 1; }
 }
 @media (max-width: 420px) {
   .project-collection .collection-toolbar { display: grid; grid-template-columns: minmax(0,1fr) max-content max-content; }
