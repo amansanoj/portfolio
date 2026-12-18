@@ -1,4 +1,4 @@
-import { ArrowUpRight } from '@phosphor-icons/react';
+import { ArrowRight } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import type { Post, Project } from '../types';
 import { MediaPreview, projectTransition } from './MediaPreview';
@@ -8,7 +8,7 @@ export function EntryTitle({ title, href, indicator = true, level = 2 }: {
 }) {
   const Heading = level === 2 ? 'h2' : 'h3';
   return <Heading><a className="collection-entry-link" href={href}>
-    {title}{indicator && <> <ArrowUpRight aria-hidden/></>}
+    {title}{indicator && <> <ArrowRight aria-hidden/></>}
   </a></Heading>;
 }
 

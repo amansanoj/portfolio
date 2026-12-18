@@ -26,6 +26,7 @@ export async function syncBrand(){
   const css=extract('globals.css'),tokens=extract('tokens.json');
   JSON.parse(tokens.toString());
   await writeFile('public/assets/vendor/brand-globals.css',css);
+  await writeFile('public/assets/vendor/logo.svg',extract('assets/logo.svg'));
   await writeFile('public/assets/vendor/brand-tokens.json',tokens);
   sources.brand={name:manifest.name,version:manifest.version,integrity,source:manifest.dist.tarball};
   await writeFile(sourcesPath,JSON.stringify(sources,null,2)+'\n');

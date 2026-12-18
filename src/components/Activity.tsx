@@ -1,14 +1,14 @@
+import { formatDate } from '../lib/date';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight } from '@phosphor-icons/react';
 import data from '../generated/activity.json';
 
 type Commit = { repo: string; message: string; sha: string; url: string; date: string; cached?: boolean };
 const activity: Commit | null = data;
-const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
 function Timestamp({ date }: { date: string }) {
-  const dateLabel = dateFormat.format(new Date(date));
+  const dateLabel = formatDate(date, true);
   const [label, setLabel] = useState(dateLabel);
   useEffect(() => {
     const update = () => {

@@ -1,3 +1,5 @@
+import { searchableText } from '../lib/search-terms';
+import { formatDate } from '../lib/date';
 import { EntryMetadata, EntrySummary, EntryThumbnail, EntryTitle, MetadataLinks } from './CollectionEntry';
 import { Collection, compareDate, facet, titleSort, useCollection, type CollectionControl } from './Collection';
 import type { Post } from '../types';
@@ -6,12 +8,9 @@ import type { HtmlContent as Renderer } from './HtmlContent';
 import { CollectionBackLink, EntryNavigation } from './EntryNavigation';
 import { MediaPreview } from './MediaPreview';
 
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' });
-export const dateLabel = (date: string) => dateFormat.format(new Date(date));
-
 function PostByline({ post }: { post: Post }) {
   return <EntryMetadata className="post-byline">
-    <time className="post-date" dateTime={post.date}>{dateLabel(post.date)}</time>
+    <time className="post-date" dateTime={post.date}>{formatDate(post.date)}</time>
     <span>{post.readingMinutes} min read</span>
   </EntryMetadata>;
 }
@@ -40,11 +39,11 @@ export function BlogDirectory({ posts }: { posts: Post[] }) {
     (post, state) => (!state.get('year') || post.date.slice(0, 4) === state.get('year')) &&
       (!state.get('topic') || post.topic === state.get('topic')) &&
       (!state.get('tag') || Boolean(post.tags?.includes(state.get('tag')!))),
-    post => [post.summary, dateLabel(post.date), post.topic ?? '', ...(post.tags ?? []), post.content.replace(/<[^>]*>/g, ' ')],
+    post => [post.summary, formatDate(post.date), post.topic ?? '', ...(post.tags ?? []), searchableText(post.content)],
     (a, b, order) => compareDate(a.date, b.date, order));
   const { results } = model;
   return <section className="blog-collection journal-page">
-    <Collection title="Blog" introduction="Build notes, security research and lessons from the field."
+    <Collection title="Blog" introduction="Notes on building software, testing hardware and reporting security flaws."
       noun="post" controls={controls} model={model}>
       <ul className="article-index">
         {results.map((post, index) => <li key={post.slug} className="article-index-entry post-entry" data-illustrated={Boolean(post.media)}>

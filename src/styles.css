@@ -173,7 +173,8 @@ body:has(.image-viewer[open]) .bottom-blur { opacity: 0; }
   --title-space: -.014em;
   --media-radius: 8px;
   --focus: 2px solid var(--interaction);
-  --journal-gutter: clamp(1.125rem, 5.6vw, 6rem);
+  --journal-gutter: max(clamp(1rem, 5vw, 6rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  --metadata: 450 .8125rem/1.5 var(--font-mono);
   --journal-reading: 66ch;
   --journal-section: clamp(3.5rem, 7vw, 7rem);
 }

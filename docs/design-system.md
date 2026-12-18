@@ -22,3 +22,9 @@ Keep native links usable before hydration. Preserve keyboard focus, touch target
 `src/motion.css` is the shared timing and interaction layer. Press feedback uses 100ms, state changes and overlays 180ms, selection indicators and previews 280ms, and the theme reveal and reading marker 400ms. Use the same deceleration curve and token values for CSS and the theme API. Keep focus outlines immediate and visible throughout transitions.
 
 Use the shared 3px lift for hoverable artwork and the same press feedback for action buttons. Collection results change as one group, keyed by ordered slugs. Search, image dialogs and filter popovers share an entrance and dismiss immediately. The curved gallery owns drag physics and snapping. Reduced motion keeps the final selected state, direct navigation and static reading marks without animated transitions.
+
+## Mobile and editorial conventions
+
+At 640px and below the home link shows the official AS silhouette from the verified package (`assets/logo.svg`) in primary ink. Larger screens show the full name. Both use the same navigation, 44px targets and active indicator. The header can wrap with enlarged text.
+
+Use `formatDate` from `src/lib/date.ts` for publication, disclosure and repository dates. Keep machine-readable dates in ISO format. Internal entry links use a right arrow, and outbound links use a northeast arrow. The homepage writing list is text-only. Collection thumbnails retain the artwork’s own background and transparent edges. Supply native 4:3 artwork for a full frame.

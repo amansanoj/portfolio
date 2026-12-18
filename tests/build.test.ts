@@ -65,7 +65,7 @@ test('responsive media is produced only for entries with source imagery',async()
  }
 });
 test('homepage, 404, verification files and custom domain survive deployment',async()=>{
- const home=await readFile('dist/index.html','utf8');expect(home).toContain('I build web apps');expect(home).not.toContain('Selected builds');
+ const home=await readFile('dist/index.html','utf8');expect(home).toContain('I build software');expect(home).not.toContain('Selected builds');
  const missing=await readFile('dist/404.html','utf8');expect(missing).toContain('Page Not Found');expect(missing).not.toContain('game-court');expect(missing).toContain('noindex');
  for(const file of ['CNAME','.nojekyll','google8640e0dd51c3c37e.html'])await access(`dist/${file}`);
  expect(await readFile('dist/CNAME','utf8')).toBe(await readFile('public/CNAME','utf8'));
@@ -366,4 +366,23 @@ test('image warmup manifest only includes responsive previews',async()=>{
  const gallery=home.match(/<img\b[^>]*>/g)??[];
  expect(gallery.length).toBeGreaterThan(4);
  for(const image of gallery)expect(image).toContain('loading="eager"');
+});
+
+test('Markdown references become plain text once before excerpts and metadata are escaped', async () => {
+  const { excerpt } = await import('../scripts/lib/excerpt');
+  expect(excerpt('<p>India&#39;s <strong>CBSE&#x27;s</strong> &amp; &lt;code&gt; &amp;lt;</p>'))
+    .toBe("India's CBSE's & <code> &lt;");
+  const post = posts.find(item => item.slug.includes('cbse-pvr'))!;
+  expect(post.summary).toContain("India's");
+  expect(post.summary).toContain("CBSE's");
+  for (const path of ['blog', 'blog/' + post.slug]) {
+    const html = await readFile('dist/' + path + '/index.html', 'utf8');
+    expect(html).not.toMatch(/&amp;#(?:39|x27);/i);
+  }
+});
+
+test('one UTC date style is used across the site', async () => {
+  const { formatDate } = await import('../src/lib/date');
+  expect(formatDate('2026-06-02')).toBe('02 Jun 2026');
+  expect(formatDate('2026-06-02T23:55:00-04:00', true)).toBe('03 Jun 2026, 03:55');
 });

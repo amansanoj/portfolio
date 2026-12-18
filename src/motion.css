@@ -44,13 +44,13 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
 
   /* Share a small lift without changing hit targets or the carousel geometry. */
   :is(.orbit-slide a, .project-gallery figure, .project-inspector-preview figure,
-      .article-index-entry figure, .journal-post-image, .neighbor img) {
+      .article-index-entry figure, .neighbor img) {
     transition: translate var(--movement);
   }
   @media (hover: hover) and (pointer: fine) {
     .orbit-track:not([data-moving],[data-dragging]) .orbit-slide a:hover,
     :is(.project-gallery li, .article-index-entry, .project-inspector-preview):hover figure,
-    .journal-post-link:hover .journal-post-image, .neighbor:hover img { translate: 0 var(--lift); }
+    .journal-post-link:hover .neighbor:hover img { translate: 0 var(--lift); }
     .proximity-word b {
       font-weight: calc(530 + 90 * var(--near, 0));
       transition: font-weight var(--feedback);

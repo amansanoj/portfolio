@@ -1,3 +1,4 @@
+import { formatDate } from '../lib/date';
 import { Activity } from './Activity';
 
 export function About() {
@@ -5,7 +6,7 @@ export function About() {
     <div className="about-intro">
       <div className="about-opening">
         <h1>I’m Aman</h1>
-        <p className="about-lead">I started making websites when I was 12. I write here about the software and electronics projects I work on.</p>
+        <p className="about-lead">I built my first websites at 12. These days I’m just as likely to be wiring up a button for my Mac as I am to be working on a web app.</p>
       </div>
       <section className="education-entry">
         <h2>Education</h2>
@@ -21,13 +22,14 @@ export function About() {
         <h2 id="about-background">Background</h2>
         <ol className="chapters">
           <li>
-            <h3>Projects at school</h3>
-            <p>In school, I co-founded Falak.me with a classmate. One of our projects was <a href="/projects/gardenx/">GardenX</a>, an ordering app for the school farm.</p>
-            <p>Another was <a href="/projects/falak-academy/">Falak Academy</a>, which gave the school a place to publish courses and keep track of lesson progress.</p>
+            <h3>Building for my school</h3>
+            <p>A classmate and I started Falak.me while we were still in school. We built <a href="/projects/gardenx/">GardenX</a> so people could order produce from our school farm.</p>
+            <p>With <a href="/projects/falak-academy/">Falak Academy</a>, we gave teachers a place to publish courses and track lesson progress.</p>
           </li>
           <li>
-            <h3>Software and hardware</h3>
-            <p>My projects include <a href="/projects/tether/">Tether</a>, a watch-party app, and <a href="/projects/macro-pad/">Macro Pad</a>, a set of physical buttons I can assign to actions on a Mac. I play chess and listen to music outside programming. I also built <a href="/projects/cardputer-now-playing/">a pocket-sized remote</a> for music playing on my Mac.</p>
+            <h3>From the browser to the workbench</h3>
+            <p>I built <a href="/projects/tether/">Tether</a> so friends could watch videos together and keep playback in sync.</p>
+            <p>At my desk, I wanted physical controls for things I do on my Mac. <a href="/projects/macro-pad/">Macro Pad</a> lets me assign Mac shortcuts to four physical buttons. I listen to music while I work, so I built <a href="/projects/cardputer-now-playing/">a pocket-sized remote</a> to control playback. Away from programming, I like playing chess.</p>
           </li>
         </ol>
       </section>
@@ -35,9 +37,10 @@ export function About() {
         <h2 id="about-disclosure">Security disclosure</h2>
         <div className="chapters">
           <h3><a href="/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/">Recognized by CERT-In</a></h3>
-          <p className="study-period">Responsible vulnerability disclosure · 2 June 2026</p>
-          <p>While checking my examination application, I discovered an authorization vulnerability in CBSE’s post-result services portal that exposed another student's personal information. I reported it to CBSE and CERT-In, independently verified the fix, and received formal appreciation from CERT-In, India’s national computer emergency response team.</p>
-          <p><a className="journal-link" href="/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/">Read the full disclosure case study</a></p>
+          <p className="study-period">Responsible disclosure · <time dateTime="2026-06-02">{formatDate('2026-06-02')}</time></p>
+          <p>I’m studying computer science with a focus on cybersecurity. I came across an authorization flaw while checking my own exam application.</p>
+          <p>CBSE’s post-result services portal let me see another student’s personal information. I reported it to CBSE and CERT-In, then independently verified the fix. CERT-In, India’s national computer emergency response team, formally recognized the report.</p>
+          <p><a className="journal-link" href="/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/">Read the disclosure timeline</a></p>
         </div>
       </section>
     </div>

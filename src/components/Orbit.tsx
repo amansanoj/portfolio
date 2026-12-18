@@ -1,5 +1,5 @@
 import { useOrbit } from './useOrbit';
-import { ArrowLeft, ArrowRight, ArrowUpRight, GithubLogo, LinkedinLogo } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, GithubLogo, LinkedinLogo } from '@phosphor-icons/react';
 import type { Project } from '../types';
 import { VariableProximity } from './reactbits/VariableProximity';
 import { MediaPreview, projectTransition } from './MediaPreview';
@@ -15,7 +15,7 @@ export function Orbit({ projects }: { projects: Project[] }) {
   return <section className="orbit" aria-labelledby="name">
     <div className="orbit-intro">
       <h1 id="name" aria-label="Aman Sanoj"><VariableProximity text="Aman Sanoj"/></h1>
-      <p>I build web apps, Mac tools and small electronics projects.</p>
+      <p>I build software, explore electronics and research cybersecurity.</p>
     </div>
     <div className="orbit-links">
       <a href="/projects/">View projects <ArrowRight/></a>
@@ -61,7 +61,7 @@ export function Orbit({ projects }: { projects: Project[] }) {
       <div className="orbit-controls">
         <span className="orbit-caption" aria-live="polite" aria-atomic="true">
           <span className="orbit-count">{String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
-          <a key={current.slug} href={`/projects/${current.slug}/`}>{current.title} <ArrowUpRight aria-hidden="true"/></a>
+          <a key={current.slug} href={`/projects/${current.slug}/`}>{current.title} <ArrowRight aria-hidden="true"/></a>
         </span>
         <button type="button" aria-label="Previous project" onClick={() => move(-1)}><ArrowLeft/></button>
         <button type="button" aria-label="Next project" onClick={() => move(1)}><ArrowRight/></button>

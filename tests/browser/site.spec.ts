@@ -180,6 +180,10 @@ test('directories use responsive 4:3 previews only where original artwork exists
         await expect(image).toHaveAttribute('sizes', /.+/);
         await expect(image).toHaveAttribute('loading', 'eager');
         expect(await image.evaluate((element: HTMLImageElement) => element.currentSrc)).toMatch(/\/preview-\d+\.webp$/);
+        const backgrounds = await image.evaluate(element =>
+          [element, element.closest('button'), element.closest('figure')].filter(Boolean)
+            .map(node => getComputedStyle(node!).backgroundColor));
+        expect(backgrounds).toEqual(backgrounds.map(() => 'rgba(0, 0, 0, 0)'));
         const metrics = await image.evaluate((element: HTMLImageElement) => {
           const box = element.getBoundingClientRect();
           return [[element.naturalWidth, element.naturalHeight], [box.width, box.height]];

@@ -44,7 +44,12 @@ export function useCollection<T extends { title: string; slug: string }>(
   const write = (key?: string, next?: string) => {
     const url = new URL(location.href);
     if (!key) {
-      for (const field of ['q', ...controls.map(control => control.key)]) url.searchParams.delete(field);
+      url.searchParams.delete('q');
+      for (const control of controls) {
+        // A valid layout preference survives clearing the result criteria.
+        if (control.segmented && value(control) === url.searchParams.get(control.key)) continue;
+        url.searchParams.delete(control.key);
+      }
     } else if (!next || controls.find(control => control.key === key)?.options[0].value === next) {
       url.searchParams.delete(key);
     } else {
@@ -70,7 +75,7 @@ export function useCollection<T extends { title: string; slug: string }>(
   if (compareDates && (order === 'newest' || order === 'oldest')) {
     results.sort((a, b) => compareDates(a, b, order));
   }
-  return { results, query, value, write, active: Boolean(query) || controls.some(control => value(control) !== control.options[0].value) };
+  return { results, query, value, write, active: Boolean(query) || controls.some(control => !control.segmented && value(control) !== control.options[0].value) };
 }
 
 export const titleSort = [{ value: 'title', label: 'A–Z' }, { value: 'title-desc', label: 'Z–A' }];

@@ -1,5 +1,5 @@
 import { posts, projects } from '../App';
-import { searchTerms } from './search-terms';
+import { searchTerms, searchableText } from './search-terms';
 
 export type Destination = { title: string; href: string; kind: string; summary?: string };
 
@@ -7,8 +7,8 @@ export type Destination = { title: string; href: string; kind: string; summary?:
 // holds, normalizing each once, without shipping another copy of the content.
 function entry(link: Destination, keywords = '', content = '') {
   const title = link.title.toLowerCase();
-  const tags = keywords.toLowerCase();
-  const text = content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+  const tags = (keywords + ' ' + (link.summary ?? '')).toLowerCase();
+  const text = searchableText(content).toLowerCase();
   return { link, title, tags, text };
 }
 
@@ -19,9 +19,9 @@ const entries = [
   entry({ title: 'Blog', href: '/blog/', kind: 'Page' }, 'writing articles posts'),
   entry({ title: 'Sitemap', href: '/sitemap/', kind: 'Page' }, 'site map index navigation'),
   ...projects.map(p => entry({ title: p.title, summary: p.summary, href: '/projects/' + p.slug + '/', kind: 'Project' },
-    [p.category, p.kind, ...p.stack].join(' '), p.summary + ' ' + p.content)),
+    [p.category, p.kind, ...p.stack].join(' '), p.content)),
   ...posts.map(p => entry({ title: p.title, summary: p.summary, href: '/blog/' + p.slug + '/', kind: 'Post' },
-    [p.topic, ...(p.tags ?? [])].join(' '), p.summary + ' ' + p.content)),
+    [p.topic, ...(p.tags ?? [])].join(' '), p.content)),
 ];
 
 export function search(query: string) {

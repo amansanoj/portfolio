@@ -1,3 +1,4 @@
+import { excerpt } from './lib/excerpt';
 import { highlightShell } from './lib/highlight-shell';
 import { readdir, readFile, writeFile, mkdir, rm, copyFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -29,8 +30,7 @@ async function readContent(folder: string) {
       if(image.width&&image.height&&!/\bwidth=/.test(match[0]))content=content.replace(match[0],match[0].replace('<img ',`<img width="${image.width}" height="${image.pageHeight||image.height}" `));
     } catch { /* Remote or unavailable images keep their natural fallback. */ }
   }
-  let summary=(content.match(/<p>([\s\S]*?)<\/p>/)?.[1]||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
-  if(summary.length>220)summary=summary.slice(0,217).replace(/\s+\S*$/,'')+'...';
+  const summary = excerpt(content);
   return {title:heading[1].trim(),content,summary};
 }
 

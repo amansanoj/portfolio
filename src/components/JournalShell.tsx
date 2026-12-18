@@ -11,7 +11,9 @@ const destinations = [
 
 export function JournalHeader({ path }: { path: string }) {
   return <header id="top" className="journal-header">
-    <a className="home" href="/" aria-label="Aman Sanoj, home">Aman Sanoj</a>
+    <a className="home" href="/" aria-label="Aman Sanoj, home">
+      <span className="monogram" aria-hidden="true"/><span className="wordmark">Aman Sanoj</span>
+    </a>
     <nav aria-label="Main navigation">
       {destinations.map(({ label, href }) => <a key={href} href={href}
         aria-current={path === href.slice(0, -1) || path.startsWith(href) ? 'page' : undefined}>
@@ -28,18 +30,18 @@ export function JournalFooter() {
     <div className="footer-main">
       <div className="footer-brand">
         <a className="footer-name" href={'mailto:' + email}>{email} <ArrowUpRight aria-hidden/></a>
-        <p>Software, electronics and cybersecurity.</p>
+        <p>Software, hardware and cybersecurity.</p>
         <FooterSearch/>
       </div>
       <nav className="footer-navigation" aria-label="Footer navigation">
         <div className="footer-column">
           <h2>Explore</h2>
           <ul>
-            <li><a href="/projects/?category=Hardware">Hardware projects</a></li>
-            <li><a href="/projects/?category=Web">Web projects</a></li>
-            <li><a href="/projects/?category=Tools">Developer tools</a></li>
-            <li><a href="/blog/?topic=Security">Security articles</a></li>
-            <li><a href="/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/">CERT-In disclosure</a></li>
+            <li><a href="/projects/?category=Hardware">Hardware</a></li>
+            <li><a href="/projects/?category=Web">Web</a></li>
+            <li><a href="/projects/?category=Tools">Tools</a></li>
+            <li><a href="/blog/?topic=Security">Security</a></li>
+            <li><a href="/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/">CERT-In</a></li>
           </ul>
         </div>
         <div className="footer-column">

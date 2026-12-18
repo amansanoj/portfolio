@@ -1,6 +1,6 @@
 # Aman Sanoj · [amansanoj.com](https://amansanoj.com)
 
-A personal portfolio and engineering journal covering software, electronics and cybersecurity. The homepage exhibits selected projects in a curved gallery. Projects and Blog share searchable, filterable collections with URL-backed state. About includes verified public GitHub activity.
+A personal portfolio and engineering journal covering software, electronics and cybersecurity. The homepage exhibits selected projects in a curved gallery. Projects and Blog share searchable, filterable collections with URL-backed state. Reset clears search, filters and sorting while preserving the selected project layout. About includes verified public GitHub activity.
 
 ## Run locally
 
@@ -37,7 +37,7 @@ Use `post.json` for topics and tags and `project.json` for category, summary, te
 
 ### Project and blog covers
 
-Keep the original cover and its `media.json` description. The build generates 4:3 WebP previews and features without cropping, preserves originals for enlargement and generates 1200 × 630 social images. Entries without covers use text layouts. After eager images settle, the browser warms at most one preview per entry per session and skips background loading on reported constrained connections. Generated directories are ignored by Git.
+Prefer native 4:3 artwork. Keep the original cover and its `media.json` description. The build generates 4:3 WebP previews and features without cropping or adding colored backgrounds, preserves originals for enlargement and generates 1200 × 630 social images. Entries without covers use text layouts. After eager images settle, the browser warms at most one preview per entry per session and skips background loading on reported constrained connections. Generated directories are ignored by Git.
 
 ## Deployment
 

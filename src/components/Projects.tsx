@@ -1,3 +1,4 @@
+import { formatDate } from '../lib/date';
 import { EntryMetadata, EntrySummary, EntryThumbnail, EntryTitle, MetadataLink, MetadataLinks } from './CollectionEntry';
 import { ArrowRight, ArrowUpRight, Eye } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
@@ -20,11 +21,9 @@ function ProjectKind({ project }: { project: Project }) {
   </>;
 }
 
-const updatedFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
-
 function Updated({ project }: { project: Project }) {
   if (!project.lastUpdated) return null;
-  return <time dateTime={project.lastUpdated}>Updated <span>{updatedFormat.format(new Date(project.lastUpdated))}</span></time>;
+  return <time dateTime={project.lastUpdated}>Updated <span>{formatDate(project.lastUpdated)}</span></time>;
 }
 
 function Technologies({ stack }: { stack: string[] }) {
@@ -37,7 +36,7 @@ function Plate({ project, eager }: { project: Project; eager: boolean }) {
     <div className="project-plate-text">
       <EntryMetadata className="project-facts"><span><ProjectKind project={project}/></span><Updated project={project}/></EntryMetadata>
       <EntryTitle href={path(project)} title={project.title}/>
-      <EntrySummary>{project.summary}</EntrySummary>
+      <EntrySummary>{project.directorySummary ?? project.summary}</EntrySummary>
       <p className="project-plate-stack"><Technologies stack={project.stack.slice(0, 3)}/></p>
     </div>
   </li>;
@@ -129,7 +128,7 @@ export function ProjectDirectory({ projects }: { projects: Project[] }) {
   const { results } = model;
   const gallery = model.value(view) === 'gallery';
   return <section className="project-collection journal-page">
-    <Collection title="Projects" introduction="Hardware, web applications and tools I’ve built." noun="project" controls={controls} model={model}>
+    <Collection title="Projects" introduction="Hardware, web apps and tools for my Mac." noun="project" controls={controls} model={model}>
       {gallery ? <ul className="project-gallery">
         {results.map((project, index) => <Plate project={project} eager={!index} key={project.slug}/>)}
       </ul> : <Index projects={results}/>}

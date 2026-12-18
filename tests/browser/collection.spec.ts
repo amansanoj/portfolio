@@ -12,7 +12,7 @@ test('project search, category, sort and view survive detail navigation', async 
   await expect(search).toHaveValue('  BLE   Python ');
   await page.getByRole('button', { name: 'Reset' }).press('Enter');
   await expect(search).toBeFocused();
-  await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(page).toHaveURL(/\/projects\/\?view=gallery$/);
   await expect(page.locator('main h2 a')).toHaveCount(projects.length);
 });
 
@@ -128,7 +128,7 @@ test('invalid collection values fall back and reset removes the owned parameters
 
 test('metadata links open the correct project and article filters', async ({ page }) => {
   await page.goto('/projects/tether/');
-  await page.getByRole('link', { name: 'Web', exact: true }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Web', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Remove category filter' })).toBeVisible();
   await page.locator('.project-register h2 a').filter({ hasText: 'Tether' }).click();
   await page.getByRole('link', { name: 'TypeScript', exact: true }).click();
@@ -188,4 +188,15 @@ test('touch layout controls switch views and stay immediate with reduced motion'
   } finally {
     await page.close();
   }
+});
+
+test('layout is a preference, independent of active filters', async ({page}) => {
+  await page.goto('/projects/');
+  await page.getByRole('button', {name:'Gallery'}).click();
+  await expect(page).toHaveURL(/view=gallery/);
+  await expect(page.getByRole('button', {name:'Reset'})).toHaveCount(0);
+  await page.getByRole('searchbox').fill('Macro Pad');
+  await page.getByRole('button', {name:'Reset'}).click();
+  await expect(page.getByRole('button', {name:'Gallery'})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.project-gallery > li')).toHaveCount(projects.length);
 });

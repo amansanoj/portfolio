@@ -110,3 +110,43 @@ test('footer search uses the shared dialog and restores its own focus', async ({
  await page.locator('footer').getByRole('link',{name:'Sitemap',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Sitemap',level:1})).toBeVisible();
 });
+
+test('one-row mobile masthead uses the official symbol and a stable navigation rule', async ({page}) => {
+  await page.goto('/projects/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320,375,390,430,768,1024,1440,1920]) {
+    await page.setViewportSize({width,height:844});
+    const header = page.locator('.journal-header');
+    await expect(header.locator('.monogram')).toBeVisible({visible: width <= 640});
+    await expect(header.locator('.wordmark')).toBeVisible({visible: width > 640});
+    const boxes = await header.locator('a,button').evaluateAll(elements =>
+      elements.map(el => el.getBoundingClientRect().toJSON()));
+    expect(boxes).toHaveLength(6);
+    expect(Math.max(...boxes.map(b => b.y)) - Math.min(...boxes.map(b => b.y))).toBeLessThan(2);
+    expect(boxes.every((b,i) => b.height >= 44 && b.right <= width && (!i || b.left >= boxes[i-1].right - 1))).toBe(true);
+    const active = header.locator('a[aria-current]');
+    const rule = await active.evaluate(el => getComputedStyle(el,'::after').width);
+    expect(parseFloat(rule)).toBeCloseTo((await active.boundingBox())!.width,0);
+  }
+  await page.setViewportSize({width:375,height:844});
+  await page.locator('.monogram').click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('.orbit')).toBeVisible();
+});
+
+test('CERT-In punctuation is readable in lists, global search and article metadata', async ({page}) => {
+  await page.goto('/blog/');
+  const row = page.locator('.article-index-entry').filter({hasText:'CBSE'});
+  await expect(row.locator('.post-summary')).toContainText("India's");
+  await expect(row.locator('time')).toHaveText('02 Jun 2026');
+  await page.getByRole('searchbox').fill("CBSE's");
+  await expect(row).toBeVisible();
+  await page.locator('.global-trigger').click();
+  await page.getByRole('combobox', { name: 'Search site' }).fill("India's CBSE's");
+  const result = page.getByRole('dialog').getByRole('option').filter({hasText:'CBSE'}).first();
+  await expect(result).toContainText("CBSE's");
+  await result.click();
+  for (const selector of ['meta[name=description]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+    await expect(page.locator(selector)).toHaveAttribute('content', /India's.*CBSE's/);
+  }
+});
