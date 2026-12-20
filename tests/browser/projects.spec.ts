@@ -12,6 +12,10 @@ test('directory keeps a complete preview while a superseded image decodes', asyn
   });
   try {
     await page.goto('/projects/');
+    // Playwright can scroll a moving link into view during the entrance animation.
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter(a => a instanceof CSSAnimation && a.animationName === 'arrive')
+      .map(a => a.finished)));
     const preview = page.locator('#project-preview h3');
     const pending = page.waitForRequest('**/tether/preview-*.webp');
     await page.locator('.project-register h2 a').nth(1).hover();
