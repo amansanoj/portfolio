@@ -31,23 +31,26 @@ export async function prepareFavicons() {
   await writeFile('public/site.webmanifest', JSON.stringify(manifest,null,2)+'\n');
   const renderer = await studio();
   const base = 'public/assets/studio/';
-  for (const theme of ['light','dark']) {
-    const name = theme === 'dark' ? 'favicon-dark' : 'favicon';
-    if (renderer) {
-      const icon = async (size:number,variant='standard',output='png') =>
-        (await renderer.renderAppIcon({title:'Portfolio',theme,variant,size,output})).bytes;
-      await writeFile(base+name+'.svg',await icon(1024,'standard','svg'));
-      if (theme === 'dark') {
-        for (const variant of variants) {
-          for (const size of sizes) await writeFile(base+variant+'-'+size+'.png',await icon(size,variant));
-        }
-        await writeFile(base+'apple-touch-icon.png',await icon(180));
-      }
+  if (renderer) {
+    const icon = async (size:number, variant='standard') =>
+      (await renderer.renderAppIcon({title:'Portfolio',theme:'dark',variant,size,output:'png'})).bytes;
+    for (const variant of variants) {
+      for (const size of sizes) await writeFile(base+variant+'-'+size+'.png',await icon(size,variant));
     }
-    const svg = await readFile(base+name+'.svg');
-    const png = await sharp(svg).resize(128).png().toBuffer();
-    await writeFile('public/'+name+'.png',png);
-    if (theme === 'dark') await writeFile('public/favicon.ico',ico(png));
-    else for (const size of [16,32,48]) await sharp(svg).resize(size).png().toFile('public/favicon-'+size+'.png');
+    await writeFile(base+'apple-touch-icon.png',await icon(180));
+  }
+
+  // Browser tabs use the unmodified AS geometry, independent of application icons.
+  const logo = await readFile('public/assets/vendor/logo.svg','utf8');
+  for (const theme of ['light','dark'] as const) {
+    const svg = logo.replaceAll(tokens.color.hex.light.base.primary, tokens.color.hex[theme].base.primary);
+    await writeFile('public/assets/favicon-'+theme+'.svg',svg);
+    const raster = (size:number) => sharp(Buffer.from(svg)).resize(size,size,{
+      fit:'contain', background:'transparent',
+    }).png();
+    const png = await raster(128).toBuffer();
+    await writeFile(theme==='dark' ? 'public/favicon-dark.png' : 'public/favicon.png',png);
+    if (theme==='dark') await writeFile('public/favicon.ico',ico(png));
+    else for (const size of [16,32,48]) await raster(size).toFile('public/favicon-'+size+'.png');
   }
 }

@@ -10,10 +10,10 @@ Baseline `e87cc8e` on master. References include [Brand](https://brand.amansanoj
 | Layout | Repeated gaps, media radii and custom shadows | Vite reads the package type sizes, spacing, radius and shadow scales. Existing optical adjustments, control heights, article measure and responsive gallery geometry remain site specific. |
 | Personal identity | Desktop wordmark and mobile AS | Both retained. The package provides the AS vector. Five-color art appears only in publication exports. |
 | Application identity | Locally typeset initials | Portfolio SVG in light and dark using Studio’s 104-unit inset, 208-unit mark and 208-unit type scale. The maskable variant uses Studio’s safe-zone transform. |
-| Delivery | 128px favicons and a touch PNG | SVG, 16/32/48/128px PNG, ICO, Apple 180px and separate 192/512px standard and maskable PNGs. Browser-mode manifest follows the Studio bundle. |
+| Delivery | 128px favicons and a touch PNG | System-aware AS SVG tabs with 16/32/48/128px PNG and ICO fallbacks. Portfolio artwork for Apple 180px and separate 192/512px standard and maskable PNGs. Browser-mode manifest follows the Studio bundle. |
 | Publication | Letterboxed photos and a shared NeonOS fallback | 18 distinct PNGs for Open Graph and Twitter, 1200 × 630 with 750px text region and 450px artwork. Tests read the embedded layout and reject clipped titles and captions. |
 | Metadata | Article and project schema with conditional imagery | The same page-specific preview is referenced by both social tags and the page graph. The 17 canonical pages are in the sitemap. The 404 stays noindex. |
-| Reproducibility | Pango initials, redundant TTF files and a separate JPEG pipeline | All removed. Pinned Studio refresh reproduced 25 source files byte for byte. Both SVGs and five native PNG icon exports matched the live manual API. No legacy generation URLs were found in tracked content. |
+| Reproducibility | Pango initials, redundant TTF files and a separate JPEG pipeline | All removed. The two tab SVGs match the live Brand assets. Studio provides the five native app PNGs and 18 publication PNGs. No legacy generation URLs were found in tracked content. |
 | Interaction | Curved gallery, shared collection controls, search, navigation and reading tools | Interaction code unchanged. Browser coverage includes keyboard, touch, history, reduced motion, image zoom and hydration. |
 
 ## Cover inventory
@@ -28,7 +28,7 @@ The portfolio uses a 4:3 frame for responsive images. It fits the entire source 
 | eMudhra article | 1080 × 1350 | Center the portrait screenshot with horizontal space. Keep warning text intact. |
 | Sadu Studio and the GardenX, ClarityAI and CBSE articles | No cover | Retain text-led entries. Each has an independent publication card. |
 
-The three non-4:3 source ratios and the embedded product identities remain deliberate exceptions. Cropping or redrawing them would change the evidence in the case studies. The 16–128px favicon sizes are local derivatives of Studio SVGs. Studio does not export these small PNG sizes directly.
+The three non-4:3 source ratios and the embedded product identities remain deliberate exceptions. Cropping or redrawing them would change the evidence in the case studies. The 16–128px favicon sizes are transparent, aspect-preserving derivatives of the AS mark.
 
 ## Verification scope
 

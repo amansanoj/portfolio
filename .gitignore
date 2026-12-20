@@ -18,3 +18,4 @@ public/projects/
 /public/favicon*.png
 /public/favicon.ico
 /public/site.webmanifest
+/public/assets/favicon-*.svg

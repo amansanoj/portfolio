@@ -322,10 +322,13 @@ test('discovery, canonical URLs, linked schema and internal targets agree', asyn
  const ico=await readFile('dist/favicon.ico');
  expect([...ico.subarray(0,6)]).toEqual([0,0,1,0,1,0]);
  expect(ico.subarray(22).equals(await readFile('dist/favicon-dark.png'))).toBe(true);
- for(const theme of ['favicon','favicon-dark']){
-  const svg=await readFile('dist/assets/studio/'+theme+'.svg');
-  const raster=await sharp(svg).resize(128).png().toBuffer();
-  expect(raster.equals(await readFile('dist/'+theme+'.png'))).toBe(true);
+ const logo=await readFile('dist/assets/vendor/logo.svg','utf8');
+ const {default:tokens}=await import('../public/assets/vendor/brand-tokens.json');
+ for(const theme of ['light','dark'] as const){
+  const svg=await readFile('dist/assets/favicon-'+theme+'.svg','utf8');
+  expect(svg).toBe(logo.replaceAll(tokens.color.hex.light.base.primary,tokens.color.hex[theme].base.primary));
+  const raster=await sharp(Buffer.from(svg)).resize(128,128,{fit:'contain',background:'transparent'}).png().toBuffer();
+  expect(raster.equals(await readFile(theme==='dark'?'dist/favicon-dark.png':'dist/favicon.png'))).toBe(true);
  }
 });
 

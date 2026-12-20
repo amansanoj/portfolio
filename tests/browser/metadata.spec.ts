@@ -38,3 +38,17 @@ test('navigation, filters and history preserve prerendered metadata', async ({ p
     await staticPage.close();
   }
 });
+
+test('tab monogram follows the system independently of the page theme', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('theme','dark'));
+  await page.emulateMedia({colorScheme:'light'});
+  await page.goto('/about/');
+  const icon=page.locator('head link[rel="icon"]');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await expect(icon).toHaveCount(1);
+  await expect(icon).toHaveAttribute('href','/assets/favicon-light.svg');
+  await page.emulateMedia({colorScheme:'dark'});
+  await expect(icon).toHaveAttribute('href','/assets/favicon-dark.svg');
+  await page.emulateMedia({colorScheme:'light'});
+  await expect(icon).toHaveAttribute('href','/assets/favicon-light.svg');
+});

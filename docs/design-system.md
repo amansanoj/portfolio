@@ -23,6 +23,10 @@ Keep native links usable before hydration. Preserve keyboard focus, touch target
 
 Use the shared 3px lift for hoverable artwork and the same press feedback for action buttons. Collection results change as one group, keyed by ordered slugs. Search, image dialogs and filter popovers share an entrance and dismiss immediately. The curved gallery owns drag physics and snapping. Reduced motion keeps the final selected state, direct navigation and static reading marks without animated transitions.
 
+## Browser and application icons
+
+Browser tabs use the package AS mark in the system color scheme’s primary color. The two SVG media links work without JavaScript. The theme bootstrap also listens for system changes independently of the site theme. Keep the square Portfolio artwork for Apple touch and manifest icons.
+
 ## Mobile and editorial conventions
 
 At 640px and below the home link shows the official AS silhouette from the verified package (`assets/logo.svg`) in primary ink. Larger screens show the full name. Both use the same navigation, 44px targets and active indicator. The header can wrap with enlarged text.
