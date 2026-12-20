@@ -1,6 +1,6 @@
 {
   "order": 2,
-  "directorySummary": "Watch parties with shared playback, a video queue and chat.",
+  "description": "Watch parties with shared playback, a video queue and chat.",
   "category": "Web",
   "kind": "Watch-party app",
   "stack": [

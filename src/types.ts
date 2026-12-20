@@ -1,3 +1,5 @@
+import type { Page } from './lib/pages';
+
 export interface ResponsiveImage {
   width: number;
   height: number;
@@ -11,11 +13,9 @@ export interface EntryMedia {
   original?: string;
 }
 
-interface Entry {
+interface Entry extends Page {
   slug: string;
-  title: string;
   content: string;
-  summary: string;
   cover?: string;
   dimensions: { width: number; height: number; thumbnailWidth: number; thumbnailHeight: number } | null;
   media: EntryMedia | null;
@@ -35,7 +35,6 @@ export interface Project extends Entry {
   kind: string;
   period: string;
   completed?: string;
-  directorySummary?: string;
   lastUpdated?: string;
   stack: string[];
   links: Array<{ label: string; url: string }>;

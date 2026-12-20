@@ -135,7 +135,6 @@
   .article-index-entry[data-illustrated=false] h2, .article-index-text :is(.post-summary,.entry-topics) { grid-column: 1/-1; }
   .blog-collection .post-summary {
     margin: 0; font-size: .9375rem; line-height: 1.45;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
   }
   .blog-collection .article-index-entry h2 { margin: 0; grid-column: 1 / -1; }
   .article-index-entry figure { grid-area: 3 / 2; }

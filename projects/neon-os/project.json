@@ -1,6 +1,6 @@
 {
   "order": 3,
-  "directorySummary": "Apple Home controls for a Bluetooth RGB light, with an on-device display.",
+  "description": "Apple Home controls for a Bluetooth RGB light, with an on-device display.",
   "category": "Hardware",
   "kind": "Light controller firmware",
   "stack": [

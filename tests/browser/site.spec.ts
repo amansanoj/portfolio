@@ -203,7 +203,7 @@ test('focusing an image-free project exposes its description and Enter opens the
   const link = page.getByRole('heading', { level: 2, name: project.title, exact: true }).getByRole('link');
   await link.focus();
   const preview = page.locator('.project-inspector-preview');
-  await expect(preview).toContainText(project.summary);
+  await expect(preview).toContainText(project.description);
   await expect(preview.locator('img')).toHaveCount(0);
   await expect(link).toBeFocused();
   await page.keyboard.press('Enter');

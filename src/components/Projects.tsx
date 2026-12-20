@@ -1,3 +1,4 @@
+import { pages } from '../lib/pages';
 import { formatDate } from '../lib/date';
 import { EntryMetadata, EntrySummary, EntryThumbnail, EntryTitle, MetadataLink, MetadataLinks } from './CollectionEntry';
 import { ArrowRight, ArrowUpRight, Eye } from '@phosphor-icons/react';
@@ -36,7 +37,7 @@ function Plate({ project, eager }: { project: Project; eager: boolean }) {
     <div className="project-plate-text">
       <EntryMetadata className="project-facts"><span><ProjectKind project={project}/></span><Updated project={project}/></EntryMetadata>
       <EntryTitle href={path(project)} title={project.title}/>
-      <EntrySummary>{project.directorySummary ?? project.summary}</EntrySummary>
+      <EntrySummary>{project.description}</EntrySummary>
       <p className="project-plate-stack"><Technologies stack={project.stack.slice(0, 3)}/></p>
     </div>
   </li>;
@@ -95,7 +96,7 @@ function Index({ projects }: { projects: Project[] }) {
           aria-pressed={project === selected} onClick={() => inspect(project)}><Eye aria-hidden size={21}/></button>
         <div className="compact-preview">
           <EntryThumbnail entry={project} sizes="min(28vw, 176px)" compact/>
-          <p>{project.directorySummary ?? project.summary.match(/^.*?[.!?](?= |$)/)?.[0] ?? project.summary}</p>
+          <p>{project.description}</p>
         </div>
       </li>)}
     </ul>
@@ -104,7 +105,7 @@ function Index({ projects }: { projects: Project[] }) {
         <EntryThumbnail entry={preview} sizes="min(43vw, 588px)"/>
         <EntryMetadata><Technologies stack={preview.stack}/></EntryMetadata>
         <EntryTitle level={3} href={path(preview)} title={preview.title}/>
-        <p>{preview.summary}</p>
+        <p>{preview.description}</p>
       </div>
     </div>
   </div>;
@@ -123,12 +124,12 @@ export function ProjectDirectory({ projects }: { projects: Project[] }) {
   const model = useCollection(projects, controls,
     (project, state) => (!state.get('category') || project.category === state.get('category')) &&
       (!state.get('tech') || project.stack.includes(state.get('tech')!)),
-    project => [project.summary, project.directorySummary ?? '', project.kind, project.category ?? '', project.period, ...project.stack],
+    project => [project.description, project.kind, project.category ?? '', project.period, ...project.stack],
     (a, b, order) => compareDate(a.lastUpdated, b.lastUpdated, order));
   const { results } = model;
   const gallery = model.value(view) === 'gallery';
   return <section className="project-collection journal-page">
-    <Collection title="Projects" introduction="Hardware, web apps and tools for my Mac." noun="project" controls={controls} model={model}>
+    <Collection title={pages['/projects/'].title} introduction={pages['/projects/'].description} noun="project" controls={controls} model={model}>
       {gallery ? <ul className="project-gallery">
         {results.map((project, index) => <Plate project={project} eager={!index} key={project.slug}/>)}
       </ul> : <Index projects={results}/>}

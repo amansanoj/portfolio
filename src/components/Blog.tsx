@@ -1,3 +1,4 @@
+import { pages } from '../lib/pages';
 import { searchableText } from '../lib/search-terms';
 import { formatDate } from '../lib/date';
 import { EntryMetadata, EntrySummary, EntryThumbnail, EntryTitle, MetadataLinks } from './CollectionEntry';
@@ -39,11 +40,11 @@ export function BlogDirectory({ posts }: { posts: Post[] }) {
     (post, state) => (!state.get('year') || post.date.slice(0, 4) === state.get('year')) &&
       (!state.get('topic') || post.topic === state.get('topic')) &&
       (!state.get('tag') || Boolean(post.tags?.includes(state.get('tag')!))),
-    post => [post.summary, formatDate(post.date), post.topic ?? '', ...(post.tags ?? []), searchableText(post.content)],
+    post => [post.description, formatDate(post.date), post.topic ?? '', ...(post.tags ?? []), searchableText(post.content)],
     (a, b, order) => compareDate(a.date, b.date, order));
   const { results } = model;
   return <section className="blog-collection journal-page">
-    <Collection title="Blog" introduction="Notes on building software, testing hardware and reporting security flaws."
+    <Collection title={pages['/blog/'].title} introduction={pages['/blog/'].description}
       noun="post" controls={controls} model={model}>
       <ul className="article-index">
         {results.map((post, index) => <li key={post.slug} className="article-index-entry post-entry" data-illustrated={Boolean(post.media)}>
@@ -52,7 +53,7 @@ export function BlogDirectory({ posts }: { posts: Post[] }) {
             sizes="(max-width: 650px) 24vw, clamp(128px, 17vw, 220px)"/>
           <div className="article-index-text">
             <EntryTitle href={`/blog/${post.slug}/`} title={post.title}/>
-            <EntrySummary>{post.summary}</EntrySummary>
+            <EntrySummary>{post.description}</EntrySummary>
             <PostTopics post={post}/>
           </div>
         </li>)}

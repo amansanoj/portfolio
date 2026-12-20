@@ -1,6 +1,6 @@
 {
   "order": 1,
-  "directorySummary": "Four Bluetooth buttons with shortcuts and app-specific profiles for macOS.",
+  "description": "Four Bluetooth buttons with shortcuts and app-specific profiles for macOS.",
   "category": "Hardware",
   "kind": "Bluetooth controller",
   "stack": [

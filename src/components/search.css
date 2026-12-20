@@ -5,7 +5,7 @@
 }
 .site-search[open] { display: flex; flex-direction: column; }
 .site-search .search-summary {
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  display: block;
   margin-top: .2rem; font-size: var(--caption-size); font-weight: 400; color: var(--muted-foreground);
 }
 .site-search mark { color: var(--interaction); background: var(--match-surface); font-weight: 650; }

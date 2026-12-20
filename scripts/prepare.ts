@@ -3,7 +3,7 @@ import { highlightShell } from './lib/highlight-shell';
 import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import { projectCategories, type Project } from '../src/types';
+import { projectCategories, type Project, type Post } from '../src/types';
 import { closeDiagramRenderer, markdownWithDiagrams } from './lib/mermaid';
 import seedDates from './project-dates.seed.json';
 import { projectRepository, refreshProjectDates, type ActivityCache } from './lib/project-dates';
@@ -12,11 +12,12 @@ import { prepareAssets } from './lib/content-images';
 import { prepareFavicons } from './lib/favicons';
 import { writeImageManifest } from './lib/image-manifest';
 
-type ProjectMetadata = Partial<Pick<Project, 'category' | 'kind' | 'period' | 'directorySummary' | 'completed' | 'lastUpdated' | 'order' | 'stack' | 'links'>>;
+type ProjectMetadata = Partial<Pick<Project, 'category' | 'kind' | 'period' | 'completed' | 'lastUpdated' | 'order' | 'stack' | 'links' | 'description'>>;
 
 const pendingActivity = process.env.PERSONAL_ACTIVITY_PREPARED ? undefined : updateActivity();
 
-async function readContent(folder: string) {
+async function readContent(folder: string, description?: string) {
+  if (description !== undefined && typeof description !== 'string') throw new Error(folder+': description must be text');
   const source = await readFile(path.join(folder,'README.md'),'utf8');
   const heading = source.match(/^\s*# ([^\n]+)\n/);
   if (!heading) throw new Error(`Start ${folder}/README.md with # Project or Post Title`);
@@ -30,8 +31,10 @@ async function readContent(folder: string) {
       if(image.width&&image.height&&!/\bwidth=/.test(match[0]))content=content.replace(match[0],match[0].replace('<img ',`<img width="${image.width}" height="${image.pageHeight||image.height}" `));
     } catch { /* Remote or unavailable images keep their natural fallback. */ }
   }
-  const summary = excerpt(content);
-  return {title:heading[1].trim(),content,summary};
+  const title = heading[1].trim();
+  description = description?.trim() || excerpt(content);
+  if (!title || !description) throw new Error(folder+': provide a title and a description or opening paragraph');
+  return {title,content,description};
 }
 
 async function directories(folder: string) {
@@ -49,7 +52,7 @@ for (const entry of (await directories('posts')).sort((a,b)=>b.name.localeCompar
   const date=slug.slice(0,10);
   if(new Date(date).toISOString().slice(0,10)!==date)throw new Error(`Invalid date: ${slug}`);
   const folder=path.join('posts',slug);
-  let metadata: Pick<import('../src/types').Post, 'topic' | 'tags'> = {};
+  let metadata: Partial<Pick<Post, 'topic' | 'tags' | 'description'>> = {};
   try { metadata = JSON.parse(await readFile(path.join(folder, 'post.json'), 'utf8')); }
   catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
   if (metadata.topic !== undefined && (typeof metadata.topic !== 'string' || !metadata.topic.trim())) {
@@ -59,7 +62,7 @@ for (const entry of (await directories('posts')).sort((a,b)=>b.name.localeCompar
     metadata.tags.some(tag => typeof tag !== 'string' || !tag.trim()))) {
     throw new Error(`${slug}: tags must be nonempty text labels`);
   }
-  const article = await readContent(folder);
+  const article = await readContent(folder, metadata.description);
   const words = article.content.replace(/<[^>]+>/g,' ').trim().split(/\s+/).length;
   posts.push({slug,date,topic:metadata.topic,tags:metadata.tags,...article,readingMinutes:Math.max(1,Math.ceil(words/220)),...await prepareAssets(folder,path.join('public/blog',slug))});
 }
@@ -75,7 +78,7 @@ for(const entry of await directories('projects')) {
   let metadata: ProjectMetadata={};
   try { metadata=JSON.parse(await readFile(path.join(folder,'project.json'),'utf8')); }
   catch(error) { if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error; }
-  for(const key of ['kind','period','directorySummary'] as const)if(metadata[key]!==undefined&&typeof metadata[key]!=='string')throw new Error(`${slug}: ${key} must be text`);
+  for(const key of ['kind','period'] as const)if(metadata[key]!==undefined&&typeof metadata[key]!=='string')throw new Error(`${slug}: ${key} must be text`);
   if (metadata.category !== undefined && !projectCategories.includes(metadata.category)) {
     throw new Error(`${slug}: category must be one of ${projectCategories.join(', ')}`);
   }
@@ -85,7 +88,7 @@ for(const entry of await directories('projects')) {
   if(metadata.order!==undefined&&(!Number.isFinite(metadata.order)))throw new Error(`${slug}: order must be a number`);
   if(metadata.stack&&(!Array.isArray(metadata.stack)||metadata.stack.some(item=>typeof item!=='string')))throw new Error(`${slug}: stack must be an array of strings`);
   if(metadata.links&&(!Array.isArray(metadata.links)||metadata.links.some(link=>typeof link.label!=='string'||!link.label.trim()||typeof link.url!=='string'||! /^(https:\/\/|\/(?!\/))/.test(link.url))))throw new Error(`${slug}: links require a label and HTTPS or site-relative URL`);
-  projects.push({slug,directorySummary:metadata.directorySummary,lastUpdated:metadata.lastUpdated,completed:metadata.completed,category:metadata.category,...await readContent(folder),...await prepareAssets(folder,path.join('public/projects',slug)),kind:metadata.kind||'',period:metadata.period||'',stack:metadata.stack||[],links:metadata.links||[],order:metadata.order??1000});
+  projects.push({slug,lastUpdated:metadata.lastUpdated,completed:metadata.completed,category:metadata.category,...await readContent(folder, metadata.description),...await prepareAssets(folder,path.join('public/projects',slug)),kind:metadata.kind||'',period:metadata.period||'',stack:metadata.stack||[],links:metadata.links||[],order:metadata.order??1000});
 }
 projects.sort((a,b)=>a.order-b.order||a.title.localeCompare(b.title));
 const cachePath = '.cache/project-dates.json';

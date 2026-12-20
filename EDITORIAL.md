@@ -10,7 +10,7 @@ Write in Aman's voice. Use first person for experiences and decisions he has doc
 
 ## Projects and posts
 
-Open a case study with a short description of the project. Explain one or two implementation details that help a reader understand it. Include background, limitations or current status where the record supports them. Use a brief directory summary and link to the source for setup and API detail.
+Open a case study with a short description of the project. Explain one or two implementation details that help a reader understand it. Include background, limitations or current status where the record supports them. Link to the source for setup and API detail.
 
 Choose the structure for each post. A learning note can be short. A retrospective can follow events in order. A technical post should distinguish observations from explanations. Give experiments their actual conditions and units. For disclosures, state the observed scope and reporting chronology with care.
 
@@ -26,6 +26,8 @@ Choose the structure for each post. A learning note can be short. A retrospectiv
 
 Reuse the collection's existing categories, topics and tag vocabulary. List technologies a reader needs to understand the project. A project completion month needs its own evidence. Repository activity dates describe commits. Keep historically recorded dates and public slugs unless a documented correction is approved.
 
-The opening paragraph supplies the entry description for search and social metadata. Keep it short enough to stand on its own. Project metadata also has a separate directory summary. Use the actual change date for new commits so the build can derive entry and sitemap modification dates from history.
+Write a concise Markdown H1 that stands alone in a listing and on a publication image. Keep the folder name and date when renaming an article. Use one optional `description` in `post.json` or `project.json` when the first paragraph is too long or needs more context. Otherwise its plain text becomes the description. The same wording appears in search, directories, social metadata, structured data and the entry’s image. Check the [Studio refresh instructions](README.md#brand-assets) before publishing. If text overflows, edit the source wording and regenerate the image.
+
+Use the actual change date for new commits so the build can derive entry and sitemap modification dates from history.
 
 Research and record evidence before drafting. Resolve open questions with Aman, check the draft against the sources again, and build and inspect the rendered pages in both themes and at mobile and desktop widths. Run the repository's regression checks and get final approval before publishing.

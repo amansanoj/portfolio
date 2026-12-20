@@ -1,6 +1,6 @@
 {
   "order": 7,
-  "directorySummary": "A keyboard-driven portfolio over SSH, with projects and certifications from Notion.",
+  "description": "Explore projects and certifications from Notion over SSH.",
   "category": "Tools",
   "kind": "Terminal app",
   "stack": [

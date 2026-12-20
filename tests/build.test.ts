@@ -8,7 +8,7 @@ test('every Markdown post has a static, readable URL and sharing metadata',async
  const directory=await readFile('dist/blog/index.html','utf8');
  const disclosure=posts.find(post=>post.slug==='2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal');
  expect(disclosure?.date).toBe('2026-06-02');
- expect(disclosure?.summary).toContain('formally recognized');
+ expect(disclosure?.description).toContain('formally recognized');
  expect(await access('dist/blog/2026-05-22-reporting-an-authorization-bug-in-the-cbse-pvr-portal/index.html').then(()=>true,()=>false)).toBe(false);
  for(const path of ['dist/index.html','dist/about/index.html']){
   const page=await readFile(path,'utf8');
@@ -178,48 +178,71 @@ test('every prerendered page links to existing local routes, images and anchors'
  }
 });
 
-test('sharing metadata uses distinct local Asset Studio publications',async()=>{
- const {default:projects}=await import('../src/generated/projects.json');
- const {publicationCopy}=await import('../scripts/lib/publication-copy');
- const pages = new Map<string,string>([
-  ['/', 'Aman Sanoj'], ['/about/', 'About'], ['/blog/', 'Blog'], ['/projects/', 'Projects'],
-  ['/sitemap/', 'Sitemap'], ['/404.html', 'Page Not Found'],
- ]);
- for(const post of posts) pages.set('/blog/'+post.slug+'/',post.title);
- for(const project of projects) pages.set('/projects/'+project.slug+'/',project.title);
- expect(Object.keys(publicationCopy).sort()).toEqual([...pages.keys()].sort());
- const seen=new Set<string>();
- for(const [path,name] of pages){
-  const file=path.endsWith('.html')?path:path+'index.html';
-  const html=await readFile('dist'+file,'utf8');
-  const title=path==='/' ? name : name+' | Aman Sanoj';
-  const escaped=title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-  expect(html).toContain('<title>'+escaped+'</title>');
-  expect(html).toContain('<meta property="og:title" content="'+escaped+'">');
-  expect(html).toContain('<meta name="twitter:title" content="'+escaped+'">');
-  const copy=publicationCopy[path]!;
-  if(!posts.some(post=>path==='/blog/'+post.slug+'/')) expect(copy.title).toBe(name);
-  expect(copy.title).not.toMatch(/…|\.\.\.|\| Aman Sanoj/);
-  expect(copy.description).not.toBe(html.match(/name="description" content="([^"]+)"/)![1]);
+test('source entries and top-level pages drive all metadata and Studio images', async () => {
+ const { pages } = await import('../src/lib/pages');
+ const { default: projects } = await import('../src/generated/projects.json');
+ const { excerpt } = await import('../scripts/lib/excerpt');
+ const routes = new Map<string, {title:string; description:string}>(Object.entries(pages));
+ for (const [folder, section, metadata, entries] of [
+   ['posts','blog','post.json',posts], ['projects','projects','project.json',projects],
+ ] as const) {
+   const dirs = (await readdir(folder, {withFileTypes:true})).filter(d=>d.isDirectory()).map(d=>d.name);
+   expect(entries.map(item=>item.slug).sort()).toEqual(dirs.sort());
+   for (const item of entries) {
+     const base=folder+'/'+item.slug+'/';
+     const markdown=await readFile(base+'README.md','utf8');
+     const json=Bun.file(base+metadata);
+     const data=await json.exists() ? await json.json() : {};
+     expect(item.title).toBe(markdown.trimStart().split('\n')[0].slice(2).trim());
+     expect(item.description).toBe(data.description?.trim() || excerpt(item.content));
+     expect(item.description).toBeTruthy();
+     expect(data).not.toHaveProperty('directorySummary');
+     routes.set('/'+section+'/'+item.slug+'/',item);
+   }
+ }
+ const escape=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+ const images=new Set<string>();
+ for(const [path,{title,description}] of routes){
+  const html=await readFile('dist'+path+(path.endsWith('/')?'index.html':''),'utf8');
+  const documentTitle=escape(path==='/' ? title : title+' | Aman Sanoj');
+  expect(html).toContain('<title>'+documentTitle+'</title>');
+  expect(html).toContain('<meta property="og:title" content="'+documentTitle+'">');
+  expect(html).toContain('<meta name="twitter:title" content="'+documentTitle+'">');
+  for(const attr of ['name="description"', 'property="og:description"', 'name="twitter:description"'])
+    expect(html).toContain('<meta '+attr+' content="'+escape(description)+'">');
   const expected=html.match(/property="og:image" content="([^"]+)"/)![1];
   expect(expected.startsWith('https://amansanoj.com/assets/studio/')).toBe(true);
-  expect(seen.has(expected)).toBe(false);
-  seen.add(expected);
-  const size=await sharp('dist'+new URL(expected).pathname).metadata();
-  const layout=JSON.parse(size.comments!.find(c=>c.keyword==="Description")!.text);
-  expect(layout.regions.content.width).toBe(750);
-  expect(layout.text.title.lines.join(' ')).toBe(copy.title);
-  expect(layout.text.description.lines.join(' ')).toBe(copy.description);
-  expect(layout.text.title.truncated).toBe(false);
-  expect(layout.text.description.truncated).toBe(false);
-  expect([size.width,size.height,size.format]).toEqual([1200,630,'png']);
-  expect(html.match(/property="og:image"/g)?.length).toBe(1);
-  expect(html).toContain(`<meta property="og:image" content="${expected}">`);
-  expect(html).toContain(`<meta name="twitter:image" content="${expected}">`);
+  expect(html).toContain('<meta name="twitter:image" content="'+expected+'">');
   expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
   expect(html).toContain('<meta property="og:image:width" content="1200">');
   expect(html).toContain('<meta property="og:image:height" content="630">');
+  expect(html.match(/property="og:image"/g)?.length).toBe(1);
+  if(path!=='/404.html'){
+    const graph=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph'];
+    const page=graph.find((n:Record<string,string>)=>n['@id']==='https://amansanoj.com'+path+'#page');
+    expect(page).toMatchObject({name:title,headline:title,description,image:expected});
+    if(!(path in pages)) expect(graph.find((n:Record<string,string>)=>n['@type']==='BreadcrumbList').itemListElement.at(-1).name).toBe(title);
+  }
+  const image=new URL(expected).pathname;
+  images.add(image.split('/').at(-1)!);
+  const size=await sharp('dist'+image).metadata();
+  const layout=JSON.parse(size.comments!.find(c=>c.keyword==='Description')!.text);
+  expect([size.width,size.height,size.format]).toEqual([1200,630,'png']);
+  expect(layout.regions.content.width).toBe(750);
+  expect(layout.text.title.lines.join(' ')).toBe(title);
+  expect(layout.text.title.truncated).toBe(false);
+  if(path in pages) expect(layout.text.description).toBeNull();
+  else {
+    expect(layout.text.description.lines.join(' ')).toBe(description);
+    expect(layout.text.description.truncated).toBe(false);
+  }
+  const alt=escape(path in pages ? title : title+' – '+description);
+  expect(html).toContain('<meta property="og:image:alt" content="'+alt+'">');
+  expect(html).toContain('<meta name="twitter:image:alt" content="'+alt+'">');
  }
+ expect(images.size).toBe(routes.size);
+ const files=(await readdir('dist/assets/studio')).filter(f=>/-[a-f0-9]{12}\.png$/.test(f));
+ expect(files.sort()).toEqual([...images].sort());
 });
 
 test('repository dates use the default branch and retain cached values on API failure', async () => {
@@ -394,9 +417,11 @@ test('Markdown references become plain text once before excerpts and metadata ar
   const { excerpt } = await import('../scripts/lib/excerpt');
   expect(excerpt('<p>India&#39;s <strong>CBSE&#x27;s</strong> &amp; &lt;code&gt; &amp;lt;</p>'))
     .toBe("India's CBSE's & <code> &lt;");
+  const long = 'word '.repeat(60).trim();
+  expect(excerpt('<p>'+long+'</p><p>Next paragraph</p>')).toBe(long);
   const post = posts.find(item => item.slug.includes('cbse-pvr'))!;
-  expect(post.summary).toContain("India's");
-  expect(post.summary).toContain("CBSE's");
+  expect(post.description).toContain("India's");
+  expect(post.description).toContain("CBSE's");
   for (const path of ['blog', 'blog/' + post.slug]) {
     const html = await readFile('dist/' + path + '/index.html', 'utf8');
     expect(html).not.toMatch(/&amp;#(?:39|x27);/i);

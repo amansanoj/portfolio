@@ -1,27 +1,31 @@
+import { listedPages, siteName, type Page } from './pages';
 import { posts, projects } from '../App';
 import { searchTerms, searchableText } from './search-terms';
 
-export type Destination = { title: string; href: string; kind: string; summary?: string };
+export type Destination = Page & { href: string; kind: string };
 
 // This module is imported on demand. Reuse the public entries the app already
 // holds, normalizing each once, without shipping another copy of the content.
 function entry(link: Destination, keywords = '', content = '') {
   const title = link.title.toLowerCase();
-  const tags = (keywords + ' ' + (link.summary ?? '')).toLowerCase();
+  const tags = (keywords + ' ' + link.description).toLowerCase();
   const text = searchableText(content).toLowerCase();
   return { link, title, tags, text };
 }
 
+const keywords: Record<string,string> = {
+  '/': 'home',
+  '/about/': siteName+' contact email education GitHub',
+  '/blog/': 'writing articles posts',
+  '/sitemap/': 'site map index navigation',
+};
+
 const entries = [
-  entry({ title: 'Home', href: '/', kind: 'Page' }, 'Aman Sanoj'),
-  entry({ title: 'About', href: '/about/', kind: 'Page' }, 'Aman Sanoj contact email education GitHub'),
-  entry({ title: 'Projects', href: '/projects/', kind: 'Page' }),
-  entry({ title: 'Blog', href: '/blog/', kind: 'Page' }, 'writing articles posts'),
-  entry({ title: 'Sitemap', href: '/sitemap/', kind: 'Page' }, 'site map index navigation'),
-  ...projects.map(p => entry({ title: p.title, summary: p.summary, href: '/projects/' + p.slug + '/', kind: 'Project' },
+  ...listedPages.map(([href, page]) => entry({ ...page, href, kind: 'Page' }, keywords[href])),
+  ...projects.map(p => entry({ title: p.title, description: p.description, href: '/projects/' + p.slug + '/', kind: 'Project' },
     [p.category, p.kind, ...p.stack].join(' '), p.content)),
-  ...posts.map(p => entry({ title: p.title, summary: p.summary, href: '/blog/' + p.slug + '/', kind: 'Post' },
-    [p.topic, ...(p.tags ?? [])].join(' '), p.content)),
+  ...posts.map(p => entry({ title: p.title, description: p.description, href: '/blog/' + p.slug + '/', kind: 'Post' },
+    [p.slug.replaceAll('-', ' '), p.topic, ...(p.tags ?? [])].join(' '), p.content)),
 ];
 
 export function search(query: string) {

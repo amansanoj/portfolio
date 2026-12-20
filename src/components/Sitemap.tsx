@@ -1,21 +1,17 @@
+import { pages, listedPages } from '../lib/pages';
 import type { Post, Project } from '../types';
-
-const pages = [
-  ['/', 'Home'], ['/about/', 'About'], ['/projects/', 'Projects'],
-  ['/blog/', 'Blog'], ['/sitemap/', 'Sitemap'],
-];
 
 export function Sitemap({ projects, posts }: { projects: Project[]; posts: Post[] }) {
   return <section className="journal-page sitemap-page">
-    <h1>Sitemap</h1>
-    <p className="sitemap-intro">All published pages, projects and articles.</p>
+    <h1>{pages['/sitemap/'].title}</h1>
+    <p className="sitemap-intro">{pages['/sitemap/'].description}</p>
     <div className="sitemap-columns">
       <section aria-labelledby="sitemap-pages">
-        <h2 id="sitemap-pages">Pages <span>{pages.length}</span></h2>
-        <ul>{pages.map(([href, title]) => <li key={href}><a href={href}>{title}</a></li>)}</ul>
+        <h2 id="sitemap-pages">Pages <span>{listedPages.length}</span></h2>
+        <ul>{listedPages.map(([href, {title}]) => <li key={href}><a href={href}>{title}</a></li>)}</ul>
       </section>
       <section aria-labelledby="sitemap-projects">
-        <h2 id="sitemap-projects">Projects <span>{projects.length}</span></h2>
+        <h2 id="sitemap-projects">{pages['/projects/'].title} <span>{projects.length}</span></h2>
         <ul>{projects.map(project => <li key={project.slug}><a href={'/projects/' + project.slug + '/'}>{project.title}</a></li>)}</ul>
       </section>
       <section aria-labelledby="sitemap-articles">

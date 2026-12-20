@@ -112,7 +112,6 @@
   .project-register time { display:block; grid-area:3 / 1 / 4 / 2; text-align:left; width:auto; }
   .compact-preview p {
     grid-column: 1/-1; margin: .2rem 0 0; font-size: .9rem; line-height: 1.42;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   }
   .project-register li:not(:has(figure)) :is(h2,time,.journal-meta) { grid-column:1/-1; }
 }

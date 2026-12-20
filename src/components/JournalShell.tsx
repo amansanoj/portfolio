@@ -1,23 +1,20 @@
+import { pages, siteName } from '../lib/pages';
 import { ArrowUp, ArrowUpRight } from '@phosphor-icons/react';
 import { FooterSearch, GlobalSearch } from './GlobalSearch';
 import { email } from './CopyAction';
 import { ThemeControl } from './ThemeControl';
 
-const destinations = [
-  { label: 'About', href: '/about/' },
-  { label: 'Projects', href: '/projects/' },
-  { label: 'Blog', href: '/blog/' },
-];
+const destinations = ['/about/', '/projects/', '/blog/'] as const;
 
 export function JournalHeader({ path }: { path: string }) {
   return <header id="top" className="journal-header">
-    <a className="home" href="/" aria-label="Aman Sanoj, home">
-      <span className="monogram" aria-hidden="true"/><span className="wordmark">Aman Sanoj</span>
+    <a className="home" href="/" aria-label={siteName+', home'}>
+      <span className="monogram" aria-hidden="true"/><span className="wordmark">{siteName}</span>
     </a>
     <nav aria-label="Main navigation">
-      {destinations.map(({ label, href }) => <a key={href} href={href}
+      {destinations.map(href => <a key={href} href={href}
         aria-current={path === href.slice(0, -1) || path.startsWith(href) ? 'page' : undefined}>
-        {label}
+        {pages[href].title}
       </a>)}
     </nav>
     <div className="header-utilities">
@@ -56,9 +53,9 @@ export function JournalFooter() {
       </nav>
     </div>
     <div className="footer-meta">
-      <span className="signature">© <span id="year">{new Date().getUTCFullYear()}</span> Aman Sanoj</span>
+      <span className="signature">© <span id="year">{new Date().getUTCFullYear()}</span> {siteName}</span>
       <div className="footer-utilities">
-        <a href="/sitemap/">Sitemap</a>
+        <a href="/sitemap/">{pages['/sitemap/'].title}</a>
         <a className="footer-top" href="#top">Back to top <ArrowUp aria-hidden/></a>
       </div>
     </div>

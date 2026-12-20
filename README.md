@@ -33,11 +33,11 @@ Restart the development server after editing Markdown or metadata. To use an exi
 
 Follow [EDITORIAL.md](EDITORIAL.md). Add an article under `posts/YYYY-MM-DD-slug/` or a case study under `projects/slug/`. Start its `README.md` with one H1. Keep media beside the source and use relative paths. Directory names define permanent URLs.
 
-Use `post.json` for topics and tags and `project.json` for category, summary, technology stack, links and ordering. Keep documented completion months separate from repository update dates. The gallery sequence lives in `src/components/Orbit.tsx`.
+Use `post.json` for topics and tags and `project.json` for category, technology stack, links and ordering. Keep documented completion months separate from repository update dates. The gallery sequence lives in `src/components/Orbit.tsx`.
 
 ### Project and blog covers
 
-Prefer native 4:3 artwork. Keep the original cover and its `media.json` description. The build generates 4:3 WebP previews and features without cropping or adding colored backgrounds, preserves originals for enlargement and uses independent 1200 × 630 Studio cards for social previews. Entries without covers use text layouts. After eager images settle, the browser warms at most one preview per entry per session and skips background loading on reported constrained connections. Generated directories are ignored by Git.
+Prefer native 4:3 artwork. Keep the original cover and its `media.json` description. The build generates 4:3 WebP previews and features without cropping or adding colored backgrounds, preserves originals for enlargement and uses 1200 × 630 Studio cards for social previews. Entries without covers use text layouts. After eager images settle, the browser warms at most one preview per entry per session and skips background loading on reported constrained connections. Generated directories are ignored by Git.
 
 ## Deployment
 
@@ -51,13 +51,16 @@ The [visual review workflow](.github/workflows/visual-review.yml) compares produ
 
 Run `bun scripts/sync-brand.ts` to verify and sync @amansanoj/brand 4.0.2. The build reads local Studio exports, with no runtime requests to an image service. [Portfolio icon](https://studio.amansanoj.com/manual?title=Portfolio&format=icon&output=svg) and [publication playground](https://studio.amansanoj.com/playground/) use the same renderer. The wordmark and AS masthead remain independent of the application icon.
 
-Every route needs an explicit headline and caption in `scripts/lib/publication-copy.ts`. Document titles and SEO descriptions never supply image text. Use the exact project name for project cards. For articles, choose a headline that fits naturally across two lines. Check the complete set after changing publication copy or adding a route. Refresh from a clean sibling checkout using the revision pinned in `scripts/lib/studio.ts`.
+The Markdown H1 supplies the title. Set an optional plain-text `description` in the entry’s `post.json` or `project.json`. If it is missing or blank, the build uses the complete first paragraph. Keep the directory name stable when editing a title. Adding an entry requires no route registration.
+
+Headings, listings, search, metadata and publication cards all read this same content. Only document, Open Graph and Twitter titles add ` | Aman Sanoj` outside the homepage. The six top-level pages use `src/lib/pages.ts`. Their cards omit the description while metadata keeps it.
+
+After adding an entry or changing card text, refresh from a clean sibling checkout using the revision pinned in `scripts/lib/studio.ts`.
 
 ```sh
 git clone https://github.com/amansanoj/asset-studio.git ../asset-studio
 (cd ../asset-studio && git checkout 7ff06491431b0e8da0f532eb1435ebb8baaa685e && bun install --frozen-lockfile)
 ASSET_STUDIO=../asset-studio bun run build
-bun run test
 ```
 
-Check in the new files under `public/assets/studio` and remove superseded hashed cards. Filenames depend on the renderer revision and print copy. Missing snapshots fail the build. Inspect the PNG construction metadata if the tests report a truncated headline or caption.
+After the refresh, remove superseded hashed PNGs in `public/assets/studio` before running `bun run test`. Commit the updated images with their source entries. The build rejects missing snapshots or incomplete text. If Studio cannot fit an entry, revise the H1 or description at its source.

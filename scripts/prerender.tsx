@@ -1,9 +1,10 @@
-import { publicationCopy } from './lib/publication-copy';
+import { pages, siteName, type Page } from '../src/lib/pages';
 import { publication } from './lib/studio';
 import { origin, modified, structured } from './lib/seo';
 import { renderToString } from 'react-dom/server';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { loadApp, posts, projects, route } from '../src/App';
+import type { Post, Project } from '../src/types';
+import { loadApp, posts, projects } from '../src/App';
 // Apply the persisted theme before paint without a blocking network request.
 const theme = await readFile('dist/theme-init.js', 'utf8');
 const template = (await readFile('dist/index.html', 'utf8'))
@@ -14,21 +15,20 @@ if (!template.includes('<!--page-meta-->')) throw new Error('Run vite build befo
 
 const urls: string[] = [];
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
-for(const path of ['/','/about/','/blog/','/projects/','/sitemap/','/404.html',...projects.map(p=>`/projects/${p.slug}/`),...posts.map(p=>`/blog/${p.slug}/`)]){
- const page=route(path),post=page.post, project=page.project, entry=post||project;
- const pageTitle=entry?.title ?? (page.about ? 'About' : page.list ? 'Blog' :
-   page.projectList ? 'Projects' : page.sitemap ? 'Sitemap' : 'Page Not Found');
- const title=page.home ? 'Aman Sanoj' : pageTitle+' | Aman Sanoj';
- const description=entry?.summary||(path==='/404.html'?'This page could not be found. Return to Aman Sanoj’s homepage, projects, or blog.':page.home?'Explore Aman Sanoj’s software, electronics and cybersecurity projects, case studies and technical writing.':page.about?'Aman Sanoj studies Computer Science at the University of Wollongong in Dubai and builds web apps, Mac tools and electronics projects.':page.projectList?'Web apps, hardware and developer tools by Aman Sanoj.':page.sitemap?'A complete index of Aman Sanoj’s published pages, projects and articles.':'Aman Sanoj writes about software projects, security disclosures and experiments with devices.');
+const routes = new Map<string, Page | Post | Project>(Object.entries(pages));
+for (const project of projects) routes.set('/projects/'+project.slug+'/', project);
+for (const post of posts) routes.set('/blog/'+post.slug+'/', post);
+for(const [path, page] of routes){
+ const {title: name, description}=page;
+ const entry='slug' in page ? page : undefined;
+ const post=entry && 'date' in entry ? entry : undefined;
+ const title=path==='/' ? name : name+' | '+siteName;
  let meta=`<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:type" content="${post?'article':'website'}"><meta property="og:url" content="${origin}${path}">`;
  if(path==='/404.html')meta+='<meta name="robots" content="noindex">';else meta+=`<link rel="canonical" href="${origin}${path}">`;
- const copy=publicationCopy[path];
- if (!copy?.title.trim() || !copy.description.trim()) throw new Error('Missing publication copy for '+path);
- const {title:headline,description:caption}=copy;
- const image=origin+await publication(path,headline,caption);
- const imageAlt=headline+" – "+caption;
+ const image=origin+await publication(path,name,entry?.description);
+ const imageAlt=entry ? name+' – '+description : name;
  meta+=`<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="${escape(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${escape(imageAlt)}">`;
- meta+=`<meta name="author" content="Aman Sanoj"><meta property="og:site_name" content="Aman Sanoj"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}">`;
+ meta+=`<meta name="author" content="${escape(siteName)}"><meta property="og:site_name" content="${escape(siteName)}"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}">`;
  if (path !== '/404.html') {
    const date = entry && modified(entry);
    urls.push(`<url><loc>${escape(origin+path)}</loc>${date ? '<lastmod>'+date+'</lastmod>' : ''}</url>`);
@@ -36,14 +36,14 @@ for(const path of ['/','/about/','/blog/','/projects/','/sitemap/','/404.html',.
      meta+=`<meta property="article:published_time" content="${post.date}"><meta property="article:author" content="${origin}/about/">`;
      if (date) meta+=`<meta property="article:modified_time" content="${date}">`;
    }
-   meta+=`<script type="application/ld+json">${structured(path,title,description,image,entry,date)}</script>`;
+   meta+=`<script type="application/ld+json">${structured(path,name,description,image,entry,date)}</script>`;
  }
  const markup=renderToString(await loadApp(path));
  const html=template.replace('<!--page-meta-->',()=>meta).replace('<div id="root"></div>',()=>`<div id="root">${markup}</div>`);
  const target=path.endsWith('.html')?`dist${path}`:`dist${path}index.html`;
  await mkdir(target.slice(0,target.lastIndexOf('/')),{recursive:true});await writeFile(target,html);
 }
-console.log(`Prerendered ${posts.length+projects.length+6} static pages`);
+console.log(`Prerendered ${routes.size} static pages`);
 
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

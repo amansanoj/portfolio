@@ -1,6 +1,6 @@
 {
   "order": 4,
-  "directorySummary": "Track information and playback controls for the M5Stack Cardputer-Adv.",
+  "description": "Track information and playback controls for the M5Stack Cardputer-Adv.",
   "category": "Hardware",
   "kind": "Playback remote",
   "stack": [

@@ -1,9 +1,10 @@
+import { pages, siteName } from '../../src/lib/pages';
 import { execFileSync } from 'node:child_process';
 import type { Post, Project } from '../../src/types';
 
 export const origin = 'https://amansanoj.com';
 const person = {
-  '@type': 'Person', '@id': origin + '/about/#person', name: 'Aman Sanoj',
+  '@type': 'Person', '@id': origin + '/about/#person', name: siteName,
   url: origin + '/about/',
   sameAs: ['https://github.com/amansanoj', 'https://www.linkedin.com/in/amansanoj'],
 };
@@ -32,16 +33,16 @@ export function structured(path: string, title: string, description: string, ima
   const type = about ? 'ProfilePage' : entry ? ('date' in entry ? 'BlogPosting' : 'CreativeWork')
     : section ? 'CollectionPage' : 'WebPage';
   const page = {
-    '@type': type, '@id': url + '#page', url, name: entry?.title ?? title, description,
+    '@type': type, '@id': url + '#page', url, name: title, headline: title, description,
     isPartOf: { '@id': website['@id'] }, inLanguage: 'en',
     mainEntity: about ? { '@id': person['@id'] } : undefined,
     author: entry ? { '@id': person['@id'] } : undefined,
     image, dateModified,
-    ...(entry && 'date' in entry && { headline: entry.title, datePublished: entry.date }),
+    ...(entry && 'date' in entry && { datePublished: entry.date }),
   };
   const graph: object[] = [person, website, page];
   if (entry) {
-    const items = [['Home', '/'], [section === 'blog' ? 'Blog' : 'Projects', '/' + section + '/'], [entry.title, path]];
+    const items = [[siteName, '/'], [section === 'blog' ? pages['/blog/'].title : pages['/projects/'].title, '/' + section + '/'], [entry.title, path]];
     graph.push({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, href], i) =>
       ({ '@type': 'ListItem', position: i + 1, name, item: origin + href })) });
   }

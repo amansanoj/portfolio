@@ -1,6 +1,6 @@
 {
   "order": 6,
-  "directorySummary": "A school course platform with lesson publishing, enrollment and progress tracking.",
+  "description": "A school platform for publishing courses and tracking lesson progress.",
   "category": "Web",
   "kind": "Course platform",
   "period": "2025 school pilot",

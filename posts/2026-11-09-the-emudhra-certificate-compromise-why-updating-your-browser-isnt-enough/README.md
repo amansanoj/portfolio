@@ -1,4 +1,4 @@
-# The eMudhra Certificate Compromise: Why Updating Your Browser Isn’t Enough
+# The eMudhra Certificate Compromise
 
 I use Cloudflare Tunnel for self-hosted services. When Cloudflare reported the eMudhra certificate compromise, I wanted to know which updates applied to the connector running on my server.
 

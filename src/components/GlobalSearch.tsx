@@ -144,7 +144,7 @@ export function GlobalSearch() {
           aria-selected={i === index} href={item.href} onClick={() => dialog.current?.close()}
           onPointerMove={event => { if (event.pointerType === 'mouse') setIndex(i); }}>
           <span className="search-title">{highlight(item.title, terms)}
-            {item.summary && <span className="search-summary">{highlight(item.summary, terms)}</span>}
+            <span className="search-summary">{highlight(item.description, terms)}</span>
           </span>
           <small>{item.kind}</small>
         </a>)}

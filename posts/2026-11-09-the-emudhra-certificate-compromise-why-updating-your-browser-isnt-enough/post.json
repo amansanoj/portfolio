@@ -1,4 +1,5 @@
 {
+  "description": "Why a browser update alone wasn’t enough to protect my Cloudflare Tunnel.",
   "topic": "Security",
   "tags": [
     "TLS",

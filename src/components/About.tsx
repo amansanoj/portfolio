@@ -1,3 +1,4 @@
+import { pages } from '../lib/pages';
 import { formatDate } from '../lib/date';
 import { Activity } from './Activity';
 
@@ -5,8 +6,8 @@ export function About() {
   return <article className="about-page journal-page">
     <div className="about-intro">
       <div className="about-opening">
-        <h1>I’m Aman</h1>
-        <p className="about-lead">I built my first websites at 12. These days I’m just as likely to be wiring up a button for my Mac as I am to be working on a web app.</p>
+        <h1>{pages['/about/'].title}</h1>
+        <p className="about-lead">{pages['/about/'].description}</p>
       </div>
       <section className="education-entry">
         <h2>Education</h2>

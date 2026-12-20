@@ -103,7 +103,7 @@ test('blog popover works with keyboard and restores three facets through All Pos
   await expect(trigger).toBeFocused();
   await page.locator('main h2 a').first().click();
   await page.getByRole('link', { name: 'All Posts' }).click();
-  await expect(page.locator('main h2 a')).toHaveText(['Reporting an Authorization Vulnerability in the CBSE PVR Portal']);
+  await expect(page.locator('main h2 a')).toHaveText(['Reporting a CBSE Authorization Vulnerability']);
   await expect(page.getByRole('button', { name: 'Remove topic filter' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove tag filter' })).toBeVisible();
 });

@@ -1,3 +1,4 @@
+import { pages } from '../lib/pages';
 import { useOrbit } from './useOrbit';
 import { ArrowLeft, ArrowRight, GithubLogo, LinkedinLogo } from '@phosphor-icons/react';
 import type { Project } from '../types';
@@ -14,8 +15,8 @@ export function Orbit({ projects }: { projects: Project[] }) {
 
   return <section className="orbit" aria-labelledby="name">
     <div className="orbit-intro">
-      <h1 id="name" aria-label="Aman Sanoj"><VariableProximity text="Aman Sanoj"/></h1>
-      <p>I build software, explore electronics and research cybersecurity.</p>
+      <h1 id="name" aria-label={pages['/'].title}><VariableProximity text={pages['/'].title}/></h1>
+      <p>{pages['/'].description}</p>
     </div>
     <div className="orbit-links">
       <a href="/projects/">View projects <ArrowRight/></a>
