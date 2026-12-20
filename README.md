@@ -51,7 +51,7 @@ The [visual review workflow](.github/workflows/visual-review.yml) compares produ
 
 Run `bun scripts/sync-brand.ts` to verify and sync @amansanoj/brand 4.0.2. The build reads local Studio exports, with no runtime requests to an image service. [Portfolio icon](https://studio.amansanoj.com/manual?title=Portfolio&format=icon&output=svg) and [publication playground](https://studio.amansanoj.com/playground/) use the same renderer. The wordmark and AS masthead remain independent of the application icon.
 
-After changing a headline or adding a route, check the short print copy in `scripts/lib/publication-copy.ts`. Refresh from a clean sibling checkout using the revision pinned in `scripts/lib/studio.ts`.
+Every route needs an explicit headline and caption in `scripts/lib/publication-copy.ts`. Document titles and SEO descriptions never supply image text. Use the exact project name for project cards. For articles, choose a headline that fits naturally across two lines. Check the complete set after changing publication copy or adding a route. Refresh from a clean sibling checkout using the revision pinned in `scripts/lib/studio.ts`.
 
 ```sh
 git clone https://github.com/amansanoj/asset-studio.git ../asset-studio

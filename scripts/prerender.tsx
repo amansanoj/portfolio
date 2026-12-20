@@ -16,13 +16,15 @@ const urls: string[] = [];
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 for(const path of ['/','/about/','/blog/','/projects/','/sitemap/','/404.html',...projects.map(p=>`/projects/${p.slug}/`),...posts.map(p=>`/blog/${p.slug}/`)]){
  const page=route(path),post=page.post, project=page.project, entry=post||project;
- const title=entry?`${entry.title} - Aman Sanoj`:page.home?'Aman Sanoj – Software, Electronics and Cybersecurity':page.about?'About - Aman Sanoj':page.list?'Cybersecurity and Software Blog - Aman Sanoj':page.projectList?'Software and Hardware Projects - Aman Sanoj':page.sitemap?'Sitemap - Aman Sanoj':'Page Not Found - Aman Sanoj';
- const description=entry?.summary||(path==='/404.html'?'This page could not be found. Return to Aman Sanoj’s homepage, projects, or blog.':page.home?'Aman Sanoj’s software and hardware projects, security research and technical writing.':page.about?'Aman Sanoj studies Computer Science at the University of Wollongong in Dubai and builds web apps, Mac tools and electronics projects.':page.projectList?'Web apps, hardware and developer tools by Aman Sanoj.':page.sitemap?'A complete index of Aman Sanoj’s published pages, projects and articles.':'Aman Sanoj writes about software projects, security disclosures and experiments with devices.');
+ const pageTitle=entry?.title ?? (page.about ? 'About' : page.list ? 'Blog' :
+   page.projectList ? 'Projects' : page.sitemap ? 'Sitemap' : 'Page Not Found');
+ const title=page.home ? 'Aman Sanoj' : pageTitle+' | Aman Sanoj';
+ const description=entry?.summary||(path==='/404.html'?'This page could not be found. Return to Aman Sanoj’s homepage, projects, or blog.':page.home?'Explore Aman Sanoj’s software, electronics and cybersecurity projects, case studies and technical writing.':page.about?'Aman Sanoj studies Computer Science at the University of Wollongong in Dubai and builds web apps, Mac tools and electronics projects.':page.projectList?'Web apps, hardware and developer tools by Aman Sanoj.':page.sitemap?'A complete index of Aman Sanoj’s published pages, projects and articles.':'Aman Sanoj writes about software projects, security disclosures and experiments with devices.');
  let meta=`<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:type" content="${post?'article':'website'}"><meta property="og:url" content="${origin}${path}">`;
  if(path==='/404.html')meta+='<meta name="robots" content="noindex">';else meta+=`<link rel="canonical" href="${origin}${path}">`;
  const copy=publicationCopy[path];
- const headline=copy?.title ?? entry?.title ?? title;
- const caption=copy?.description ?? description;
+ if (!copy?.title.trim() || !copy.description.trim()) throw new Error('Missing publication copy for '+path);
+ const {title:headline,description:caption}=copy;
  const image=origin+await publication(path,headline,caption);
  const imageAlt=headline+" – "+caption;
  meta+=`<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="${escape(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${escape(imageAlt)}">`;

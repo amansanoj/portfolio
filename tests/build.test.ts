@@ -180,12 +180,27 @@ test('every prerendered page links to existing local routes, images and anchors'
 
 test('sharing metadata uses distinct local Asset Studio publications',async()=>{
  const {default:projects}=await import('../src/generated/projects.json');
- const pages = ['', 'about/', 'blog/', 'projects/', 'sitemap/', '404.html',
-  ...posts.map(post=>'blog/'+post.slug+'/'), ...projects.map(project=>'projects/'+project.slug+'/')];
+ const {publicationCopy}=await import('../scripts/lib/publication-copy');
+ const pages = new Map<string,string>([
+  ['/', 'Aman Sanoj'], ['/about/', 'About'], ['/blog/', 'Blog'], ['/projects/', 'Projects'],
+  ['/sitemap/', 'Sitemap'], ['/404.html', 'Page Not Found'],
+ ]);
+ for(const post of posts) pages.set('/blog/'+post.slug+'/',post.title);
+ for(const project of projects) pages.set('/projects/'+project.slug+'/',project.title);
+ expect(Object.keys(publicationCopy).sort()).toEqual([...pages.keys()].sort());
  const seen=new Set<string>();
- for(const path of pages){
+ for(const [path,name] of pages){
   const file=path.endsWith('.html')?path:path+'index.html';
-  const html=await readFile(`dist/${file}`,'utf8');
+  const html=await readFile('dist'+file,'utf8');
+  const title=path==='/' ? name : name+' | Aman Sanoj';
+  const escaped=title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+  expect(html).toContain('<title>'+escaped+'</title>');
+  expect(html).toContain('<meta property="og:title" content="'+escaped+'">');
+  expect(html).toContain('<meta name="twitter:title" content="'+escaped+'">');
+  const copy=publicationCopy[path]!;
+  if(!posts.some(post=>path==='/blog/'+post.slug+'/')) expect(copy.title).toBe(name);
+  expect(copy.title).not.toMatch(/…|\.\.\.|\| Aman Sanoj/);
+  expect(copy.description).not.toBe(html.match(/name="description" content="([^"]+)"/)![1]);
   const expected=html.match(/property="og:image" content="([^"]+)"/)![1];
   expect(expected.startsWith('https://amansanoj.com/assets/studio/')).toBe(true);
   expect(seen.has(expected)).toBe(false);
@@ -193,6 +208,8 @@ test('sharing metadata uses distinct local Asset Studio publications',async()=>{
   const size=await sharp('dist'+new URL(expected).pathname).metadata();
   const layout=JSON.parse(size.comments!.find(c=>c.keyword==="Description")!.text);
   expect(layout.regions.content.width).toBe(750);
+  expect(layout.text.title.lines.join(' ')).toBe(copy.title);
+  expect(layout.text.description.lines.join(' ')).toBe(copy.description);
   expect(layout.text.title.truncated).toBe(false);
   expect(layout.text.description.truncated).toBe(false);
   expect([size.width,size.height,size.format]).toEqual([1200,630,'png']);
