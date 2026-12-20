@@ -1,17 +1,17 @@
 .journal-page:is(.project-collection, .blog-collection) {
-  padding-top: clamp(1.5rem, 4vw, 4rem);
+  padding-top: clamp(var(--spacing-6), 4vw, var(--spacing-16));
 }
 .collection-masthead {
-  display: flex; flex-wrap: wrap; gap: .65rem 2rem; align-items: baseline;
-  justify-content: space-between; margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  display: flex; flex-wrap: wrap; gap: .65rem var(--spacing-8); align-items: baseline;
+  justify-content: space-between; margin-bottom: clamp(var(--spacing-6), 3vw, var(--spacing-10));
 }
 .collection-masthead p {
   margin: 0; color: var(--muted-foreground); text-wrap: balance;
-  font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.5;
+  font-size: clamp(var(--type-md), 1.4vw, 1.15rem); line-height: 1.5;
 }
 .collection-toolbar {
   --field-height: calc(var(--control-height) + 2px);
-  display: flex; align-items: center; flex-wrap: wrap; gap: .5rem;
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-2);
 }
 .collection-toolbar :is(button, select, input), .collection-status button {
   color: var(--foreground); font: inherit;
@@ -22,12 +22,12 @@
   box-sizing: border-box; display: flex; align-items: center; min-width: 0; height: var(--field-height);
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--background);
 }
-.collection-search { flex: 1 1 13rem; padding-inline-start: .75rem; gap: .5rem; }
+.collection-search { flex: 1 1 13rem; padding-inline-start: var(--spacing-3); gap: var(--spacing-2); }
 .collection-search > svg { flex: none; color: var(--primary); }
 .collection-search input {
   appearance: none; -webkit-appearance: none; margin: 0;
   flex: 1; width: 0; height: 100%; border: 0; background: transparent;
-  padding: 0 .5rem 0 0; font-size: 1rem;
+  padding: 0 var(--spacing-2) 0 0; font-size: var(--type-md);
 }
 .collection-search input::-webkit-search-cancel-button { display: none; }
 .collection-search button, .collection-views button, .collection-status button {
@@ -44,7 +44,7 @@
   /* Keep the OS picker, with an explicit closed-control box in Safari. */
   appearance: none; -webkit-appearance: none; border: 0; background: transparent; margin: 0;
   display: block; height: 100%; border-radius: inherit; min-width: 0; flex: 1;
-  padding: 0 1.7rem 0 .65rem; font-size: 1rem; line-height: normal;
+  padding: 0 1.7rem 0 .65rem; font-size: var(--type-md); line-height: normal;
   text-overflow: ellipsis;
 }
 .collection-toolbar > .collection-select { width: clamp(8.5rem, 15vw, 12rem); }
@@ -77,7 +77,7 @@
 .collection-status button { text-decoration: underline; text-underline-offset: .15em; }
 .collection-status .collection-chip { display: inline-flex; align-items: center; gap: .35rem; text-decoration: none; }
 .collection-status .collection-chip:hover { text-decoration: underline; }
-.collection-empty { padding-block: clamp(1rem, 4vw, 3rem); margin: 0; border-top: 1px solid var(--border); color: var(--muted-foreground); text-wrap: balance; }
+.collection-empty { padding-block: clamp(var(--spacing-4), 4vw, var(--spacing-12)); margin: 0; border-top: 1px solid var(--border); color: var(--muted-foreground); text-wrap: balance; }
 .collection-filter-panel {
   inset: var(--filter-top, 6rem) var(--filter-right, 12px) var(--filter-bottom, auto) auto;
   width: min(20rem, calc(100% - 24px)); box-sizing: border-box; margin: 0;

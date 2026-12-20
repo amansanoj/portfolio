@@ -19,7 +19,15 @@ export default defineConfig({
         if (id !== '\0journal-brand.css') return;
         this.addWatchFile(brandStylesheet);
         // Use the synced brand tokens with the licensed fonts served by this site.
-        return readFileSync(brandStylesheet, 'utf8').replace(/^@import url\(['"]https:\/\/fonts\.googleapis\.com\/[^\n]+$/gm, '');
+        const file = fileURLToPath(new URL('./public/assets/vendor/brand-tokens.json', import.meta.url));
+        this.addWatchFile(file);
+        const tokens = JSON.parse(readFileSync(file, 'utf8'));
+        const scale = ['spacing', 'radius', 'shadow'].flatMap(group =>
+          Object.entries(tokens[group]).map(([key,value]) => '--'+group+'-'+key+':'+value+';'));
+        for (const [key,value] of Object.entries(tokens.typography.size))
+          scale.push('--type-'+key+':'+value+';');
+        const css = readFileSync(brandStylesheet, 'utf8').replace(/^@import url\(['"]https:\/\/fonts\.googleapis\.com\/[^\n]+$/gm, '');
+        return css + ':root{' + scale.join('') + '}';
       },
     },
   ],

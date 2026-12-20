@@ -1,5 +1,5 @@
 .logoloop {
-  --logoloop-gap: 32px;
+  --logoloop-gap: var(--spacing-8);
   --logoloop-logoHeight: 28px;
   --logoloop-pad: 0px;
   position: relative;

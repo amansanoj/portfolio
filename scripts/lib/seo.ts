@@ -36,7 +36,7 @@ export function structured(path: string, title: string, description: string, ima
     isPartOf: { '@id': website['@id'] }, inLanguage: 'en',
     mainEntity: about ? { '@id': person['@id'] } : undefined,
     author: entry ? { '@id': person['@id'] } : undefined,
-    image: entry?.media ? image : undefined, dateModified,
+    image, dateModified,
     ...(entry && 'date' in entry && { headline: entry.title, datePublished: entry.date }),
   };
   const graph: object[] = [person, website, page];

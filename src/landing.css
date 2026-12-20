@@ -5,7 +5,7 @@ main:has(> .landing) {
   padding-inline: 0;
 }
 .landing {
-  --figure-gap: clamp(20px, 3vw, 50px);
+  --figure-gap: clamp(var(--spacing-5), 3vw, 50px);
   --column: 33%;
 }
 .landing time {
@@ -23,7 +23,7 @@ main:has(> .landing) {
   margin-inline: auto;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--spacing-4);
   color: var(--muted-foreground);
   padding-block: .4rem;
 }
@@ -65,7 +65,7 @@ main:has(> .landing) {
   align-items: center;
   justify-content: space-between;
   gap: .7rem;
-  padding-bottom: clamp(.75rem, 1.65vw, 1.5rem);
+  padding-bottom: clamp(var(--spacing-3), 1.65vw, var(--spacing-6));
 }
 .journal-section-heading a { white-space: nowrap; }
 .landing h2 {
@@ -91,8 +91,8 @@ main:has(> .landing) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(16px,2vw,32px);
-  padding-block: clamp(16px,1.5vw,24px);
+  gap: clamp(var(--spacing-4),2vw,var(--spacing-8));
+  padding-block: clamp(var(--spacing-4),1.5vw,var(--spacing-6));
   color: var(--foreground);
 }
 .landing-posts article:first-child a { padding-top: 0; }
@@ -101,19 +101,19 @@ main:has(> .landing) {
 .landing-writing, .landing-background {
   margin-top: var(--journal-section);
   border-top: 1px solid var(--border);
-  padding-top: clamp(1.5rem,3vw,3rem);
+  padding-top: clamp(var(--spacing-6),3vw,var(--spacing-12));
   display: grid;
   grid-template-columns: var(--column) minmax(0,1fr);
   column-gap: var(--figure-gap);
   align-items: start;
 }
-.landing-writing { margin-top: clamp(1.5rem, 3.5vw, 3rem); }
+.landing-writing { margin-top: clamp(var(--spacing-6), 3.5vw, var(--spacing-12)); }
 .landing-writing .journal-section-heading { display: block; }
 .landing-writing .journal-link { margin-top: .4rem; }
 .landing-background p {
   max-width: 57ch;
   margin: 0 0 .45rem;
-  font-size: clamp(1rem, 1.38vw, 1.18rem);
+  font-size: clamp(var(--type-md), 1.38vw, 1.18rem);
   line-height: 1.6;
   text-wrap: pretty;
 }
@@ -121,13 +121,13 @@ main:has(> .landing) {
   .landing-writing, .landing-background { display: block; }
   .landing-writing .journal-section-heading { display: flex; }
   .landing-writing .journal-link { margin-top: 0; }
-  .landing-background p { margin-top: 1rem; }
+  .landing-background p { margin-top: var(--spacing-4); }
 }
 @media (max-width: 700px) {
-  .landing-languages { gap: .5rem; }
+  .landing-languages { gap: var(--spacing-2); }
   .landing-languages .logoloop__item { font-size: 22px; margin-right: 28px; }
   .journal-post-link { gap: .85rem; }
-  .landing-posts h3 { text-wrap: pretty; font-size: clamp(1rem,4.2vw,1.2rem); }
+  .landing-posts h3 { text-wrap: pretty; font-size: clamp(var(--type-md),4.2vw,1.2rem); }
   .landing time { font-size: .8rem; }
   .journal-section-heading .journal-link { font-size: .8rem; }
 }

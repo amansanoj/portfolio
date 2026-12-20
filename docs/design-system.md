@@ -1,12 +1,12 @@
 # Portfolio design system
 
-The version, archive and SHA-512 integrity of `@amansanoj/brand@4.0.0` are pinned in [sources.json](../public/assets/vendor/sources.json). Run `bun scripts/sync-brand.ts` to verify and extract the unmodified globals and tokens. Vite omits the remote font import at build time. Local WOFF2 files supply Instrument Sans for display, Geist for text and controls, and Geist Mono for technical metadata and code. The Latin variable Mono face comes from `@fontsource-variable/geist-mono@5.3.1` under the bundled OFL.
+The version, archive and SHA-512 integrity of `@amansanoj/brand@4.0.2` are pinned in [sources.json](../public/assets/vendor/sources.json). Run `bun scripts/sync-brand.ts` to verify and extract the unmodified globals and tokens. Vite omits the remote font import at build time. Local WOFF2 files supply Instrument Sans for display, Geist for text and controls, and Geist Mono for technical metadata and code. The Latin variable Mono face comes from `@fontsource-variable/geist-mono@5.3.1` under the bundled OFL.
 
 ## Layout and color
 
 Use the shared gutter and 76rem canvas for the masthead, page layouts and footer. Constrain article text to 66ch. Let whitespace and rules separate entries. Reserve the 8px media radius for artwork and dialogs. Use the 44px control height and 46px bordered collection fields.
 
-Neutral surfaces carry body text. Primary blue identifies links, actions and technical graphics. The compatibility accent family matches primary. Use gold sparingly for supporting relationships, markers and recognition. Use secondary-800 for gold text on light surfaces and secondary on dark backgrounds. Pair filled controls with the corresponding foreground. Diagram corrections use dashed blue paths so the distinction survives color changes.
+Neutral surfaces carry body text. Primary blue identifies links, actions and technical graphics. Use gold sparingly for supporting relationships, markers and recognition. Use secondary-800 for gold text on light surfaces and secondary on dark backgrounds. Pair filled controls with the corresponding foreground. Diagram corrections use dashed blue paths so the distinction survives color changes.
 
 ## Ownership
 

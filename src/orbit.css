@@ -7,8 +7,8 @@
   display: grid;
   grid-template-columns: minmax(0,1fr) auto;
   align-items: end;
-  gap: clamp(2rem, 6svh, 5rem) 2rem;
-  padding-block: clamp(2rem, 6svh, 5rem) clamp(1.5rem, 4svh, 3rem);
+  gap: clamp(var(--spacing-8), 6svh, 5rem) var(--spacing-8);
+  padding-block: clamp(var(--spacing-8), 6svh, 5rem) clamp(var(--spacing-6), 4svh, var(--spacing-12));
 }
 .orbit h1 {
   font: 530 var(--display-size)/1.06 var(--font-display);
@@ -16,8 +16,8 @@
   color: var(--primary);
 }
 .orbit-intro p {
-  margin: .75rem 0 0;
-  font-size: clamp(1.125rem,1.46vw,1.375rem);
+  margin: var(--spacing-3) 0 0;
+  font-size: clamp(var(--type-lg),1.46vw,1.375rem);
   letter-spacing: -.012em;
   line-height: 1.45;
   text-wrap: balance;
@@ -25,7 +25,7 @@
 .orbit-links, .orbit a, .orbit button, .orbit-controls, .orbit-caption {
   display: flex;
   align-items: center;
-  gap: .5rem;
+  gap: var(--spacing-2);
 }
 .orbit a, .orbit button {
   justify-content: center;
@@ -39,7 +39,7 @@
   color: var(--primary-foreground);
   padding-inline: 1.125rem;
   border-radius: var(--radius);
-  gap: .75rem;
+  gap: var(--spacing-3);
 }
 .orbit-links a:first-child svg { font-size: 1.0625rem; }
 .orbit-gallery { grid-column: 1 / -1; min-width: 0; }
@@ -65,7 +65,7 @@
     scale(calc(1 - .16 * min(1, var(--distance))));
   opacity: clamp(0, calc(2 - var(--distance)), 1);
   border-radius: var(--media-radius);
-  box-shadow: 0 12px 24px -16px color-mix(in srgb, var(--foreground) 23%, transparent);
+  box-shadow: var(--shadow-md);
 }
 .dark .orbit-slide { box-shadow: none; }
 .orbit-track:not([data-moving],[data-dragging]) .orbit-slide[inert] { visibility: hidden; }
@@ -84,8 +84,8 @@
 .orbit-slide[data-position="2"] { --slot: 2; }
 .orbit-slide :is(a,img) { width: 100%; height: 100%; border-radius: inherit; }
 .orbit-slide img { object-fit: contain; -webkit-user-drag: none; }
-.orbit-controls { padding-top: 1.5rem; }
-.orbit-caption { flex: 1; gap: 1rem; font-weight: 550; }
+.orbit-controls { padding-top: var(--spacing-6); }
+.orbit-caption { flex: 1; gap: var(--spacing-4); font-weight: 550; }
 .orbit-caption a { color: var(--primary); }
 .orbit-count {
   font: 500 .81rem/1.5 var(--font-mono);
@@ -99,7 +99,7 @@
   background: none;
   padding: 0;
   cursor: pointer;
-  font-size: 1.125rem;
+  font-size: var(--type-lg);
 }
 .orbit :focus-visible { outline: var(--focus); outline-offset: 3px; }
 .orbit .orbit-track:focus-visible { outline: none; }
@@ -120,17 +120,17 @@
   .orbit {
     --frame: min(74vw, 49svh);
     grid-template-columns: minmax(0,1fr);
-    gap: 1.25rem;
-    padding-block: clamp(1.25rem,5svh,3rem) 1.25rem;
+    gap: var(--spacing-5);
+    padding-block: clamp(var(--spacing-5),5svh,var(--spacing-12)) var(--spacing-5);
   }
   .orbit h1 { font-size: clamp(2.6rem, 13vw, 4rem); }
   .orbit-intro p { max-width: 22em; }
   .orbit-gallery { margin-top: .875rem; }
-  .orbit-controls { padding-top: 1.25rem; gap: .375rem; }
+  .orbit-controls { padding-top: var(--spacing-5); gap: .375rem; }
   .orbit-caption { gap: 0; flex-direction: column; align-items: start; font-size: .9375rem; }
   .orbit-caption a { min-height: 32px; }
-  .orbit-count { font-size: .75rem; }
+  .orbit-count { font-size: var(--type-xs); }
 }
 @media (max-width: 365px) {
-  .orbit-caption a { font-size: .875rem; gap: .25rem; }
+  .orbit-caption a { font-size: var(--type-sm); gap: var(--spacing-1); }
 }

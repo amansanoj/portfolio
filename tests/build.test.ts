@@ -56,8 +56,6 @@ test('responsive media is produced only for entries with source imagery',async()
      expect([decoded.format,decoded.width,decoded.height]).toEqual(['webp',source.width,Math.round(source.width/ratio)]);
     }
    }
-   const og=await sharp(`${directory}/og.jpg`).metadata();
-   expect([og.width,og.height]).toEqual([1200,630]);
    if(item.cover){
     expect((await readFile(`${directory}/${item.cover}`)).equals(await readFile(`${section==='blog'?'posts':'projects'}/${item.slug}/${item.cover}`))).toBe(true);
    }
@@ -94,9 +92,6 @@ test('all projects have readable static pages, navigation, resources and sharing
    const thumbnail=await sharp(`dist${url}thumbnail.webp`).metadata();
    expect(thumbnail.width).toBe(project.dimensions!.thumbnailWidth);
    expect(thumbnail.height).toBe(project.dimensions!.thumbnailHeight);
-   const og=await sharp(`dist${url}og.jpg`).metadata();
-   expect([og.width,og.height]).toEqual([1200,630]);
-   expect(html).toContain(`https://amansanoj.com${url}og.jpg`);
   }
  }
  expect(home).toContain('href="/projects/macro-pad/"');
@@ -183,18 +178,24 @@ test('every prerendered page links to existing local routes, images and anchors'
  }
 });
 
-test('sharing metadata uses real entry imagery or the shared NeonOS photograph',async()=>{
+test('sharing metadata uses distinct local Asset Studio publications',async()=>{
  const {default:projects}=await import('../src/generated/projects.json');
- const pages=[...['','about/','blog/','projects/','sitemap/','404.html'].map(path=>({path,cover:false})),...posts.map(post=>({path:`blog/${post.slug}/`,cover:Boolean(post.media)})),...projects.map(project=>({path:`projects/${project.slug}/`,cover:Boolean(project.media)}))];
- const fallback='https://amansanoj.com/assets/og/site.jpg';
- const sharedPhoto=await readFile('dist/assets/og/site.jpg');
- expect(sharedPhoto.equals(await readFile('dist/projects/neon-os/og.jpg'))).toBe(true);
- const size=await sharp(sharedPhoto).metadata();
- expect([size.width,size.height]).toEqual([1200,630]);
- for(const page of pages){
-  const file=page.path.endsWith('.html')?page.path:`${page.path}index.html`;
+ const pages = ['', 'about/', 'blog/', 'projects/', 'sitemap/', '404.html',
+  ...posts.map(post=>'blog/'+post.slug+'/'), ...projects.map(project=>'projects/'+project.slug+'/')];
+ const seen=new Set<string>();
+ for(const path of pages){
+  const file=path.endsWith('.html')?path:path+'index.html';
   const html=await readFile(`dist/${file}`,'utf8');
-  const expected=page.cover?`https://amansanoj.com/${page.path}og.jpg`:fallback;
+  const expected=html.match(/property="og:image" content="([^"]+)"/)![1];
+  expect(expected.startsWith('https://amansanoj.com/assets/studio/')).toBe(true);
+  expect(seen.has(expected)).toBe(false);
+  seen.add(expected);
+  const size=await sharp('dist'+new URL(expected).pathname).metadata();
+  const layout=JSON.parse(size.comments!.find(c=>c.keyword==="Description")!.text);
+  expect(layout.regions.content.width).toBe(750);
+  expect(layout.text.title.truncated).toBe(false);
+  expect(layout.text.description.truncated).toBe(false);
+  expect([size.width,size.height,size.format]).toEqual([1200,630,'png']);
   expect(html.match(/property="og:image"/g)?.length).toBe(1);
   expect(html).toContain(`<meta property="og:image" content="${expected}">`);
   expect(html).toContain(`<meta name="twitter:image" content="${expected}">`);
@@ -259,28 +260,32 @@ test('discovery, canonical URLs, linked schema and internal targets agree', asyn
  }
  expect(titles.size).toBe(urls.length);
  expect(descriptions.size).toBe(urls.length);
- const brand = JSON.parse(await readFile('public/assets/vendor/brand-tokens.json','utf8'));
- for (const [file,theme] of [['favicon.png','light'],['favicon-dark.png','dark']] as const) {
-  const expected = brand.color.rgb[theme].base.primary.match(/\d+/g).map(Number);
-  const {data,info}=await sharp('dist/'+file).ensureAlpha().raw().toBuffer({resolveWithObject:true});
-  expect([info.width,info.height,info.channels]).toEqual([128,128,4]);
-  let solid=0, transparent=0;
-  for(let i=0;i<data.length;i+=4){
-   if(data[i+3]===0)transparent++;
-   if(data[i+3]===255){
-    solid++;
-    for(let c=0;c<3;c++)expect(Math.abs(data[i+c]-expected[c])).toBeLessThanOrEqual(1);
-   }
-  }
-  expect(solid).toBeGreaterThan(100);
-  expect(transparent).toBeGreaterThan(100);
+ const manifest=JSON.parse(await readFile('dist/site.webmanifest','utf8'));
+ expect(manifest.scope).toBe('/');
+ expect(manifest.display).toBe('browser');
+ expect(manifest.start_url).toBe('/');
+ expect(manifest.icons.map((i:{purpose:string;sizes:string})=>i.purpose+i.sizes)).toEqual(['any192x192','any512x512','maskable192x192','maskable512x512']);
+ for(const icon of manifest.icons){
+  const info=await sharp('dist'+icon.src).metadata();
+  const layout=JSON.parse(info.comments!.find(c=>c.keyword==="Description")!.text);
+  expect(layout.grid).toBe("editorial-signature-1-2-2");
+  expect(layout.title).toBe("Portfolio");
+  expect(layout.variant).toBe(icon.purpose==="any"?"standard":"maskable");
+  expect(info.width+'x'+info.height).toBe(icon.sizes);
+  expect(info.format).toBe('png');
+ }
+ for(const n of [16,32,48,128,180]){
+  const file=n===180?'assets/studio/apple-touch-icon.png':n===128?'favicon.png':'favicon-'+n+'.png';
+  const info=await sharp('dist/'+file).metadata();
+  expect([info.width,info.height]).toEqual([n,n]);
  }
  const ico=await readFile('dist/favicon.ico');
  expect([...ico.subarray(0,6)]).toEqual([0,0,1,0,1,0]);
- for(const file of ['favicon.png','favicon-dark.png','apple-touch-icon.png']){
-  const info = await sharp('dist/'+file).metadata();
-  expect(info.width).toEqual(info.height);
-  expect(info.width).toBeGreaterThanOrEqual(128);
+ expect(ico.subarray(22).equals(await readFile('dist/favicon-dark.png'))).toBe(true);
+ for(const theme of ['favicon','favicon-dark']){
+  const svg=await readFile('dist/assets/studio/'+theme+'.svg');
+  const raster=await sharp(svg).resize(128).png().toBuffer();
+  expect(raster.equals(await readFile('dist/'+theme+'.png'))).toBe(true);
  }
 });
 

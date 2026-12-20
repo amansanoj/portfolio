@@ -1,7 +1,7 @@
 .site-search {
   width: min(36rem, 94vw); max-height: 80dvh;
   margin: min(12dvh, 7rem) auto auto; padding: 0;
-  font: 1rem/1.4 var(--font-body);
+  font: var(--type-md)/1.4 var(--font-body);
 }
 .site-search[open] { display: flex; flex-direction: column; }
 .site-search .search-summary {
@@ -12,7 +12,7 @@
 .site-search-field > svg { color: var(--primary); }
 .site-search .search-title { min-width: 0; font-weight: 550; }
 .site-search-field {
-  flex: none; display: flex; align-items: center; gap: .65rem; padding: .4rem .5rem .4rem 1rem;
+  flex: none; display: flex; align-items: center; gap: .65rem; padding: .4rem var(--spacing-2) .4rem var(--spacing-4);
   border-bottom: 1px solid var(--border);
 }
 .site-search-field:focus-within { border-color: var(--interaction); }
@@ -26,14 +26,14 @@
   background: transparent; color: inherit; border: 0; cursor: pointer;
 }
 .site-search-field button:focus-visible { outline-offset: -4px; }
-.site-search [role=status] { padding: .85rem 1rem .3rem; font: 500 .8rem/1.45 var(--font-mono); color: var(--muted-foreground); }
+.site-search [role=status] { padding: .85rem var(--spacing-4) .3rem; font: 500 .8rem/1.45 var(--font-mono); color: var(--muted-foreground); }
 .site-search [role=listbox] { padding: .3rem .45rem .55rem; overflow-y: auto; overscroll-behavior: contain; }
 .site-search [role=option] {
   display: flex; align-items: baseline; justify-content: space-between;
-  gap: .75rem; min-height: 46px; border-radius: var(--radius); padding: .7rem .65rem;
+  gap: var(--spacing-3); min-height: 46px; border-radius: var(--radius); padding: .7rem .65rem;
   color: var(--highlight-primary, var(--primary)); text-decoration: none; overflow-wrap: anywhere;
 }
-.site-search [role=option] small { flex: none; color: var(--highlight-secondary, var(--muted-foreground)); font: 500 .75rem/1.4 var(--font-mono); }
+.site-search [role=option] small { flex: none; color: var(--highlight-secondary, var(--muted-foreground)); font: 500 var(--type-xs)/1.4 var(--font-mono); }
 .site-search [aria-selected=true] { background: var(--selection-surface); color: var(--interaction); }
 @media (max-width: 650px), (max-height: 580px) {
   .site-search { margin-top: max(2dvh, env(safe-area-inset-top)); max-height: 49dvh; }

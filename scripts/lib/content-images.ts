@@ -2,7 +2,6 @@ import { readdir, mkdir, cp, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { coverWidth, coverHeight } from '../../src/lib/cover-format';
-import tokens from '../../public/assets/vendor/brand-tokens.json';
 import type { EntryMedia, ResponsiveImage } from '../../src/types';
 
 interface MediaMetadata {
@@ -67,10 +66,6 @@ export async function prepareAssets(folder: string, destination: string) {
     variants(destination,'preview',previewWidths,input),
     variants(destination,'feature',featureWidths,input),
   ]);
-  // Only JPEG delivery needs an opaque matte for unmatched edges and alpha.
-  const background = tokens.color.hex.dark.base.background;
-  await sharp(input).flatten({background}).resize(1200,630,{fit:'contain',background})
-    .jpeg({quality:88}).toFile(path.join(destination,'og.jpg'));
   if (art.alternate) {
     const alternate = await sharp(path.join(folder,art.alternate)).rotate().toColourspace('srgb').png().toBuffer();
     await variants(destination,path.parse(art.alternate).name,featureWidths,alternate);

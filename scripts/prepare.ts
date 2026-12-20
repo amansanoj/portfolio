@@ -1,6 +1,6 @@
 import { excerpt } from './lib/excerpt';
 import { highlightShell } from './lib/highlight-shell';
-import { readdir, readFile, writeFile, mkdir, rm, copyFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { projectCategories, type Project } from '../src/types';
@@ -105,7 +105,5 @@ projects.forEach((project, index) => {
 await writeFile('src/generated/projects.json',JSON.stringify(projects,null,2));
 console.log(`Prepared ${posts.length} posts and ${projects.length} projects with image variants`);
 
-await mkdir('public/assets/og', { recursive:true });
-await copyFile('public/projects/neon-os/og.jpg','public/assets/og/site.jpg');
 await writeImageManifest();
 await closeDiagramRenderer();

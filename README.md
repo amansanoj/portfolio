@@ -37,7 +37,7 @@ Use `post.json` for topics and tags and `project.json` for category, summary, te
 
 ### Project and blog covers
 
-Prefer native 4:3 artwork. Keep the original cover and its `media.json` description. The build generates 4:3 WebP previews and features without cropping or adding colored backgrounds, preserves originals for enlargement and generates 1200 × 630 social images. Entries without covers use text layouts. After eager images settle, the browser warms at most one preview per entry per session and skips background loading on reported constrained connections. Generated directories are ignored by Git.
+Prefer native 4:3 artwork. Keep the original cover and its `media.json` description. The build generates 4:3 WebP previews and features without cropping or adding colored backgrounds, preserves originals for enlargement and uses independent 1200 × 630 Studio cards for social previews. Entries without covers use text layouts. After eager images settle, the browser warms at most one preview per entry per session and skips background loading on reported constrained connections. Generated directories are ignored by Git.
 
 ## Deployment
 
@@ -46,3 +46,18 @@ Prefer native 4:3 artwork. Keep the original cover and its `media.json` descript
 About ranks public repositories by distinct authored commits in the previous 24 hours. The latest commit breaks ties. The build uses public discovery and cached evidence with visibility and freshness checks. The optional `PORTFOLIO_PROD_PUBLIC_ACTIVITY_RO` secret enables authenticated discovery. Credentials stay in CI. The browser receives only the public result.
 
 The [visual review workflow](.github/workflows/visual-review.yml) compares production builds for qualifying same-repository pull requests. Run browser tests locally before a direct release. Third-party licenses are kept under `public/assets/vendor/` and `public/assets/fonts/`.
+
+### Brand assets
+
+Run `bun scripts/sync-brand.ts` to verify and sync @amansanoj/brand 4.0.2. The build reads local Studio exports, with no runtime requests to an image service. [Portfolio icon](https://studio.amansanoj.com/manual?title=Portfolio&format=icon&output=svg) and [publication playground](https://studio.amansanoj.com/playground/) use the same renderer. The wordmark and AS masthead remain independent of the application icon.
+
+After changing a headline or adding a route, check the short print copy in `scripts/lib/publication-copy.ts`. Refresh from a clean sibling checkout using the revision pinned in `scripts/lib/studio.ts`.
+
+```sh
+git clone https://github.com/amansanoj/asset-studio.git ../asset-studio
+(cd ../asset-studio && git checkout 7ff06491431b0e8da0f532eb1435ebb8baaa685e && bun install --frozen-lockfile)
+ASSET_STUDIO=../asset-studio bun run build
+bun run test
+```
+
+Check in the new files under `public/assets/studio` and remove superseded hashed cards. Filenames depend on the renderer revision and print copy. Missing snapshots fail the build. Inspect the PNG construction metadata if the tests report a truncated headline or caption.

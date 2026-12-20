@@ -13,12 +13,8 @@ test-results/
 
 public/projects/
 
-public/assets/og/
-
 .cache/
 
-# Generated from the vendored Geist font and synced brand tokens.
-/public/favicon.png
-/public/favicon-dark.png
+/public/favicon*.png
 /public/favicon.ico
-/public/apple-touch-icon.png
+/public/site.webmanifest

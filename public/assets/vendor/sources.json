@@ -1,9 +1,9 @@
 {
   "brand": {
     "name": "@amansanoj/brand",
-    "version": "4.0.0",
-    "integrity": "sha512-Empwo7ac/Kdi0M3irXR1B2M7vQ6Nbf1qOg6LtSS83z2SA5OPU7smzqP0ac3qkGu+HhhmZgxHFMiAJAG/T72KNg==",
-    "source": "https://registry.npmjs.org/@amansanoj/brand/-/brand-4.0.0.tgz"
+    "version": "4.0.2",
+    "integrity": "sha512-2Yk1klBTeQWzRsDcDmd0HPqxAxNl3pdUXJwU/rMWVhyHIMVymc501hvHsnstgm0hqrBv4cT/dLPSiAHoFSEEvg==",
+    "source": "https://registry.npmjs.org/@amansanoj/brand/-/brand-4.0.2.tgz"
   },
   "phosphor": {
     "name": "@phosphor-icons/core",

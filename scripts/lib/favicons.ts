@@ -1,44 +1,7 @@
+import { studio } from './studio';
+import tokens from '../../public/assets/vendor/brand-tokens.json';
 import sharp from 'sharp';
 import { readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-
-type Theme = 'light' | 'dark';
-type Colors = { primary: string; background: string };
-
-// Pango markup uses hex colors. Read the sRGB equivalents from the synced
-// brand rather than maintaining an independent palette for small icons.
-function hex(rgb: string) {
-  const channels = rgb.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/);
-  if (!channels) throw new Error('Invalid favicon brand color: ' + rgb);
-  return '#' + channels.slice(1).map(c => Number(c).toString(16).padStart(2,'0')).join('');
-}
-
-async function initials(colors: Colors, size: number, opaque = false) {
-  const mark = await sharp({
-    text: {
-      text: '<span foreground="' + hex(colors.primary) + '">AS</span>',
-      font: 'Geist Bold 72',
-      fontfile: resolve('public/assets/fonts/Geist.ttf'),
-      rgba: true,
-      dpi: 288,
-    },
-  }).png().toBuffer();
-  const trimmed = await sharp(mark).trim().png().toBuffer();
-  const inset = Math.round(size * (opaque ? .16 : .055));
-  const glyph = await sharp(trimmed).resize(size - 2 * inset, size - 2 * inset, { fit: 'inside' }).png().toBuffer();
-  // Resampling may perturb RGB through alpha premultiplication. Preserve
-  // the rendered coverage mask, then assign the exact brand ink.
-  const { data, info } = await sharp({ create: {
-    width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 },
-  }}).composite([{ input: glyph, gravity: 'centre' }]).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const ink = colors.primary.match(/\d+/g)!.map(Number);
-  for (let i = 0; i < data.length; i += 4) {
-    data[i] = ink[0]; data[i+1] = ink[1]; data[i+2] = ink[2];
-  }
-  const canvas = sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } });
-  return opaque ? canvas.flatten({ background: hex(colors.background) }).png().toBuffer() : canvas.png().toBuffer();
-}
-
 // ICO supports an embedded PNG. This is a real ICO container, not a
 // PNG renamed with an ICO extension.
 function ico(png: Buffer) {
@@ -54,20 +17,37 @@ function ico(png: Buffer) {
 }
 
 export async function prepareFavicons() {
-  const brand = JSON.parse(await readFile('public/assets/vendor/brand-tokens.json','utf8')) as {
-    color: { rgb: Record<Theme, { base: Colors }> };
+  const sizes = [192,512];
+  const variants = ['standard','maskable'];
+  const background = tokens.color.hex.dark.base.background;
+  const manifest = {
+    name: 'Portfolio', short_name: 'Portfolio', start_url: '/', scope: '/', display: 'browser',
+    background_color: background, theme_color: background,
+    icons: variants.flatMap(variant => sizes.map(size => ({
+      src: '/assets/studio/'+variant+'-'+size+'.png', sizes: size+'x'+size,
+      type: 'image/png', purpose: variant === 'standard' ? 'any' : variant,
+    }))),
   };
-  const light = brand.color.rgb.light.base;
-  const dark = brand.color.rgb.dark.base;
-  const [day,night,touch] = await Promise.all([
-    initials(light,128),
-    initials(dark,128),
-    initials(light,180,true),
-  ]);
-  await Promise.all([
-    writeFile('public/favicon.png',day),
-    writeFile('public/favicon-dark.png',night),
-    writeFile('public/favicon.ico',ico(day)),
-    writeFile('public/apple-touch-icon.png',touch),
-  ]);
+  await writeFile('public/site.webmanifest', JSON.stringify(manifest,null,2)+'\n');
+  const renderer = await studio();
+  const base = 'public/assets/studio/';
+  for (const theme of ['light','dark']) {
+    const name = theme === 'dark' ? 'favicon-dark' : 'favicon';
+    if (renderer) {
+      const icon = async (size:number,variant='standard',output='png') =>
+        (await renderer.renderAppIcon({title:'Portfolio',theme,variant,size,output})).bytes;
+      await writeFile(base+name+'.svg',await icon(1024,'standard','svg'));
+      if (theme === 'dark') {
+        for (const variant of variants) {
+          for (const size of sizes) await writeFile(base+variant+'-'+size+'.png',await icon(size,variant));
+        }
+        await writeFile(base+'apple-touch-icon.png',await icon(180));
+      }
+    }
+    const svg = await readFile(base+name+'.svg');
+    const png = await sharp(svg).resize(128).png().toBuffer();
+    await writeFile('public/'+name+'.png',png);
+    if (theme === 'dark') await writeFile('public/favicon.ico',ico(png));
+    else for (const size of [16,32,48]) await sharp(svg).resize(size).png().toFile('public/favicon-'+size+'.png');
+  }
 }

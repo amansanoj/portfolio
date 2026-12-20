@@ -1,4 +1,4 @@
-.journal-page.case-study { padding-top: clamp(1rem,3vw,2.75rem); }
+.journal-page.case-study { padding-top: clamp(var(--spacing-4),3vw,2.75rem); }
 /* The register and the selected work occupy distinct columns at desktop widths. */
 .project-inspector { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:clamp(1.5rem,4vw,4rem); align-items:start; }
 .project-register { position:relative; isolation:isolate; list-style:none; padding:0; margin:0; }
@@ -104,7 +104,7 @@
 
   .compact-preview { display:contents; }
   .compact-preview figure { grid-area:1/2/4/3; }
-  .project-register li.post-entry { padding: .75rem 0; gap: .15rem .75rem; border-top: 1px solid var(--border); border-radius: 0; }
+  .project-register li.post-entry { padding: var(--spacing-3) 0; gap: .15rem var(--spacing-3); border-top: 1px solid var(--border); border-radius: 0; }
   .project-collection .project-register li h2 { font-size: clamp(1.1rem, 4.5vw, 1.55rem); }
   .project-register .journal-meta { font-size: .8125rem; }
   .compact-preview figure { align-self: start; }
