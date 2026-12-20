@@ -53,7 +53,7 @@ Run `bun scripts/sync-brand.ts` to verify and sync @amansanoj/brand 4.0.2. The b
 
 The Markdown H1 supplies the title. Set an optional plain-text `description` in the entry’s `post.json` or `project.json`. If it is missing or blank, the build uses the complete first paragraph. Keep the directory name stable when editing a title. Adding an entry requires no route registration.
 
-Headings, listings, search, metadata and publication cards all read this same content. Only document, Open Graph and Twitter titles add ` | Aman Sanoj` outside the homepage. The six top-level pages use `src/lib/pages.ts`. Their cards omit the description while metadata keeps it.
+Headings, listings, search, metadata and publication cards all read this same content. Only document, Open Graph and Twitter titles add ` | Aman Sanoj` outside the homepage. The six top-level pages use `src/lib/pages.ts`. The homepage and 404 share the default card with the homepage description. The other fixed-page cards use titles alone.
 
 After adding an entry or changing card text, refresh from a clean sibling checkout using the revision pinned in `scripts/lib/studio.ts`.
 

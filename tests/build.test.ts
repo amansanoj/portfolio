@@ -229,18 +229,20 @@ test('source entries and top-level pages drive all metadata and Studio images', 
   const layout=JSON.parse(size.comments!.find(c=>c.keyword==='Description')!.text);
   expect([size.width,size.height,size.format]).toEqual([1200,630,'png']);
   expect(layout.regions.content.width).toBe(750);
-  expect(layout.text.title.lines.join(' ')).toBe(title);
+  const imagePage=path==='/404.html' ? pages['/'] : {title,description};
+  const hasCaption=path==='/' || path==='/404.html' || !(path in pages);
+  expect(layout.text.title.lines.join(' ')).toBe(imagePage.title);
   expect(layout.text.title.truncated).toBe(false);
-  if(path in pages) expect(layout.text.description).toBeNull();
+  if(!hasCaption) expect(layout.text.description).toBeNull();
   else {
-    expect(layout.text.description.lines.join(' ')).toBe(description);
+    expect(layout.text.description.lines.join(' ')).toBe(imagePage.description);
     expect(layout.text.description.truncated).toBe(false);
   }
-  const alt=escape(path in pages ? title : title+' – '+description);
+  const alt=escape(hasCaption ? imagePage.title+' – '+imagePage.description : imagePage.title);
   expect(html).toContain('<meta property="og:image:alt" content="'+alt+'">');
   expect(html).toContain('<meta name="twitter:image:alt" content="'+alt+'">');
  }
- expect(images.size).toBe(routes.size);
+ expect(images.size).toBe(routes.size-1);
  const files=(await readdir('dist/assets/studio')).filter(f=>/-[a-f0-9]{12}\.png$/.test(f));
  expect(files.sort()).toEqual([...images].sort());
 });

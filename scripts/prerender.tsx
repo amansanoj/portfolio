@@ -25,8 +25,11 @@ for(const [path, page] of routes){
  const title=path==='/' ? name : name+' | '+siteName;
  let meta=`<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:type" content="${post?'article':'website'}"><meta property="og:url" content="${origin}${path}">`;
  if(path==='/404.html')meta+='<meta name="robots" content="noindex">';else meta+=`<link rel="canonical" href="${origin}${path}">`;
- const image=origin+await publication(path,name,entry?.description);
- const imageAlt=entry ? name+' – '+description : name;
+ const imagePath=path==='/404.html' ? '/' : path;
+ const imagePage=routes.get(imagePath)!;
+ const imageDescription=imagePath==='/' || entry ? imagePage.description : '';
+ const image=origin+await publication(imagePath,imagePage.title,imageDescription);
+ const imageAlt=imageDescription ? imagePage.title+' – '+imageDescription : imagePage.title;
  meta+=`<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="${escape(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${escape(imageAlt)}">`;
  meta+=`<meta name="author" content="${escape(siteName)}"><meta property="og:site_name" content="${escape(siteName)}"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}">`;
  if (path !== '/404.html') {

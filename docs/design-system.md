@@ -37,6 +37,6 @@ Use `formatDate` from `src/lib/date.ts` for publication, disclosure and reposito
 
 `scripts/prepare.ts` discovers entries by folder. It extracts the Markdown H1 and resolves the optional JSON description once, falling back to the first paragraph as plain text. Generated posts and projects supply the UI, search and prerenderer. The six fixed pages share `src/lib/pages.ts`. Slugs determine permanent links and post dates independently of headings.
 
-The prerenderer adds the site name only to non-home document and social metadata titles. It passes the unmodified title to Studio. Only projects and articles pass a description to the image renderer. For the six fixed pages, Studio receives an empty description and positions the heading above the domain. Page descriptions stay in metadata. The 404 remains unindexed and outside the sitemap.
+The prerenderer adds the site name only to non-home document and social metadata titles. It passes the unmodified title to Studio. Projects and articles pass their descriptions to Studio. The homepage and 404 share the default card with the homepage description. About, Projects, Blog and Sitemap use title-only cards. Page descriptions stay in metadata. The 404 remains unindexed and outside the sitemap.
 
 The build compares Studio’s embedded layout text with the requested wording. Refresh local images using the [publishing instructions](../README.md#brand-assets). Keep brand geometry and automatic sizing intact.
