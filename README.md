@@ -1,4 +1,4 @@
-# Aman Sanoj · [amansanoj.com](https://amansanoj.com)
+# ![Portfolio](https://studio.amansanoj.com/amansanoj/portfolio?format=banner)
 
 A personal portfolio and engineering journal covering software, electronics and cybersecurity. The homepage exhibits selected projects in a curved gallery. Projects and Blog share searchable, filterable collections with URL-backed state. Reset clears search, filters and sorting while preserving the selected project layout. About includes verified public GitHub activity.
 
