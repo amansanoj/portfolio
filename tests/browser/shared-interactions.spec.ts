@@ -28,5 +28,12 @@ test('mastheads share typography and icon actions share control geometry', async
     expect(await controlMetrics(page.getByRole('button', { name: 'Close search' }))).toEqual(theme);
   }
   await page.goto('/');
-  expect(await controlMetrics(page.getByRole('button', { name: 'Next project' }))).toEqual(theme);
+  const next=page.getByRole('button', { name: 'Next project' });
+  expect(await controlMetrics(next)).toEqual(theme);
+  const offset=await next.evaluate(button=>{
+    const box=button.getBoundingClientRect();
+    const icon=button.querySelector('svg')!.getBoundingClientRect();
+    return [icon.x+icon.width/2-box.x-box.width/2,icon.y+icon.height/2-box.y-box.height/2];
+  });
+  for(const axis of offset) expect(Math.abs(axis)).toBeLessThan(1);
 });

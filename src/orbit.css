@@ -33,7 +33,7 @@
   letter-spacing: var(--title-space);
   text-wrap: pretty;
 }
-.orbit-links, .orbit a, .orbit button, .orbit-controls, .orbit-caption {
+.orbit-links, .orbit a, .orbit-controls, .orbit-caption {
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
