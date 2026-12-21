@@ -11,7 +11,7 @@
   padding-block: clamp(var(--spacing-8), 6svh, 5rem) clamp(var(--spacing-6), 4svh, var(--spacing-12));
 }
 .orbit h1 {
-  font: 530 var(--display-size)/1.06 var(--font-display);
+  font: 560 clamp(2.6rem, 6.8vw, 6rem)/1.02 var(--font-display);
   margin: 0;
   color: var(--primary);
 }
@@ -90,7 +90,7 @@
 .orbit-count {
   font: 500 .81rem/1.5 var(--font-mono);
   white-space: nowrap;
-  color: var(--muted-foreground);
+  color: var(--supporting-on-tint);
 }
 .orbit-controls button {
   flex: 0 0 var(--control-height);

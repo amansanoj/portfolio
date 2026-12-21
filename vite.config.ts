@@ -26,6 +26,8 @@ export default defineConfig({
           Object.entries(tokens[group]).map(([key,value]) => '--'+group+'-'+key+':'+value+';'));
         for (const [key,value] of Object.entries(tokens.typography.size))
           scale.push('--type-'+key+':'+value+';');
+        for (const [key,value] of Object.entries(tokens.transition))
+          scale.push('--duration-'+key+':'+String(value).split(' ')[0]+';');
         const css = readFileSync(brandStylesheet, 'utf8').replace(/^@import url\(['"]https:\/\/fonts\.googleapis\.com\/[^\n]+$/gm, '');
         return css + ':root{' + scale.join('') + '}';
       },

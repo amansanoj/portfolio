@@ -123,3 +123,9 @@
 .case-study .case-hero:focus-within,.project-collection figure:focus-within {
   outline:var(--focus); outline-offset:4px;
 }
+
+.project-inspector-preview .project-reveal figure {
+  background: var(--primary-surface);
+}
+.case-description { text-wrap: pretty; }
+.project-facts time { color: var(--supporting-on-tint); }

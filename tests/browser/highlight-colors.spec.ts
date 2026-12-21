@@ -43,6 +43,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await search.getByRole('combobox').fill('GardenX');
       const hit = search.getByRole('option').first();
       await expectColor(hit, '--primary');
+      await expectColor(hit.locator('mark').first(), '--supporting-on-tint');
       await expectColor(hit.locator('small'), '--foreground');
       await expectColor(hit.locator('.search-summary'), '--muted-foreground');
       await page.keyboard.press('ArrowDown');

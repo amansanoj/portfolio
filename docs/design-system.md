@@ -6,7 +6,7 @@ The version, archive and SHA-512 integrity of `@amansanoj/brand@4.0.2` are pinne
 
 Use the shared gutter and 76rem canvas for the masthead, page layouts and footer. Constrain article text to 66ch. Let whitespace and rules separate entries. Reserve the 8px media radius for artwork and dialogs. Use the 44px control height and 46px bordered collection fields.
 
-Neutral surfaces carry body text. Primary blue identifies links, actions and technical graphics. Use gold sparingly for supporting relationships, markers and recognition. Use secondary-800 for gold text on light surfaces and secondary on dark backgrounds. Pair filled controls with the corresponding foreground. Diagram corrections use dashed blue paths so the distinction survives color changes.
+Neutral surfaces carry body text. Primary blue identifies links, actions and technical graphics. Use gold for supporting relationships, editorial marks, recognition, dates and search matches. Primary blue remains the selection and focus color. The homepage About action uses secondary with secondary-foreground. Use secondary-800 for gold text on light surfaces and secondary on dark backgrounds. Pair filled controls with the corresponding foreground. Diagram corrections use dashed blue paths so the distinction survives color changes.
 
 ## Ownership
 

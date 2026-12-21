@@ -10,7 +10,7 @@ main:has(> .landing) {
 }
 .landing time {
   display: block;
-  color: var(--muted-foreground);
+  color: var(--supporting-on-tint);
   font: var(--metadata);
 }
 .landing a { text-decoration: none; }
@@ -25,7 +25,8 @@ main:has(> .landing) {
   align-items: center;
   gap: var(--spacing-4);
   color: var(--muted-foreground);
-  padding-block: .4rem;
+  padding-block: var(--spacing-2);
+  border-block: 1px solid var(--border);
 }
 .landing-languages .logoloop { min-width: 0; }
 .landing-languages button svg { width: 18px; height: 18px; }
@@ -70,7 +71,7 @@ main:has(> .landing) {
 .journal-section-heading a { white-space: nowrap; }
 .landing h2 {
   margin: 0;
-  font: 560 clamp(1.55rem, 3.1vw, 2.625rem)/1.16 var(--font-display);
+  font: 620 clamp(1.55rem, 3.1vw, 2.625rem)/1.16 var(--font-display);
   letter-spacing: var(--display-space);
   color: var(--foreground);
 }
@@ -130,4 +131,20 @@ main:has(> .landing) {
   .landing-posts h3 { text-wrap: pretty; font-size: clamp(var(--type-md),4.2vw,1.2rem); }
   .landing time { font-size: .8rem; }
   .journal-section-heading .journal-link { font-size: .8rem; }
+}
+
+.landing-background {
+  background: var(--primary-surface);
+  border: 0;
+  border-radius: var(--radius-lg);
+  padding: clamp(var(--spacing-5), 4vw, var(--spacing-12));
+}
+
+.landing-background h2 { color: var(--primary); }
+.landing-background .journal-link {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  padding-inline: var(--spacing-4);
+  border-radius: var(--radius-md);
+  margin-top: var(--spacing-2);
 }

@@ -82,6 +82,7 @@
 .footer-column h2, .about-page h2 {
   font: 500 .8rem/1.5 var(--font-mono); color: var(--muted-foreground); margin: 0 0 .55rem;
 }
+.footer-column h2 { color: var(--supporting-on-tint); }
 .footer-column ul, .sitemap-columns ul { list-style: none; padding: 0; margin: 0; }
 .footer-navigation a { overflow-wrap: anywhere; }
 .footer-meta, .footer-utilities { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--spacing-5); }
@@ -194,3 +195,24 @@
 }
 
 [role=status][data-copied=true] { color: var(--primary); font-weight: 600; }
+
+/* Education and recognition carry the supporting color on the profile. */
+.education-entry {
+  background: var(--primary-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-5);
+  align-self: start;
+}
+
+.education-entry h2, #about-disclosure { color: var(--supporting-on-tint); }
+#about-disclosure + .chapters .study-period {
+  color: var(--supporting-on-tint);
+  background: var(--support-surface);
+  width: fit-content;
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+.activity-profile { color: var(--supporting-on-tint); }
+.sitemap-columns h2 { color: var(--primary); }
+.sitemap-columns h2 span { color: var(--supporting-on-tint); }

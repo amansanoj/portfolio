@@ -81,7 +81,7 @@
 .journal-page .post-body h3 { font-size: 1.28em; margin: 1.4em 0 .4em; }
 .journal-page .post-body > :first-child { margin-top: 0; }
 .journal-article .post-body > p:first-child { font: 500 clamp(1.1rem,1.85vw,1.45rem)/1.55 var(--font-display); }
-.journal-page .post-body blockquote { margin-inline: 0; padding-inline-start: 1.2em; border-inline-start: 2px solid var(--secondary); }
+.journal-page .post-body blockquote { margin-inline: 0; padding: var(--spacing-3) var(--spacing-4); border-inline-start: 2px solid var(--secondary); background: var(--support-surface); }
 .journal-page .post-body .journal-figure { margin-block: var(--spacing-8); }
 .entry-navigation { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--spacing-6); border-top: 1px solid var(--border); padding-top: clamp(var(--spacing-5),3vw,38px); margin-top: clamp(26px,4vw,56px); }
 .entry-navigation a { display: grid; align-content: start; gap: .4em; font: 500 clamp(1.1rem,2vw,1.6rem)/1.32 var(--font-display); color: var(--primary); text-decoration: none; }
@@ -247,3 +247,8 @@
 @media (scripting: none) {
   .technical-diagram { padding-bottom: 0; }
 }
+
+.article-index-entry .post-date,
+.article-heading .post-date { color: var(--supporting-on-tint); }
+
+.post-body a:hover { color: var(--supporting-on-tint); }

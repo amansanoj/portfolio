@@ -208,7 +208,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     for (const path of ['/projects/', '/blog/']) {
       await page.goto(path);
       const filter = page.locator('.collection-filter-button');
-      await expect(filter).toHaveCSS('transition-duration', enabled ? '0.18s, 0.18s, 0.18s, 0.1s' : '0s');
+      await expect(filter).toHaveCSS('transition-duration', enabled ? '0.15s, 0.15s, 0.15s, 0.15s' : '0s');
       await filter.click();
       await expect(page.locator('.collection-filter-panel')).toHaveCSS('animation-name', enabled ? 'arrive' : 'none');
       await page.keyboard.press('Escape');

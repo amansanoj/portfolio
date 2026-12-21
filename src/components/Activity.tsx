@@ -33,7 +33,7 @@ export function Activity() {
   return <section className="activity" aria-labelledby="building">
     <h2 id="building">Currently building</h2>
     <div>
-      {activity && <div className="latest-commit">
+      {activity ? <div className="latest-commit">
         <a className="activity-repository" href={`https://github.com/${activity.repo}`}>
           {activity.repo} <ArrowUpRight aria-hidden/>
         </a>
@@ -43,7 +43,7 @@ export function Activity() {
             <code>{activity.sha.slice(0, 7)}</code> <ArrowUpRight aria-hidden/>
           </a> · <Timestamp date={activity.date}/>{activity.cached && ' · Previously discovered'}
         </small>
-      </div>}
+      </div> : <p className="activity-subject">No recent public commits to feature.</p>}
       <a className="activity-profile" href="https://github.com/amansanoj">My GitHub activity <ArrowUpRight aria-hidden/></a>
     </div>
   </section>;

@@ -8,26 +8,25 @@
 
 :root {
   color-scheme: light;
-  --supporting-color: var(--primary);
   --support-surface: var(--secondary-50);
   --primary-surface: var(--primary-50);
-  --match-surface: var(--primary-100);
+  --match-surface: var(--secondary-50);
   --overlay-shadow: var(--shadow-xl);
   --control-height: 44px;
   --caption-size: .875rem;
   --supporting-on-tint: var(--secondary-800);
   --interaction: var(--primary);
   --selection-surface: var(--primary-50);
-  --highlight-color: var(--primary-200);
+  --highlight-color: var(--secondary-200);
 }
 :root.dark {
   color-scheme: dark;
   --supporting-on-tint: var(--secondary);
   --support-surface: var(--secondary-900);
   --primary-surface: var(--primary-900);
-  --match-surface: var(--primary-800);
+  --match-surface: var(--secondary-900);
   --selection-surface: var(--primary-900);
-  --highlight-color: var(--primary-600);
+  --highlight-color: var(--secondary-900);
 }
 /* Foreground roles inherit from the surface that owns the tint. */
 :where(
@@ -61,7 +60,7 @@ body {
   line-height: 1.7;
 }
 main { max-width: 840px; padding: 0 var(--spacing-8); margin: auto; }
-a { color: var(--supporting-color); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a { color: var(--primary); text-underline-offset: 4px; text-decoration-thickness: 1px; }
 a:hover { color: var(--interaction); }
 .journal-link { display: inline-flex; align-items: center; gap: .55em; min-height: var(--control-height); color: var(--primary); font-size: .9rem; font-weight: 550; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: var(--focus); outline-offset: 5px; }
@@ -95,6 +94,7 @@ button:disabled { color: var(--muted-foreground); cursor: not-allowed; }
 .journal-table:focus-visible { outline: var(--focus); outline-offset: -2px; }
 .journal-table table { width: 100%; border-collapse: collapse; table-layout: auto; overflow-wrap: normal; word-break: normal; }
 .journal-table :is(th, td) { padding: .55em .75em; border: 1px solid var(--border); vertical-align: top; overflow-wrap: normal; word-break: normal; }
+.journal-table th { background: var(--primary-surface); color: var(--foreground); }
 .journal-table tr > :first-child:nth-last-child(2) { min-width: 7ch; }
 @media (max-width: 550px) {
   .journal-table :is(th, td) { padding: .45em .5em; }

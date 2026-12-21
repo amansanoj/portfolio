@@ -8,7 +8,7 @@
   display: block;
   margin-top: .2rem; font-size: var(--caption-size); font-weight: 400; color: var(--muted-foreground);
 }
-.site-search mark { color: var(--interaction); background: var(--match-surface); font-weight: 650; }
+.site-search mark { color: var(--supporting-on-tint); background: var(--match-surface); font-weight: 650; }
 .site-search-field > svg { color: var(--primary); }
 .site-search .search-title { min-width: 0; font-weight: 550; }
 .site-search-field {
