@@ -37,7 +37,7 @@
 .project-register button:hover { color:var(--interaction); }
 .project-inspector-preview .project-reveal figure { margin-bottom:1.4rem; }
 .project-reveal h3 a,.neighbor,.journal-page.case-study .journal-back { text-decoration:none; }
-.project-reveal h3 a:hover,.neighbor:hover,.case-study .journal-back:hover { color:var(--interaction); text-decoration:underline; }
+.neighbor:is(:hover,:focus-visible) { color:var(--interaction); text-decoration:underline; }
 .project-reveal:not(:has(figure)) h3 { font-size:clamp(2.5rem,5vw,5rem); }
 .compact-preview { display:none; }
 
@@ -60,11 +60,6 @@
 .case-introduction p { margin:0; font-size:clamp(1.06rem,1.45vw,1.28rem); line-height:1.55; max-width:56ch; }
 .project-resources { display:flex; flex-wrap:wrap; gap:.5rem 1.4rem; }
 .project-resources a { display:inline-flex; align-items:center; min-height: var(--control-height); gap:.45em; font-weight:550; }
-.project-resources a:first-child {
-  border-radius:var(--radius); padding:0 1.15em; background:var(--primary); color:var(--primary-foreground);
-  text-decoration:none;
-}
-.project-resources a:first-child:hover { text-decoration:underline; }
 .stack {
   display:flex; flex-wrap:wrap; list-style:none; padding:0; margin:1.25rem 0 0;
   gap:.4em 1em; color:var(--muted-foreground); font-size:.95rem;
@@ -133,12 +128,11 @@
 @media (min-width: 840px) {
   .project-inspector { grid-template-columns: minmax(0,3fr) minmax(0,5fr); }
   .project-inspector-preview {
-    padding: clamp(var(--spacing-4), 2.5vw, var(--spacing-8));
-    background: var(--primary-surface);
+    padding: 0;
   }
   .project-inspector-preview .project-reveal figure { margin-bottom: var(--spacing-4); }
 }
 
-.project-gallery figure, .product .case-hero { background: var(--primary-surface); }
+.product .case-hero { background: var(--primary-surface); }
 .project-gallery .project-plate h2 { color: var(--primary); text-wrap: pretty; }
 .product h1 { color: var(--primary); }

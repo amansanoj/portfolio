@@ -1,10 +1,10 @@
+import { PageMasthead } from './PageMasthead';
 import { pages, listedPages } from '../lib/pages';
 import type { Post, Project } from '../types';
 
 export function Sitemap({ projects, posts }: { projects: Project[]; posts: Post[] }) {
   return <section className="journal-page sitemap-page">
-    <h1>{pages['/sitemap/'].title}</h1>
-    <p className="sitemap-intro">{pages['/sitemap/'].description}</p>
+    <PageMasthead {...pages['/sitemap/']}/>
     <div className="sitemap-columns">
       <section aria-labelledby="sitemap-pages">
         <h2 id="sitemap-pages">Pages <span>{listedPages.length}</span></h2>

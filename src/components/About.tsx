@@ -1,21 +1,18 @@
+import { PageMasthead } from './PageMasthead';
 import { pages } from '../lib/pages';
 import { formatDate } from '../lib/date';
 import { Activity } from './Activity';
 
 export function About() {
   return <article className="about-page journal-page">
-    <div className="about-intro">
-      <div className="about-opening">
-        <h1>{pages['/about/'].title}</h1>
-        <p className="about-lead">{pages['/about/'].description}</p>
-      </div>
+    <PageMasthead {...pages['/about/']}>
       <section className="education-entry">
         <h2>Education</h2>
         <p className="education-institution">University of Wollongong in Dubai</p>
         <p>Bachelor of Computer Science (Cyber Security)</p>
         <p className="study-period">Sep 2026 – 2029 (expected)</p>
       </section>
-    </div>
+    </PageMasthead>
 
     <div className="about-content">
       <section aria-labelledby="about-background">

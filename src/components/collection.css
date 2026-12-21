@@ -1,20 +1,3 @@
-.journal-page:is(.project-collection, .blog-collection) {
-  padding-top: clamp(var(--spacing-6), 4vw, var(--spacing-16));
-}
-.collection-masthead {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
-  align-items: end;
-  gap: var(--spacing-4);
-  background: var(--primary-surface);
-  padding: clamp(var(--spacing-4), 3vw, var(--spacing-10));
-  margin-bottom: var(--spacing-4);
-}
-
-.collection-masthead p {
-  margin: 0; color: var(--muted-foreground); text-wrap: balance;
-  font-size: clamp(var(--type-md), 1.4vw, 1.15rem); line-height: 1.5;
-}
 .collection-toolbar {
   --field-height: calc(var(--control-height) + 2px);
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-2);
@@ -39,7 +22,7 @@
 .collection-search button, .collection-views button, .collection-status button {
   background: transparent; border: 0; min-height: var(--control-height); padding-inline: .65rem;
 }
-.collection-search button { min-width: var(--control-height); display: grid; place-items: center; }
+.collection-search .icon-control { padding-inline: 0; }
 .collection-select { position: relative; }
 .collection-select > span { font-size: .8rem; color: var(--muted-foreground); padding-inline-start: .65rem; }
 .collection-toolbar > .collection-select > span {
@@ -94,7 +77,7 @@
 }
 .collection-filter-panel .collection-select { margin-top: .4rem; }
 .collection-filter-heading { display: flex; align-items: center; justify-content: space-between; padding-inline-start: .65rem; }
-.collection-filter-heading button { display: grid; place-items: center; min-width: var(--control-height); min-height: var(--control-height); border: 0; background: transparent; }
+
 @media (max-width: 720px) {
   .collection-search { flex-basis: 100%; }
   .collection-toolbar > .collection-select { flex: 1; }
@@ -109,10 +92,4 @@
   .collection-toolbar > .collection-filter-button { min-width: 46px; justify-content: center; }
 }
 
-.journal-page .collection-masthead h1 { color: var(--primary); }
-.collection-masthead p { max-width: 34ch; text-wrap: pretty; }
 .collection-status { color: var(--supporting-on-tint); }
-
-@media (max-width: 650px) {
-  .collection-masthead { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-2); }
-}

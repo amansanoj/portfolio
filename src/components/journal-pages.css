@@ -45,11 +45,11 @@
 .post-entry figure, .project-inspector-preview figure {
   aspect-ratio: var(--cover-ratio); overflow: hidden; border-radius: var(--media-radius);
 }
+.entry-frame { background: var(--primary-surface); }
 .case-hero, .article-frontispiece { overflow: hidden; border-radius: var(--media-radius); }
 .journal-meta { margin: 0; color: var(--highlight-secondary, var(--muted-foreground)); font-size: var(--caption-size); line-height: 1.55; font-variant-numeric: tabular-nums; }
 .journal-page .post-entry h2 { margin: .25em 0 .3em; line-height: 1.19; font-size: clamp(var(--type-2xl),2.8vw,2.75rem); letter-spacing: var(--display-space); color: var(--highlight-primary, var(--foreground)); }
 .journal-page .post-entry h2 a { color: inherit; text-decoration: none; }
-.journal-page .post-entry h2 a:is(:hover,:focus-visible) { color: var(--interaction); text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: 1px; }
 .journal-page .post-summary { max-width: 57ch; margin: .7em 0; color: var(--muted-foreground); font-size: clamp(.95rem,1.25vw,1.08rem); line-height: 1.55; }
 .article-index-entry {
   display: grid; grid-template-columns: 11rem minmax(0,1fr) clamp(128px,17vw,220px);
@@ -251,10 +251,10 @@
 .article-index-entry .post-date,
 .article-heading .post-date { color: var(--supporting-on-tint); }
 
-.post-body a:hover { color: var(--supporting-on-tint); }
+.post-body a:is(:hover,:focus-visible) { color: var(--supporting-on-tint); }
 
 .blog-collection .article-index-entry {
-  padding-block: clamp(var(--spacing-5), 4vw, var(--spacing-12));
+  padding-block: clamp(var(--spacing-4), 2.15vw, var(--spacing-8));
 }
 .blog-collection .article-index-entry h2 { color: var(--primary); }
 .article-heading h1 { color: var(--primary); }

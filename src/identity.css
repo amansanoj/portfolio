@@ -32,8 +32,6 @@
 .header-utilities button {
   min-width: var(--control-height); padding-inline: var(--spacing-2); border-radius: var(--radius);
 }
-.header-utilities button:focus-visible { outline-offset: 1px; }
-.header-utilities button:hover { background: var(--selection-surface); }
 .journal-header nav a:hover, .share-link button:hover { color: var(--interaction); }
 .journal-header kbd, .footer-search kbd {
   font: 500 var(--type-xs)/1.5 var(--font-mono); border: 1px solid var(--border);
@@ -105,14 +103,9 @@
 }
 
 /* Biography */
-.about-intro, .about-content > section {
+.about-content > section {
   display: grid; gap: var(--spacing-5) clamp(var(--spacing-6),5vw,72px); grid-template-columns: minmax(0,1fr) minmax(0,2fr);
 }
-.about-intro {
-  grid-template-columns: minmax(0,2fr) minmax(0,1.2fr); align-items: end;
-  margin-bottom: clamp(var(--spacing-8),5vw,5rem);
-}
-.about-lead { max-width: 36ch; text-wrap: pretty; margin: var(--spacing-4) 0 0; font-size: clamp(1.2rem,2vw,1.65rem); line-height: 1.45; color: var(--foreground); }
 .education-entry p { font-size: .96rem; line-height: 1.5; margin: var(--spacing-1) 0; }
 .education-entry .education-institution { font-size: var(--type-lg); font-weight: 600; color: var(--foreground); }
 .about-page .study-period, .latest-commit small { font: .82rem/1.6 var(--font-mono); color: var(--muted-foreground); margin: var(--spacing-2) 0 0; }
@@ -136,12 +129,11 @@
 .chapters p:not(.study-period) { color: var(--foreground); text-wrap: pretty; }
 .chapters p:last-child { margin-bottom: 0; }
 @media (max-width: 760px) {
-  .about-content > section, .about-intro { grid-template-columns: minmax(0,1fr); gap: var(--spacing-4); }
+  .about-content > section { grid-template-columns: minmax(0,1fr); gap: var(--spacing-4); }
   .education-entry { margin-top: var(--spacing-4); }
 }
 
 /* Supporting routes */
-.sitemap-intro { color: var(--muted-foreground); }
 .sitemap-columns { display: grid; grid-template-columns: 1fr 1.4fr 2fr; gap: clamp(var(--spacing-6),4vw,3.5rem); margin-block: var(--spacing-10); }
 .sitemap-columns h2 { font-size: 1.45rem; margin: 0 0 var(--spacing-3); border-bottom: 1px solid var(--border); padding-bottom: .6rem; }
 .sitemap-columns h2 span { font: .8rem var(--font-mono); color: var(--muted-foreground); vertical-align: middle; }
@@ -156,7 +148,6 @@
 .fuzzy-canvas[data-ready="true"] { opacity: 1; }
 .fuzzy-error:has(.fuzzy-canvas[data-ready="true"]) .fuzzy-fallback { visibility: hidden; }
 .not-found .links a { min-height: var(--control-height); display: inline-flex; align-items: center; gap: .4rem; }
-.not-found .links a:first-child { padding: 0 var(--spacing-4); background: var(--primary); color: var(--primary-foreground); border-radius: var(--radius); text-decoration: none; }
 @media (max-width: 700px) {
   .sitemap-columns, .not-found { grid-template-columns: minmax(0,1fr); }
   .not-found { align-content: center; }
@@ -188,12 +179,6 @@
 .site-search-field button:hover { color: var(--highlight-secondary, var(--interaction)); }
 
 :is(a,button):is(:hover,:focus-visible,:active) > svg { color: var(--highlight-icon, inherit); }
-:is(.orbit-links, .not-found .links, .project-resources) a:first-child:is(:hover,:focus-visible),
-.orbit-controls button:hover {
-  background: var(--interaction); color: var(--primary-foreground);
-  --highlight-icon: var(--primary-foreground);
-}
-
 [role=status][data-copied=true] { color: var(--primary); font-weight: 600; }
 
 /* Education and recognition carry the supporting color on the profile. */

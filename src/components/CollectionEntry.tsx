@@ -24,7 +24,7 @@ export function EntryThumbnail({ entry, sizes, eager, compact = false }: {
   entry: Post | Project; sizes: string; eager?: boolean; compact?: boolean;
 }) {
   if (!entry.media) return null;
-  return <figure style={'kind' in entry ? projectTransition(entry) : undefined}>
+  return <figure className="entry-frame" style={'kind' in entry ? projectTransition(entry) : undefined}>
     <MediaPreview entry={entry} sizes={sizes} eager={eager} lazy={compact} enlarge={!compact}/>
   </figure>;
 }

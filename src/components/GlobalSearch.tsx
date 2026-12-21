@@ -100,7 +100,7 @@ export function GlobalSearch() {
   }, []);
 
   return <>
-    <button type="button" ref={trigger} className="global-trigger" aria-label="Search site, Ctrl K, ⌘ K"
+    <button type="button" ref={trigger} className="global-trigger icon-control" aria-label="Search site, Ctrl K, ⌘ K"
       style={mounted ? undefined : { visibility: 'hidden' }} aria-haspopup="dialog"
       title="Search site (Ctrl or ⌘ + K)" aria-keyshortcuts="Control+k Meta+k"
       onClick={() => open(trigger.current)}>
@@ -134,7 +134,7 @@ export function GlobalSearch() {
             setIndex(next);
             document.getElementById('site-hit-' + next)?.scrollIntoView({ block: 'nearest' });
           }}/>
-        <button type="button" aria-label="Close search" onClick={() => dialog.current?.close()}><X size={18}/></button>
+        <button type="button" className="icon-control" aria-label="Close search" onClick={() => dialog.current?.close()}><X size={18}/></button>
       </div>
       <div role="status">{failed ? 'Search couldn’t load. Reload the page to try again.'
         : !engine ? 'Loading search…' : !results.length ? 'No matches. Try a project name, topic or technology.'

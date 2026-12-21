@@ -19,7 +19,7 @@ export function Orbit({ projects }: { projects: Project[] }) {
       <div className="orbit-profile">
         <p>{pages['/'].description}</p>
         <div className="orbit-links">
-          <a href="/projects/">View projects <ArrowRight/></a>
+          <a className="primary-action" href="/projects/">View projects <ArrowRight/></a>
           <a href="https://github.com/amansanoj" aria-label="GitHub"><GithubLogo weight="fill"/><span>GitHub</span></a>
           <a href="https://www.linkedin.com/in/amansanoj" aria-label="LinkedIn"><LinkedinLogo weight="fill"/><span>LinkedIn</span></a>
         </div>
@@ -66,8 +66,8 @@ export function Orbit({ projects }: { projects: Project[] }) {
           <span className="orbit-count">{String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
           <a key={current.slug} href={`/projects/${current.slug}/`}>{current.title} <ArrowRight aria-hidden="true"/></a>
         </span>
-        <button type="button" aria-label="Previous project" onClick={() => move(-1)}><ArrowLeft/></button>
-        <button type="button" aria-label="Next project" onClick={() => move(1)}><ArrowRight/></button>
+        <button type="button" className="icon-control" aria-label="Previous project" onClick={() => move(-1)}><ArrowLeft/></button>
+        <button type="button" className="icon-control" aria-label="Next project" onClick={() => move(1)}><ArrowRight/></button>
       </div>
     </div>}
   </section>;

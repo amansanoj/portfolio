@@ -196,7 +196,7 @@ test('directories use responsive 4:3 previews only where original artwork exists
         });
         expect(imageBackground).toBe('rgba(0, 0, 0, 0)');
         expect(buttonBackground).toBe('rgba(0, 0, 0, 0)');
-        expect(frameBackground).toBe(path === '/projects/' ? matte : 'rgba(0, 0, 0, 0)');
+        expect(frameBackground).toBe(matte);
         const metrics = await image.evaluate((element: HTMLImageElement) => {
           const box = element.getBoundingClientRect();
           return [[element.naturalWidth, element.naturalHeight], [box.width, box.height]];

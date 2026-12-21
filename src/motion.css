@@ -31,7 +31,7 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
     transition: color var(--feedback), background-color var(--feedback),
       border-color var(--feedback), scale var(--immediate) var(--ease-out);
   }
-  :is(button:enabled:not(.image-view-trigger), .orbit-links a, .project-resources a:first-child, .not-found .links a:first-child):active {
+  :is(button:enabled:not(.image-view-trigger), .primary-action):active {
     scale: .98;
   }
   :is(.journal-link, .collection-entry-link, .orbit-caption a, .journal-back) svg {
@@ -43,14 +43,12 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
   .project-register::before { transition: transform var(--movement), height var(--movement); }
 
   /* Share a small lift without changing hit targets or the carousel geometry. */
-  :is(.orbit-slide a, .project-gallery figure, .project-inspector-preview figure,
-      .article-index-entry figure, .neighbor img) {
+  :is(.orbit-slide a, .entry-frame) {
     transition: translate var(--movement);
   }
   @media (hover: hover) and (pointer: fine) {
     .orbit-track:not([data-moving],[data-dragging]) .orbit-slide a:hover,
-    :is(.project-gallery li, .article-index-entry, .project-inspector-preview):hover figure,
-    .journal-post-link:hover .neighbor:hover img { translate: 0 var(--lift); }
+    .entry-frame:has(.image-view-trigger:hover) { translate: 0 var(--lift); }
     .proximity-word b {
       font-weight: calc(530 + 90 * var(--near, 0));
       transition: font-weight var(--feedback);

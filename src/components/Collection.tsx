@@ -1,3 +1,4 @@
+import { PageMasthead } from './PageMasthead';
 import { searchTerms } from '../lib/search-terms';
 import { restoreCollectionPosition, saveCollectionPosition } from '../lib/collection-return';
 import { CaretDown, Faders, List, MagnifyingGlass, SquaresFour, X } from '@phosphor-icons/react';
@@ -114,16 +115,13 @@ export function Collection({ title, introduction, noun, controls, model, childre
   const filterButton = useRef<HTMLButtonElement>(null);
   const panelId = `${noun}-filters`;
   return <>
-    <div className="collection-masthead">
-      <h1>{title}</h1>
-      <p>{introduction}</p>
-    </div>
+    <PageMasthead title={title} description={introduction}/>
     <div className="collection-toolbar" role="search" aria-label={`Browse ${noun}s`}>
       <div className="collection-search">
         <MagnifyingGlass size={18} aria-hidden/>
         <input ref={input} type="search" aria-label={`Search ${noun}s`} placeholder={`Search ${noun}s`}
           value={model.query} onChange={event => model.write('q', event.currentTarget.value)}/>
-        {model.query && <button type="button" aria-label="Clear search" onClick={() => {
+        {model.query && <button type="button" className="icon-control" aria-label="Clear search" onClick={() => {
           model.write('q', '');
           input.current?.focus();
         }}><X size={17} aria-hidden/></button>}
@@ -150,7 +148,7 @@ export function Collection({ title, introduction, noun, controls, model, childre
           }}>
           <div className="collection-filter-heading">
             <strong>Filters</strong>
-            <button type="button" aria-label="Close filters" popoverTarget={panelId} popoverTargetAction="hide"><X size={18} aria-hidden/></button>
+            <button type="button" className="icon-control" aria-label="Close filters" popoverTarget={panelId} popoverTargetAction="hide"><X size={18} aria-hidden/></button>
           </div>
           {filters.map(control => <Choice key={control.key} control={control} model={model}/>)}
         </div>

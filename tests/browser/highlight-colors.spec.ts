@@ -65,7 +65,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectColor(action.locator('svg'), '--primary-foreground');
       const button = page.getByRole('button', { name: 'Next project' });
       await button.hover();
-      await expectColor(button, '--primary-foreground');
+      await expectColor(button, '--primary');
     });
   });
 }

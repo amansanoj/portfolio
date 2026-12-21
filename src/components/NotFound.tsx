@@ -17,7 +17,7 @@ export function NotFound(){
   </div>
   <div className="not-found-copy"><h1>{pages['/404.html'].title}</h1>
   <p>{pages['/404.html'].description}</p>
-  <div className="links"><a href="/"><ArrowLeft aria-hidden="true"/> Home</a><a href="/projects/">Projects</a><a href="/blog/">Blog</a><a href="/sitemap/">Sitemap</a></div>
+  <div className="links"><a className="primary-action" href="/"><ArrowLeft aria-hidden="true"/> Home</a><a href="/projects/">Projects</a><a href="/blog/">Blog</a><a href="/sitemap/">Sitemap</a></div>
   </div>
  </section>;
 }

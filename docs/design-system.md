@@ -44,3 +44,11 @@ The build compares Studio’s embedded layout text with the requested wording. R
 ## Editorial composition
 
 The homepage masthead uses a five-to-three split. Deep blue holds the wordmark and the warm supporting surface holds the introduction and outbound links. On narrow screens the cells stack before the curved gallery. The writing and biography sections share the same column rhythm. Projects and Blog use a related split above the shared collection controls. The Projects index gives the artwork the wider column, while the Gallery keeps a consistent frame for original covers.
+
+## Shared page and interaction patterns
+
+About, Projects, Blog and Sitemap use the same unboxed page masthead. Its heading and introduction share a left edge. An optional second column accommodates context such as education. The homepage retains a wider display heading and uses the gold foreground token for its supporting introduction.
+
+Primary navigation actions use the same filled link treatment across the homepage, project resources and 404. Icon controls share a target size, radius and feedback. The gallery arrows retain borders so they remain easy to find next to the artwork. Text links retain native navigation and focus.
+
+Directory artwork uses a shared 4:3 frame. Inset regions retain the project or article artwork’s original colors and proportions. Hover lift follows an actual enlargement button. Static thumbnails and explanatory illustrations stay still.

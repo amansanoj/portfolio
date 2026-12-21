@@ -92,7 +92,7 @@ function Index({ projects }: { projects: Project[] }) {
         <EntryTitle href={path(project)} title={project.title} indicator={false}/>
         <span className="journal-meta"><ProjectKind project={project}/></span>
         <Updated project={project}/>
-        <button type="button" aria-controls="project-preview" aria-label={`Preview ${project.title}`}
+        <button type="button" className="icon-control" aria-controls="project-preview" aria-label={`Preview ${project.title}`}
           aria-pressed={project === selected} onClick={() => inspect(project)}><Eye aria-hidden size={21}/></button>
         <div className="compact-preview">
           <EntryThumbnail entry={project} sizes="min(28vw, 176px)" compact/>
@@ -153,7 +153,7 @@ export function ProjectPage({ project, projects, HtmlContent }: { HtmlContent: t
       <div className="case-description">
         {opening && <div className="case-introduction"><HtmlContent html={opening[1]} variant="opening"/></div>}
         {!!project.links.length && <div className="project-resources">
-          {project.links.map(link => <a key={link.url} href={link.url}>{link.label} {link.url.startsWith('/') ? <ArrowRight aria-hidden/> : <ArrowUpRight aria-hidden/>}</a>)}
+          {project.links.map((link, index) => <a className={index === 0 ? "primary-action" : undefined} key={link.url} href={link.url}>{link.label} {link.url.startsWith('/') ? <ArrowRight aria-hidden/> : <ArrowUpRight aria-hidden/>}</a>)}
         </div>}
         {!!project.stack.length && <ul className="stack" aria-label="Built with">
           {project.stack.map(item => <li key={item}><MetadataLink section="projects" field="tech" value={item}/></li>)}

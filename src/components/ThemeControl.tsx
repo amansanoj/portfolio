@@ -22,7 +22,7 @@ export function ThemeControl() {
     return () => media.removeEventListener('change', onChange);
   }, []);
   const label = `Theme: ${dark ? 'dark' : 'light'}. Switch to ${dark ? 'light' : 'dark'}`;
-  return <AnimatedThemeToggler className="theme-toggle" id="theme" aria-label={label} title={label}
+  return <AnimatedThemeToggler className="theme-toggle icon-control" id="theme" aria-label={label} title={label}
     shouldAnimate onToggle={() => {
       const nextDark = !document.documentElement.classList.contains('dark');
       const next = nextDark ? 'dark' : 'light';

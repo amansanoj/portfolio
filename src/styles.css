@@ -197,3 +197,71 @@ html:has(dialog[open]) { padding-inline-end: var(--modal-gutter, 0px); overflow:
 .site-shell > main { flex: 1 0 auto; }
 .site-shell > main:has(.not-found) { display: grid; }
 .skip { z-index: 12; }
+
+:root { --page-start: clamp(var(--spacing-6), 4vw, var(--spacing-16)); }
+
+.journal-page:has(> .page-masthead) { padding-top: var(--page-start); }
+.page-masthead {
+  display: grid;
+  grid-template-columns: minmax(0,5fr) minmax(0,3fr);
+  align-items: end;
+  gap: var(--spacing-5) clamp(var(--spacing-6), 5vw, var(--spacing-16));
+  margin-bottom: clamp(var(--spacing-6), 4vw, var(--spacing-12));
+}
+.journal-page .page-masthead h1 { color: var(--primary); }
+.page-lead {
+  margin: var(--spacing-3) 0 0;
+  max-width: 37ch;
+  font-size: clamp(var(--type-lg), 2vw, var(--type-2xl));
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+@media (max-width: 700px) {
+  .page-masthead { grid-template-columns: minmax(0,1fr); }
+}
+
+:is(.collection-entry-link, .journal-back, .journal-link):is(:hover,:focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  text-decoration-thickness: 1px;
+}
+
+.icon-control {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--control-height);
+  min-block-size: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+}
+.icon-control:enabled:is(:hover,:focus-visible) { background: var(--selection-surface); }
+.icon-control:enabled:active { background: var(--primary-surface); }
+.site-shell .icon-control:focus-visible { outline: var(--focus); outline-offset: 2px; }
+.icon-control:disabled { color: var(--muted-foreground); cursor: default; }
+
+.site-shell .primary-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: var(--control-height);
+  padding-inline: var(--spacing-4);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: 550 var(--type-sm)/1.3 var(--font-body);
+  text-decoration: none;
+}
+.site-shell .primary-action:is(:hover,:focus-visible) {
+  color: var(--primary-foreground);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.icon-control > svg, .icon-control > .theme-icon > svg {
+  inline-size: var(--type-lg);
+  block-size: var(--type-lg);
+  flex-shrink: 0;
+}

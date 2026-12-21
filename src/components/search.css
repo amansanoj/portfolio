@@ -21,11 +21,6 @@
   background: transparent; color: inherit; font: inherit; appearance: none;
 }
 .site-search-field input::placeholder { color: var(--muted-foreground); }
-.site-search-field button {
-  display: grid; place-items: center; width: var(--control-height); height: var(--control-height);
-  background: transparent; color: inherit; border: 0; cursor: pointer;
-}
-.site-search-field button:focus-visible { outline-offset: -4px; }
 .site-search [role=status] { padding: .85rem var(--spacing-4) .3rem; font: 500 .8rem/1.45 var(--font-mono); color: var(--muted-foreground); }
 .site-search [role=listbox] { padding: .3rem .45rem .55rem; overflow-y: auto; overscroll-behavior: contain; }
 .site-search [role=option] {
