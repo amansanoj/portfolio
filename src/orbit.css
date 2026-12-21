@@ -157,5 +157,6 @@
   .orbit { padding-top: var(--spacing-4); }
   .orbit h1, .orbit-profile { padding: var(--spacing-4); }
   .orbit h1 { font-size: clamp(2rem, 10.5vw, 2.4rem); }
+  .orbit-links { gap: var(--spacing-1); }
   .orbit-caption a { font-size: var(--type-sm); gap: var(--spacing-1); }
 }
