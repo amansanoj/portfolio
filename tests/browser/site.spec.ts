@@ -180,10 +180,23 @@ test('directories use responsive 4:3 previews only where original artwork exists
         await expect(image).toHaveAttribute('sizes', /.+/);
         await expect(image).toHaveAttribute('loading', 'eager');
         expect(await image.evaluate((element: HTMLImageElement) => element.currentSrc)).toMatch(/\/preview-\d+\.webp$/);
-        const backgrounds = await image.evaluate(element =>
-          [element, element.closest('button'), element.closest('figure')].filter(Boolean)
-            .map(node => getComputedStyle(node!).backgroundColor));
-        expect(backgrounds).toEqual(backgrounds.map(() => 'rgba(0, 0, 0, 0)'));
+        const { imageBackground, buttonBackground, frameBackground, matte } = await image.evaluate(element => {
+          const probe = document.createElement('span');
+          probe.style.backgroundColor = 'var(--primary-surface)';
+          document.body.append(probe);
+          const matte = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          const background = (node: Element | null) => node && getComputedStyle(node).backgroundColor;
+          return {
+            imageBackground: background(element),
+            buttonBackground: background(element.closest('button')),
+            frameBackground: background(element.closest('figure')),
+            matte,
+          };
+        });
+        expect(imageBackground).toBe('rgba(0, 0, 0, 0)');
+        expect(buttonBackground).toBe('rgba(0, 0, 0, 0)');
+        expect(frameBackground).toBe(path === '/projects/' ? matte : 'rgba(0, 0, 0, 0)');
         const metrics = await image.evaluate((element: HTMLImageElement) => {
           const box = element.getBoundingClientRect();
           return [[element.naturalWidth, element.naturalHeight], [box.width, box.height]];

@@ -6,7 +6,7 @@ main:has(> .landing) {
 }
 .landing {
   --figure-gap: clamp(var(--spacing-5), 3vw, 50px);
-  --column: 33%;
+  --column: minmax(0, 3fr);
 }
 .landing time {
   display: block;
@@ -19,14 +19,13 @@ main:has(> .landing) {
 .landing svg { width: 1.05em; height: 1.05em; flex-shrink: 0; }
 .landing-languages {
   position: relative;
-  max-width: 68rem;
+  max-width: var(--journal-width);
   margin-inline: auto;
   display: flex;
   align-items: center;
   gap: var(--spacing-4);
   color: var(--muted-foreground);
   padding-block: var(--spacing-2);
-  border-block: 1px solid var(--border);
 }
 .landing-languages .logoloop { min-width: 0; }
 .landing-languages button svg { width: 18px; height: 18px; }
@@ -104,7 +103,7 @@ main:has(> .landing) {
   border-top: 1px solid var(--border);
   padding-top: clamp(var(--spacing-6),3vw,var(--spacing-12));
   display: grid;
-  grid-template-columns: var(--column) minmax(0,1fr);
+  grid-template-columns: var(--column) minmax(0,5fr);
   column-gap: var(--figure-gap);
   align-items: start;
 }
@@ -134,17 +133,10 @@ main:has(> .landing) {
 }
 
 .landing-background {
-  background: var(--primary-surface);
-  border: 0;
-  border-radius: var(--radius-lg);
-  padding: clamp(var(--spacing-5), 4vw, var(--spacing-12));
+  margin-top: clamp(var(--spacing-10), 6vw, var(--spacing-20));
 }
-
 .landing-background h2 { color: var(--primary); }
 .landing-background .journal-link {
-  background: var(--secondary);
-  color: var(--secondary-foreground);
-  padding-inline: var(--spacing-4);
-  border-radius: var(--radius-md);
+  color: var(--supporting-on-tint);
   margin-top: var(--spacing-2);
 }

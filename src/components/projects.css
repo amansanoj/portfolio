@@ -129,3 +129,16 @@
 }
 .case-description { text-wrap: pretty; }
 .project-facts time { color: var(--supporting-on-tint); }
+
+@media (min-width: 840px) {
+  .project-inspector { grid-template-columns: minmax(0,3fr) minmax(0,5fr); }
+  .project-inspector-preview {
+    padding: clamp(var(--spacing-4), 2.5vw, var(--spacing-8));
+    background: var(--primary-surface);
+  }
+  .project-inspector-preview .project-reveal figure { margin-bottom: var(--spacing-4); }
+}
+
+.project-gallery figure, .product .case-hero { background: var(--primary-surface); }
+.project-gallery .project-plate h2 { color: var(--primary); text-wrap: pretty; }
+.product h1 { color: var(--primary); }

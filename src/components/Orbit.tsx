@@ -16,12 +16,14 @@ export function Orbit({ projects }: { projects: Project[] }) {
   return <section className="orbit" aria-labelledby="name">
     <div className="orbit-intro">
       <h1 id="name" aria-label={pages['/'].title}><VariableProximity text={pages['/'].title}/></h1>
-      <p>{pages['/'].description}</p>
-    </div>
-    <div className="orbit-links">
-      <a href="/projects/">View projects <ArrowRight/></a>
-      <a href="https://github.com/amansanoj" aria-label="GitHub"><GithubLogo weight="fill"/><span>GitHub</span></a>
-      <a href="https://www.linkedin.com/in/amansanoj" aria-label="LinkedIn"><LinkedinLogo weight="fill"/><span>LinkedIn</span></a>
+      <div className="orbit-profile">
+        <p>{pages['/'].description}</p>
+        <div className="orbit-links">
+          <a href="/projects/">View projects <ArrowRight/></a>
+          <a href="https://github.com/amansanoj" aria-label="GitHub"><GithubLogo weight="fill"/><span>GitHub</span></a>
+          <a href="https://www.linkedin.com/in/amansanoj" aria-label="LinkedIn"><LinkedinLogo weight="fill"/><span>LinkedIn</span></a>
+        </div>
+      </div>
     </div>
     {current && <div id="projects" className="orbit-gallery" role="region" aria-roledescription="carousel" aria-label="Featured projects"
       onKeyDown={e => {

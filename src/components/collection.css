@@ -2,9 +2,15 @@
   padding-top: clamp(var(--spacing-6), 4vw, var(--spacing-16));
 }
 .collection-masthead {
-  display: flex; flex-wrap: wrap; gap: .65rem var(--spacing-8); align-items: baseline;
-  justify-content: space-between; margin-bottom: clamp(var(--spacing-6), 3vw, var(--spacing-10));
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  align-items: end;
+  gap: var(--spacing-4);
+  background: var(--primary-surface);
+  padding: clamp(var(--spacing-4), 3vw, var(--spacing-10));
+  margin-bottom: var(--spacing-4);
 }
+
 .collection-masthead p {
   margin: 0; color: var(--muted-foreground); text-wrap: balance;
   font-size: clamp(var(--type-md), 1.4vw, 1.15rem); line-height: 1.5;
@@ -101,4 +107,12 @@
 @media (max-width: 350px) {
   .filter-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .collection-toolbar > .collection-filter-button { min-width: 46px; justify-content: center; }
+}
+
+.journal-page .collection-masthead h1 { color: var(--primary); }
+.collection-masthead p { max-width: 34ch; text-wrap: pretty; }
+.collection-status { color: var(--supporting-on-tint); }
+
+@media (max-width: 650px) {
+  .collection-masthead { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-2); }
 }

@@ -252,3 +252,10 @@
 .article-heading .post-date { color: var(--supporting-on-tint); }
 
 .post-body a:hover { color: var(--supporting-on-tint); }
+
+.blog-collection .article-index-entry {
+  padding-block: clamp(var(--spacing-5), 4vw, var(--spacing-12));
+}
+.blog-collection .article-index-entry h2 { color: var(--primary); }
+.article-heading h1 { color: var(--primary); }
+.journal-article .post-body > p:first-child { color: var(--primary); }

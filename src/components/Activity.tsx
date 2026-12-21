@@ -43,7 +43,7 @@ export function Activity() {
             <code>{activity.sha.slice(0, 7)}</code> <ArrowUpRight aria-hidden/>
           </a> · <Timestamp date={activity.date}/>{activity.cached && ' · Previously discovered'}
         </small>
-      </div> : <p className="activity-subject">No recent public commits to feature.</p>}
+      </div> : <p className="activity-subject">No verified public activity in the last 24 hours.</p>}
       <a className="activity-profile" href="https://github.com/amansanoj">My GitHub activity <ArrowUpRight aria-hidden/></a>
     </div>
   </section>;

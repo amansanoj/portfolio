@@ -40,3 +40,7 @@ Use `formatDate` from `src/lib/date.ts` for publication, disclosure and reposito
 The prerenderer adds the site name only to non-home document and social metadata titles. It passes the unmodified title to Studio. Projects and articles pass their descriptions to Studio. The homepage and 404 share the default card with the homepage description. About, Projects, Blog and Sitemap use title-only cards. Page descriptions stay in metadata. The 404 remains unindexed and outside the sitemap.
 
 The build compares Studio’s embedded layout text with the requested wording. Refresh local images using the [publishing instructions](../README.md#brand-assets). Keep brand geometry and automatic sizing intact.
+
+## Editorial composition
+
+The homepage masthead uses a five-to-three split. Deep blue holds the wordmark and the warm supporting surface holds the introduction and outbound links. On narrow screens the cells stack before the curved gallery. The writing and biography sections share the same column rhythm. Projects and Blog use a related split above the shared collection controls. The Projects index gives the artwork the wider column, while the Gallery keeps a consistent frame for original covers.

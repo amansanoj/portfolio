@@ -18,7 +18,6 @@ export function About() {
     </div>
 
     <div className="about-content">
-      <Activity/>
       <section aria-labelledby="about-background">
         <h2 id="about-background">Background</h2>
         <ol className="chapters">
@@ -34,6 +33,7 @@ export function About() {
           </li>
         </ol>
       </section>
+      <Activity/>
       <section aria-labelledby="about-disclosure">
         <h2 id="about-disclosure">Security disclosure</h2>
         <div className="chapters">

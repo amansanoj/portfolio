@@ -43,7 +43,7 @@ export async function refreshPersonalActivity(
     const send = (credential?: string) => request(api + path, {
       headers: { ...headers, ...(credential && { Authorization: `Bearer ${credential}` }),
         ...(body && { 'Content-Type': 'application/json' }) },
-      redirect: 'error', signal: authenticated ? signal : AbortSignal.timeout(1500), ...(body && { method: 'POST', body: JSON.stringify(body) }),
+      redirect: 'error', signal: authenticated ? signal : AbortSignal.timeout(5000), ...(body && { method: 'POST', body: JSON.stringify(body) }),
     });
     try {
       const usedCredential = authenticated ? credential : undefined;

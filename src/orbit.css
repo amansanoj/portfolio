@@ -5,22 +5,42 @@
   /* Fraction of the frame width. Pointer movement uses the same spacing. */
   --pitch: .92;
   display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
-  align-items: end;
-  gap: clamp(var(--spacing-8), 6svh, 5rem) var(--spacing-8);
-  padding-block: clamp(var(--spacing-8), 6svh, 5rem) clamp(var(--spacing-6), 4svh, var(--spacing-12));
+  gap: clamp(var(--spacing-6), 5svh, var(--spacing-12));
+  padding-block: var(--spacing-6) var(--spacing-3);
+}
+
+.orbit-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  align-items: stretch;
 }
 .orbit h1 {
-  font: 560 clamp(2.6rem, 6.8vw, 6rem)/1.02 var(--font-display);
+  display: flex;
+  align-items: end;
+  min-height: clamp(9rem, 21svh, 14rem);
+  font: 560 clamp(2.6rem, 6.15vw, 5.75rem)/1.02 var(--font-display);
   margin: 0;
-  color: var(--primary);
+  padding: clamp(var(--spacing-5), 4vw, var(--spacing-12));
+  padding-block: clamp(var(--spacing-4), 4svh, var(--spacing-8));
+  color: var(--primary-50);
+  background: var(--primary-800);
 }
-.orbit-intro p {
-  margin: var(--spacing-3) 0 0;
-  font-size: clamp(var(--type-lg),1.46vw,1.375rem);
-  letter-spacing: -.012em;
-  line-height: 1.45;
-  text-wrap: balance;
+.orbit-profile {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: var(--spacing-4);
+  padding: clamp(var(--spacing-5), 3vw, var(--spacing-10));
+  padding-block: clamp(var(--spacing-4), 2.5svh, var(--spacing-6));
+  background: var(--support-surface);
+}
+.orbit-profile p {
+  max-width: 25ch;
+  margin: 0;
+  color: var(--supporting-on-tint);
+  font: 500 clamp(var(--type-lg), 1.8vw, var(--type-2xl))/1.24 var(--font-display);
+  letter-spacing: var(--title-space);
+  text-wrap: pretty;
 }
 .orbit-links, .orbit a, .orbit button, .orbit-controls, .orbit-caption {
   display: flex;
@@ -32,12 +52,12 @@
   color: var(--foreground);
   min-height: var(--control-height);
 }
-.orbit-links { gap: 1.4rem; font: 500 .9375rem var(--font-body); }
+.orbit-links { flex-wrap: wrap; gap: var(--spacing-3); font: 500 .9375rem var(--font-body); }
 .orbit-links svg { font-size: 1.3rem; }
 .orbit-links a:first-child {
   background: var(--primary);
   color: var(--primary-foreground);
-  padding-inline: 1.125rem;
+  padding-inline: var(--spacing-4);
   border-radius: var(--radius);
   gap: var(--spacing-3);
 }
@@ -123,14 +143,19 @@
     gap: var(--spacing-5);
     padding-block: clamp(var(--spacing-5),5svh,var(--spacing-12)) var(--spacing-5);
   }
-  .orbit h1 { font-size: clamp(2.6rem, 13vw, 4rem); }
-  .orbit-intro p { max-width: 22em; }
-  .orbit-gallery { margin-top: .875rem; }
+  .orbit-intro { grid-template-columns: minmax(0, 1fr); }
+  .orbit h1 { min-height: 0; font-size: clamp(2.5rem, 11vw, 4rem); }
+  .orbit-profile { gap: var(--spacing-2); }
+
+
   .orbit-controls { padding-top: var(--spacing-5); gap: .375rem; }
   .orbit-caption { gap: 0; flex-direction: column; align-items: start; font-size: .9375rem; }
   .orbit-caption a { min-height: 32px; }
   .orbit-count { font-size: var(--type-xs); }
 }
 @media (max-width: 365px) {
+  .orbit { padding-top: var(--spacing-4); }
+  .orbit h1, .orbit-profile { padding: var(--spacing-4); }
+  .orbit h1 { font-size: clamp(2rem, 10.5vw, 2.4rem); }
   .orbit-caption a { font-size: var(--type-sm); gap: var(--spacing-1); }
 }
