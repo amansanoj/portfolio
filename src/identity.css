@@ -184,7 +184,7 @@
 
 .site-shell :is(.journal-link, .journal-code-tools button, .collection-select select,
   .collection-filter-button, .collection-status button, .orbit-controls a, .heading-anchor,
-  .article-author, .entry-navigation a, .orbit-links a:not(:first-child)):is(:hover, :focus-visible, :active),
+  .article-author, .entry-navigation a, .orbit-links a:not(:first-child)):not(:where(.landing-background .journal-link)):is(:hover, :focus-visible, :active),
 .site-search-field button:hover { color: var(--highlight-secondary, var(--interaction)); }
 
 :is(a,button):is(:hover,:focus-visible,:active) > svg { color: var(--highlight-icon, inherit); }
