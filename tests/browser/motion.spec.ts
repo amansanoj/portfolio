@@ -225,3 +225,24 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     }
   });
 }
+
+test('opening the Projects directory skips the homepage snapshot', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    window.addEventListener('pagereveal', event => {
+      const ready = event.viewTransition?.ready;
+      if (!ready) {
+        document.documentElement.dataset.directoryTransition = 'skipped';
+        return;
+      }
+      void ready.then(
+        () => { document.documentElement.dataset.directoryTransition = 'animated'; },
+        () => { document.documentElement.dataset.directoryTransition = 'skipped'; },
+      );
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'View projects' }).click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-directory-transition', 'skipped');
+});

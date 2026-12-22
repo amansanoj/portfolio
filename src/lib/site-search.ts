@@ -1,11 +1,11 @@
 import { listedPages, siteName, type Page } from './pages';
-import { posts, projects } from '../App';
+import { posts, projects } from './content';
 import { searchTerms, searchableText } from './search-terms';
 
 export type Destination = Page & { href: string; kind: string };
 
-// This module is imported on demand. Reuse the public entries the app already
-// holds, normalizing each once, without shipping another copy of the content.
+// Reuse the public content already bundled with the page. Build the index on
+// first use so browsing the page does not pay the normalization cost.
 function entry(link: Destination, keywords = '', content = '') {
   const title = link.title.toLowerCase();
   const tags = (keywords + ' ' + link.description).toLowerCase();
@@ -20,15 +20,20 @@ const keywords: Record<string,string> = {
   '/sitemap/': 'site map index navigation',
 };
 
-const entries = [
-  ...listedPages.map(([href, page]) => entry({ ...page, href, kind: 'Page' }, keywords[href])),
-  ...projects.map(p => entry({ title: p.title, description: p.description, href: '/projects/' + p.slug + '/', kind: 'Project' },
-    [p.category, p.kind, ...p.stack].join(' '), p.content)),
-  ...posts.map(p => entry({ title: p.title, description: p.description, href: '/blog/' + p.slug + '/', kind: 'Post' },
-    [p.slug.replaceAll('-', ' '), p.topic, ...(p.tags ?? [])].join(' '), p.content)),
-];
+function buildIndex() {
+  return [
+    ...listedPages.map(([href, page]) => entry({ ...page, href, kind: 'Page' }, keywords[href])),
+    ...projects.map(p => entry({ title: p.title, description: p.description, href: '/projects/' + p.slug + '/', kind: 'Project' },
+      [p.category, p.kind, ...p.stack].join(' '), p.content)),
+    ...posts.map(p => entry({ title: p.title, description: p.description, href: '/blog/' + p.slug + '/', kind: 'Post' },
+      [p.slug.replaceAll('-', ' '), p.topic, ...(p.tags ?? [])].join(' '), p.content)),
+  ];
+}
+
+let index: ReturnType<typeof buildIndex> | undefined;
 
 export function search(query: string) {
+  const entries = index ??= buildIndex();
   const terms = searchTerms(query);
   if (!terms.length) return entries.slice(0, 4).map(row => row.link);
   const phrase = terms.join(' ');

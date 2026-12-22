@@ -14,6 +14,15 @@ import './orbit.css';
 import './identity.css';
 import './motion.css';
 
+// Only project detail navigation can have matching project artwork.
+const projectDetail = /^\/projects\/[^/]+\/?$/;
+window.addEventListener('pageswap', event => {
+  const to = event.activation?.entry?.url;
+  if (!to || !(projectDetail.test(location.pathname) || projectDetail.test(new URL(to).pathname))) {
+    event.viewTransition?.skipTransition();
+  }
+});
+
 const root = document.getElementById('root')!;
 // Route chunks can import shared bindings from this entry. Finish evaluating
 // the entry before waiting on them to avoid an async module cycle.

@@ -2,10 +2,9 @@ import { showModal } from '../lib/modal';
 import { MagnifyingGlass, X } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
+import { search } from '../lib/site-search';
 import { searchTerms } from '../lib/search-terms';
 import './search.css';
-
-type Engine = typeof import('../lib/site-search');
 
 function highlight(text: string, terms: string[]) {
   const lower = text.toLowerCase();
@@ -39,32 +38,11 @@ export function GlobalSearch() {
   const input = useRef<HTMLInputElement>(null);
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [engine, setEngine] = useState<Engine | null>(null);
-  const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
-  const results = useMemo(() => engine?.search(query) ?? [], [engine, query]);
+  const results = useMemo(() => visible ? search(query) : [], [visible, query]);
 
   const terms = useMemo(() => [...new Set(searchTerms(query))].sort((a, b) => b.length - a.length), [query]);
-
-  useEffect(() => {
-    if (!visible || engine) return;
-    let active = true;
-    const timer = window.setTimeout(() => {
-      if (active) setFailed(true);
-    }, 15000);
-    void import('../lib/site-search').then(module => {
-      if (!active) return;
-      setEngine(module);
-      setFailed(false);
-    }, () => {
-      if (active) setFailed(true);
-    }).finally(() => window.clearTimeout(timer));
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, [visible, engine]);
 
   function open(from: HTMLElement | null) {
     if (document.querySelector('dialog[open]')) return;
@@ -73,7 +51,6 @@ export function GlobalSearch() {
     flushSync(() => setVisible(true));
     if (dialog.current) showModal(dialog.current);
     input.current?.focus();
-    setFailed(false);
   }
 
   useEffect(() => {
@@ -136,8 +113,7 @@ export function GlobalSearch() {
           }}/>
         <button type="button" className="icon-control" aria-label="Close search" onClick={() => dialog.current?.close()}><X size={18}/></button>
       </div>
-      <div role="status">{failed ? 'Search couldn’t load. Reload the page to try again.'
-        : !engine ? 'Loading search…' : !results.length ? 'No matches. Try “Mac” for hardware or “GardenX” for the school farm.'
+      <div role="status">{!results.length ? 'No matches. Try “Mac” for hardware or “GardenX” for the school farm.'
         : !query.trim() ? 'Go to' : results.length + (results.length === 1 ? ' result' : ' results')}</div>
       <div role="listbox" id="site-results" aria-label="Search results">
         {results.map((item, i) => <a role="option" key={item.href} id={'site-hit-' + i} tabIndex={-1}

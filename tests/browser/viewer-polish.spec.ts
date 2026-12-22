@@ -30,21 +30,19 @@ test('the cover viewer explains a pending request and recovers from a failed ori
 
 test.describe('mobile search', () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true });
-  test('uses the latest query when the index finishes loading', async ({ page }) => {
+  test('uses the latest query without requesting another script', async ({ page }) => {
     await page.goto('/about/');
-    let release!: () => void;
-    const pending = new Promise<void>(resolve => { release = resolve; });
-    await page.route('**/site-search-*.js', async route => {
-      await pending;
-      await route.continue();
+    const requestedScripts: string[] = [];
+    page.on('request', request => {
+      if (request.resourceType() === 'script' && !new URL(request.url()).pathname.includes('/image-preload-')) {
+        requestedScripts.push(request.url());
+      }
     });
     await page.getByRole('button', { name: 'Search site' }).tap();
     const dialog = page.getByRole('dialog');
     const input = dialog.getByRole('combobox');
     await input.fill('Tether');
-    await expect(dialog.getByRole('status')).toHaveText('Loading search…');
     await input.fill('GardenX');
-    release();
     await expect(dialog.getByRole('status')).toHaveText('2 results');
     const results = dialog.getByRole('option');
     await expect(results.first()).toHaveAttribute('href', '/projects/gardenx/');
@@ -54,6 +52,7 @@ test.describe('mobile search', () => {
     await input.fill('no-match'.repeat(250));
     await expect(results).toHaveCount(0);
     await expect(dialog.getByRole('status')).toContainText('No matches');
+    expect(requestedScripts).toEqual([]);
   });
 });
 

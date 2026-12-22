@@ -1,17 +1,12 @@
 import type { CSSProperties } from 'react';
 import { coverWidth, coverHeight } from './lib/cover-format';
 import { longRead } from './lib/reading';
-import rawPosts from './generated/posts.json';
-import rawProjects from './generated/projects.json';
-import type { Post, Project } from './types';
+import { posts, projects } from './lib/content';
 import { JournalHeader, JournalFooter } from './components/JournalShell';
 import { ImageViewerProvider } from './components/ImageViewer';
 import { BottomBlur } from './components/ReadingEffects';
 
 const coverStyle = { '--cover-ratio': coverWidth / coverHeight } as CSSProperties;
-
-export const posts = rawPosts as Post[];
-export const projects = rawProjects as Project[];
 
 export function route(path: string) {
   const clean = path.replace(/index\.html$/, '').replace(/\/$/, '') || '/';

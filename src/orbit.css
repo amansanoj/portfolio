@@ -17,7 +17,7 @@
   padding-block: clamp(var(--spacing-4), 4svh, var(--spacing-10)) var(--spacing-2);
 }
 .orbit h1 {
-  font: 560 clamp(2.6rem, 6.9vw, 6rem)/1.02 var(--font-display);
+  font: 600 clamp(2.6rem, 6.9vw, 6rem)/1.02 var(--font-display);
   margin: 0;
   color: var(--primary);
 }
@@ -28,8 +28,8 @@
 .orbit-profile p {
   max-width: 29ch;
   margin: 0;
-  color: var(--supporting-on-tint);
-  font: 500 clamp(var(--type-lg), 1.8vw, var(--type-2xl))/1.28 var(--font-display);
+  color: var(--foreground);
+  font: 400 clamp(var(--type-lg), 1.8vw, var(--type-2xl))/1.5 var(--font-body);
   text-wrap: pretty;
 }
 .orbit-links, .orbit a, .orbit-controls, .orbit-caption {
@@ -88,7 +88,7 @@
 .orbit-slide :is(a,img) { width: 100%; height: 100%; border-radius: inherit; }
 .orbit-slide img { object-fit: contain; -webkit-user-drag: none; }
 .orbit-controls { padding-top: var(--spacing-6); }
-.orbit-caption { flex: 1; gap: var(--spacing-4); font-weight: 550; }
+.orbit-caption { flex: 1; gap: var(--spacing-4); font-weight: 600; }
 .orbit-caption a { color: var(--primary); }
 .orbit-count {
   font: 500 .81rem/1.5 var(--font-mono);

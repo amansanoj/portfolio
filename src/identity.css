@@ -8,11 +8,11 @@
 .journal-header .home {
   display: inline-flex; align-items: center; min-height: var(--control-height);
   color: var(--primary); text-decoration: none; white-space: nowrap;
-  font: 680 var(--type-xl)/1.1 var(--font-body);
+  font: 600 var(--type-xl)/1.1 var(--font-body);
 }
 .journal-header nav {
   display: flex; align-items: center; flex-wrap: wrap; gap: 0;
-  font: 500 .935rem/1.45 var(--font-body);
+  font: 500 var(--type-sm)/1.5 var(--font-body);
 }
 .journal-header nav a {
   position: relative; display: grid; align-items: center; min-height: var(--control-height);
@@ -116,7 +116,7 @@
 .footer-name svg { font-size: .7em; }
 .footer-search[hidden] { visibility: hidden; }
 .footer-column h2, .about-page h2 {
-  font: 500 .8rem/1.5 var(--font-mono); color: var(--muted-foreground); margin: 0 0 .55rem;
+  font: 500 var(--type-xs)/1.5 var(--font-mono); color: var(--muted-foreground); margin: 0 0 .55rem;
 }
 .footer-column h2, .footer-tools button:last-of-type svg { color: var(--supporting-on-tint); }
 .footer-column ul, .sitemap-columns ul { list-style: none; padding: 0; margin: 0; }
@@ -146,7 +146,7 @@
 .about-content > section {
   display: grid; gap: var(--spacing-5) clamp(var(--spacing-6),5vw,72px); grid-template-columns: minmax(0,1fr) minmax(0,2fr);
 }
-.education-entry p { font-size: .96rem; line-height: 1.5; margin: var(--spacing-1) 0; }
+.education-entry p { font-size: var(--type-md); line-height: 1.5; margin: var(--spacing-1) 0; }
 .education-entry .education-institution { font-size: var(--type-lg); font-weight: 600; color: var(--foreground); }
 .about-page .study-period, .latest-commit small { font: .82rem/1.6 var(--font-mono); color: var(--muted-foreground); margin: var(--spacing-2) 0 0; }
 .about-content > section { border-top: 1px solid var(--border); padding-top: clamp(var(--spacing-6),4vw,3.5rem); }

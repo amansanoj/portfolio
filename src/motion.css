@@ -50,7 +50,7 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
     .orbit-track:not([data-moving],[data-dragging]) .orbit-slide a:hover,
     .entry-frame:has(.image-view-trigger:hover) { translate: 0 var(--lift); }
     .proximity-word b {
-      font-weight: calc(530 + 90 * var(--near, 0));
+      font-weight: calc(600 + 100 * var(--near, 0));
       transition: font-weight var(--feedback);
     }
     .logoloop__content { transition: opacity var(--feedback), filter var(--feedback), color var(--feedback); }

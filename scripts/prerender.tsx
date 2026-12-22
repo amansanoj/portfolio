@@ -4,7 +4,8 @@ import { origin, modified, structured } from './lib/seo';
 import { renderToString } from 'react-dom/server';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import type { Post, Project } from '../src/types';
-import { loadApp, posts, projects } from '../src/App';
+import { loadApp } from '../src/App';
+import { posts, projects } from '../src/lib/content';
 // Apply the persisted theme before paint without a blocking network request.
 const theme = await readFile('dist/theme-init.js', 'utf8');
 const template = (await readFile('dist/index.html', 'utf8'))
