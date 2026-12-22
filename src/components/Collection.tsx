@@ -1,3 +1,4 @@
+import { Workbench } from './Workbench';
 import { PageMasthead } from './PageMasthead';
 import { searchTerms } from '../lib/search-terms';
 import { restoreCollectionPosition, saveCollectionPosition } from '../lib/collection-return';
@@ -115,7 +116,17 @@ export function Collection({ title, introduction, noun, controls, model, childre
   const filterButton = useRef<HTMLButtonElement>(null);
   const panelId = `${noun}-filters`;
   return <>
-    <PageMasthead title={title} description={introduction}/>
+    <PageMasthead title={title} description={introduction}>
+      {noun === 'project'
+        ? <a className="desk-note" href="/projects/macro-pad/">
+            <Workbench detail="keys"/>
+            <span><small>On my desk</small>Four buttons for my Mac</span>
+          </a>
+        : <a className="desk-note" href="/blog/2025-06-07-building-gardenx-for-a-school-farm/">
+            <Workbench detail="plant"/>
+            <span><small>Back at school</small>How we sold the harvest</span>
+          </a>}
+    </PageMasthead>
     <div className="collection-toolbar" role="search" aria-label={`Browse ${noun}s`}>
       <div className="collection-search">
         <MagnifyingGlass size={18} aria-hidden/>

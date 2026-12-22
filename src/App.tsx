@@ -73,7 +73,7 @@ export async function loadApp(path: string) {
       <a className="skip" href="#main">Skip to Content</a>
       <JournalHeader path={path}/>
       <main id="main">{content}</main>
-      <JournalFooter/>
+      <JournalFooter projects={projects} posts={posts}/>
     </div>
     {entry && <BottomBlur/>}
     {progress && <progress.ReadingProgress/>}

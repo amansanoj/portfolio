@@ -1,5 +1,7 @@
+import { Workbench } from './Workbench';
+import type { Post, Project } from '../types';
 import { pages, siteName } from '../lib/pages';
-import { ArrowUp, ArrowUpRight } from '@phosphor-icons/react';
+import { ArrowUp, ArrowUpRight, DiceFive } from '@phosphor-icons/react';
 import { FooterSearch, GlobalSearch } from './GlobalSearch';
 import { email } from './CopyAction';
 import { ThemeControl } from './ThemeControl';
@@ -24,15 +26,30 @@ export function JournalHeader({ path }: { path: string }) {
   </header>;
 }
 
-export function JournalFooter() {
+export function JournalFooter({ projects, posts }: { projects: Project[]; posts: Post[] }) {
+  function surprise() {
+    const choices = [
+      ...projects.map(project => '/projects/' + project.slug + '/'),
+      ...posts.map(post => '/blog/' + post.slug + '/'),
+    ].filter(path => path !== location.pathname);
+    location.assign(choices[Math.floor(Math.random() * choices.length)]);
+  }
+
   return <footer id="contact" className="journal-footer">
     <div className="footer-main">
       <div className="footer-brand">
+        <Workbench/>
+        <p>What are you building?</p>
         <a className="footer-name" href={'mailto:' + email}>{email} <ArrowUpRight aria-hidden/></a>
-        <p>Software, hardware and cybersecurity.</p>
-        <FooterSearch/>
       </div>
       <nav className="footer-navigation" aria-label="Footer navigation">
+        <div className="footer-column">
+          <h2>Pages</h2>
+          <ul>
+            <li><a href="/">Home</a></li>
+            {destinations.map(href => <li key={href}><a href={href}>{pages[href].title}</a></li>)}
+          </ul>
+        </div>
         <div className="footer-column">
           <h2>Explore</h2>
           <ul>
@@ -40,24 +57,28 @@ export function JournalFooter() {
             <li><a href="/projects/?category=Web">Web</a></li>
             <li><a href="/projects/?category=Tools">Tools</a></li>
             <li><a href="/blog/?topic=Security">Security</a></li>
-            <li><a href="/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/">CERT-In</a></li>
           </ul>
         </div>
         <div className="footer-column">
-          <h2>Connect</h2>
+          <h2>Elsewhere</h2>
           <ul>
             <li><a href="https://github.com/amansanoj">GitHub <ArrowUpRight aria-hidden/></a></li>
             <li><a href="https://www.linkedin.com/in/amansanoj">LinkedIn <ArrowUpRight aria-hidden/></a></li>
+            <li><a href="https://brand.amansanoj.com/">Brand <ArrowUpRight aria-hidden/></a></li>
+            <li><a href="https://studio.amansanoj.com/">Asset Studio <ArrowUpRight aria-hidden/></a></li>
           </ul>
         </div>
       </nav>
     </div>
+    <div className="footer-tools">
+      <FooterSearch/>
+      <button type="button" onClick={surprise}><DiceFive size={18} aria-hidden/>Surprise me</button>
+      <a href="/sitemap/">{pages['/sitemap/'].title}</a>
+      <a href="#top">Back to top <ArrowUp aria-hidden/></a>
+    </div>
     <div className="footer-meta">
       <span className="signature">© <span id="year">{new Date().getUTCFullYear()}</span> {siteName}</span>
-      <div className="footer-utilities">
-        <a href="/sitemap/">{pages['/sitemap/'].title}</a>
-        <a className="footer-top" href="#top">Back to top <ArrowUp aria-hidden/></a>
-      </div>
+      <a href="https://github.com/amansanoj/portfolio">View source <ArrowUpRight aria-hidden/></a>
     </div>
   </footer>;
 }

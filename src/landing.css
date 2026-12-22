@@ -140,3 +140,29 @@ main:has(> .landing) {
   color: var(--supporting-on-tint);
   margin-top: var(--spacing-2);
 }
+
+/* A single shaped word, subset from Noto Sans Malayalam 600. */
+@font-face {
+  font-family: Keralam;
+  src: url('/assets/fonts/Keralam.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+.keralam {
+  position: relative; background: none; border: none; padding: 0;
+  font: inherit; letter-spacing: inherit; color: var(--supporting-on-tint); cursor: pointer;
+  text-decoration: underline dotted; text-underline-offset: .16em; text-decoration-thickness: .06em;
+}
+.keralam span { display: inline-block; }
+.keralam [lang] {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font: 600 .8em/1 Keralam, sans-serif; letter-spacing: normal; opacity: 0;
+}
+.keralam[aria-pressed=true] span:first-child { opacity: 0; }
+.keralam[aria-pressed=true] [lang] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .keralam span { transition: opacity var(--feedback), translate var(--movement); }
+  .keralam[aria-pressed=true] span:first-child { translate: 0 -.25em; }
+  .keralam[aria-pressed=false] [lang] { translate: 0 .25em; }
+}
+.landing-background p a { text-decoration: underline; }

@@ -1,3 +1,4 @@
+import { Keralam } from './Keralam';
 import { formatDate } from '../lib/date';
 import { ArrowRight } from '@phosphor-icons/react';
 
@@ -7,7 +8,7 @@ import type { Post, Project } from '../types';
 
 function RecentWriting({ posts }: { posts: Post[] }) {
   return <section className="landing-writing" aria-labelledby="writing-title">
-    <div className="journal-section-heading"><h2 id="writing-title">Recent writing</h2><a className="journal-link" href="/blog/">All posts <ArrowRight aria-hidden="true" /></a></div>
+    <div className="journal-section-heading"><h2 id="writing-title">From my notebook</h2><a className="journal-link" href="/blog/">All posts <ArrowRight aria-hidden="true" /></a></div>
     <div className="landing-posts">
       {posts.slice(0, 3).map(post => <article key={post.slug}>
         <a className="journal-post-link" href={`/blog/${post.slug}/`}>
@@ -24,8 +25,8 @@ export function Home({ projects, posts }: { projects: Project[]; posts: Post[] }
     <LanguageLoop />
     <RecentWriting posts={posts} />
     <section className="landing-background" aria-labelledby="background-title">
-      <h2 id="background-title">From Kerala<br/>Based in the UAE</h2>
-      <div><p>I study computer science in Dubai. I write about the things I build here, including what happens when the hardware and software don’t quite agree.</p><a className="journal-link" href="/about/">More about me <ArrowRight aria-hidden="true" /></a></div>
+      <h2 id="background-title">From <Keralam/><br/>Based in the UAE</h2>
+      <div><p>I study computer science in Dubai. I like giving software real buttons. I built <a href="/projects/macro-pad/">four for my Mac</a> and <a href="/projects/cardputer-now-playing/">a pocket remote for my music</a>. I write about what happens when the hardware and software don’t quite agree.</p><a className="journal-link" href="/about/">More about me <ArrowRight aria-hidden="true" /></a></div>
     </section>
   </div>;
 }

@@ -26,7 +26,8 @@ export function About() {
           <li>
             <h3>From the browser to the workbench</h3>
             <p>I built <a href="/projects/tether/">Tether</a> so friends could watch videos together and keep playback in sync.</p>
-            <p>At my desk, I wanted physical controls for things I do on my Mac. <a href="/projects/macro-pad/">Macro Pad</a> lets me assign Mac shortcuts to four physical buttons. I listen to music while I work, so I built <a href="/projects/cardputer-now-playing/">a pocket-sized remote</a> to control playback. Away from programming, I like playing chess.</p>
+            <p>At my desk, I wanted physical controls for things I do on my Mac. <a href="/projects/macro-pad/">Macro Pad</a> lets me assign Mac shortcuts to four physical buttons. I listen to music while I work, so I built <a href="/projects/cardputer-now-playing/">a pocket-sized remote</a> to control playback.</p>
+            <p>Away from the keyboard, I like playing chess.</p>
           </li>
         </ol>
       </section>

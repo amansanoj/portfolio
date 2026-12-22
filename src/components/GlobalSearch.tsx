@@ -137,7 +137,7 @@ export function GlobalSearch() {
         <button type="button" className="icon-control" aria-label="Close search" onClick={() => dialog.current?.close()}><X size={18}/></button>
       </div>
       <div role="status">{failed ? 'Search couldn’t load. Reload the page to try again.'
-        : !engine ? 'Loading search…' : !results.length ? 'No matches. Try a project name, topic or technology.'
+        : !engine ? 'Loading search…' : !results.length ? 'No matches. Try “Mac” for hardware or “GardenX” for the school farm.'
         : !query.trim() ? 'Go to' : results.length + (results.length === 1 ? ' result' : ' results')}</div>
       <div role="listbox" id="site-results" aria-label="Search results">
         {results.map((item, i) => <a role="option" key={item.href} id={'site-hit-' + i} tabIndex={-1}
