@@ -21,7 +21,7 @@ export function AssemblyBench() {
     onClick={() => setPlaced(!placed)}>
     <svg viewBox="0 0 136 48" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
       {/* Scope, recessed display, channel controls and probe cable */}
-      <path d="M0 45h136v1H0zM4 43V19h2v-2h28v2h2v24h-4v2h-5v-2H12v2H7v-2z"/>
+      <path d="M4 43V19h2v-2h28v2h2v24h-4v2h-5v-2H12v2H7v-2z"/>
       <path fill="var(--background)" d="M7 20h20v16H7zM29 21h4v4h-4zM29 28h4v4h-4zM8 39h3v1H8zM13 39h3v1h-3z"/>
       <path opacity=".35" d="M8 28h18v1H8zM16 21h1v14h-1z"/>
       <path className="trace" d="M8 29h4v-6h5v9h4v-5h5v2h-4v5h-6v-9h-3v6H8z"/>
