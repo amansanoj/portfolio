@@ -53,6 +53,9 @@ test('the assembly bench places and retrieves the chip with keyboard and touch',
   await expect(bench).toHaveAttribute('aria-pressed', 'true');
   await expect(bench.locator('.carriage')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 34, 0)');
   await expect(bench.locator('.nozzle')).toHaveCSS('transition-duration', '0s');
+  const carriage = await bench.locator('.carriage > path').first().boundingBox();
+  const nozzle = await bench.locator('.nozzle > path').first().boundingBox();
+  expect(nozzle!.y).toBeLessThanOrEqual(carriage!.y + carriage!.height);
   await bench.press('Space');
   await expect(bench).toHaveAttribute('aria-pressed', 'false');
   await expect(bench.locator('.carriage')).toHaveCSS('transform', 'none');

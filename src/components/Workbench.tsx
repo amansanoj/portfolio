@@ -39,7 +39,7 @@ export function AssemblyBench() {
         <path fill="var(--secondary)" d="M56 6h14v9H56z"/>
         <path d="M58 8h2v5h-2zM62 8h2v5h-2zM66 8h2v5h-2z"/>
         <g className="nozzle">
-          <path d="M59 18h8v5h-2v4h-4v-4h-2z"/>
+          <path d="M59 15h8v8h-2v4h-4v-4h-2z"/>
           <path fill="var(--secondary)" d="M60 21h6v2h-6z"/>
           <path d="M57 27h12v5H57z"/>
           <path fill="var(--secondary)" d="M58 28h2v2h-2zM58 31h1v2h-1zM61 31h1v2h-1zM64 31h1v2h-1zM67 31h1v2h-1z"/>
