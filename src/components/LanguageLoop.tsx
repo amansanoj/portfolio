@@ -7,14 +7,14 @@ const LogoLoop=OriginalLogoLoop as ComponentType<any>;
 // The artwork inside Simple Icons' square canvas varies in height. Trim only
 // empty rows, leaving extra room for fine strokes on wide wordmarks.
 const bounds: Record<string, [number, number]> = {
-  macos: [9, 6], ios: [6, 12], android: [5, 14], apachegroovy: [6, 12],
-  arduino: [6, 12], go: [7.5, 9], docker: [3.38, 17.24], tailwindcss: [4.8, 14.4],
-  mdx: [7.1, 9.8], markdown: [4.6, 14.8], cloudflare: [6.5, 11], xml: [7, 10],
+  macos: [9, 6], ios: [6, 12], android: [5, 14],
+  arduino: [6, 12], go: [7.5, 9], tailwindcss: [4.8, 14.4],
+  mdx: [7.1, 9.8], markdown: [4.6, 14.8], cloudflare: [6.5, 11],
 };
 
 const logos = items.map(({ title, slug }) => {
   const [top, rows] = bounds[slug] ?? [0, 24];
-  const height = slug === 'apachegroovy' ? .9 : rows <= 12 ? .62
+  const height = rows <= 12 ? .62
     : rows < 18 || ['typescript', 'javascript'].includes(slug) ? .88 : 1;
   const size = { width: `${24 * height / rows}em`, height: `${height}em` };
   return {
@@ -41,11 +41,11 @@ export function LanguageLoop() {
   return <div className="landing-languages">
     {reduce
       ? <ul className="language-static" aria-label="Languages and tools" tabIndex={0}>
-          {logos.map(logo => <li key={logo.title}>{logo.node}</li>)}
+          {logos.map(logo => <li key={logo.title}>{logo.node}<span className="logoloop__label" aria-hidden="true">{logo.title}</span></li>)}
         </ul>
       : <>
           <LogoLoop logos={logos} speed={paused ? 0 : 22} direction="left" logoHeight={22}
-            gap={36} hoverSpeed={0} labels="hover" draggable fadeOut fadeOutWidth={.065} magnify={0}
+            gap={36} hoverSpeed={0} labels="inline" draggable fadeOut fadeOutWidth={.065} magnify={0}
             intro={false} ariaLabel="Languages and tools" />
           <button type="button" onClick={() => setPaused(value => !value)}
             aria-label={paused ? 'Resume technology strip' : 'Pause technology strip'}>

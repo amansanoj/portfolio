@@ -6,18 +6,18 @@ import * as icons from 'simple-icons';
 // Only the selected paths ship, once per page load, even when the loop repeats.
 const groups = [
   'swift xcode macos ios',
-  'dart flutter androidstudio android openjdk apachegroovy gradle',
-  'cplusplus c arduino espressif platformio',
-  'python go gnubash docker git github githubactions',
+  'dart flutter androidstudio android openjdk gradle',
+  'cplusplus arduino espressif platformio',
+  'python go git github githubactions',
   'typescript javascript react nextdotjs astro svelte vite nodedotjs bun pnpm',
-  'html5 css tailwindcss mdx markdown svg webassembly',
+  'html5 css tailwindcss mdx markdown',
   'postgresql supabase firebase cloudflare vercel',
-  'json yaml xml toml eslint prettier jest vitest',
+  'json yaml eslint prettier jest vitest',
 ];
 
 const labels: Record<string, string> = {
-  openjdk: 'Java (OpenJDK)', postgresql: 'SQL (PostgreSQL)', gnubash: 'Shell (Bash)',
-  arduino: 'Arduino (C++)', docker: 'Dockerfile', apachegroovy: 'Groovy',
+  openjdk: 'Java (OpenJDK)', postgresql: 'SQL (PostgreSQL)',
+  arduino: 'Arduino (C++)',
 };
 
 export async function prepareTechnologyIcons() {
