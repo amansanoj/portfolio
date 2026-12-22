@@ -5,17 +5,7 @@ import { useEffect, useRef, useState, type ComponentPropsWithoutRef } from "reac
 import { flushSync } from "react-dom"
 import { preserveTransitionBlur } from "@/lib/themeTransitionBlur"
 
-type AnimatedThemeTogglerProps = Omit<ComponentPropsWithoutRef<"button">, "onClick"> & {
-  onToggle: () => void
-  shouldAnimate: boolean | (() => boolean)
-}
-
-export function AnimatedThemeToggler({
-  onToggle,
-  shouldAnimate,
-  children,
-  ...props
-}: AnimatedThemeTogglerProps) {
+export function useThemeTransition() {
   const busy = useRef(false)
   const [transitioning, setTransitioning] = useState(false)
   const activeTransition = useRef<ViewTransition | null>(null)
@@ -29,10 +19,9 @@ export function AnimatedThemeToggler({
     delete document.documentElement.dataset.magicuiThemeVt
   }, [])
 
-  function toggle() {
+  function toggle(onToggle: () => void, animate: boolean) {
     if (busy.current) return
     const root = document.documentElement
-    const animate = typeof shouldAnimate === "function" ? shouldAnimate() : shouldAnimate
     if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches ||
         typeof document.startViewTransition !== "function") {
       onToggle()
@@ -78,7 +67,5 @@ export function AnimatedThemeToggler({
     }
   }
 
-  return <button {...props} type="button" onClick={toggle} aria-busy={transitioning || undefined}>
-    {children}
-  </button>
+  return { toggle, transitioning }
 }

@@ -1,3 +1,4 @@
+import { chooseTheme } from './theme-preference';
 import { expect, test, type Page } from '@playwright/test';
 
 const first = 'cardputer-now-playing';
@@ -148,10 +149,13 @@ test('theme changes during motion preserve the selected project and restore its 
   await openGallery(page);
   await page.evaluate(() => {
     document.querySelector<HTMLButtonElement>('button[aria-label="Next project"]')!.click();
-    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('#theme')!.click());
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>('#theme')!.click();
+      document.querySelector<HTMLButtonElement>('#theme-preferences button:nth-child(2)')!.click();
+    });
   });
   for (const mode of ['light', 'dark']) {
-    if (mode === 'dark') await page.locator('#theme').click();
+    if (mode === 'dark') await chooseTheme(page, 'Dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
     await expect(page.locator('html')).not.toHaveAttribute('data-magicui-theme-vt', 'active');
     await expectSettled(page, 'neon-os');

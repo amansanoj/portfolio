@@ -89,7 +89,7 @@ test('masthead tools reflow with enlarged text', async ({page}) => {
   for (const width of [320,390,640]) {
     await page.setViewportSize({width,height:800});
     await page.evaluate(() => document.fonts.ready);
-    for (const control of await page.locator('header :is(a,button)').all()) {
+    for (const control of await page.locator('header :is(a,button):visible').all()) {
       await expect(control).toBeInViewport({ratio:1});
     }
   }

@@ -14,7 +14,7 @@ export function CollectionBackLink({ section }: { section: Section }) {
     try { sessionStorage.setItem(`/${section}/return`, target); } catch { /* Optional storage. */ }
   }, [section]);
   return <a className="journal-back" href={href}>
-    <ArrowLeft aria-hidden/> {section === 'projects' ? 'All Projects' : 'All Posts'}
+    <ArrowLeft aria-hidden/> {section === 'projects' ? 'All projects' : 'All posts'}
   </a>;
 }
 

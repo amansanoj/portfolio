@@ -10,7 +10,6 @@
   color-scheme: light;
   --support-surface: var(--secondary-50);
   --primary-surface: var(--primary-50);
-  --match-surface: var(--secondary-50);
   --overlay-shadow: var(--shadow-xl);
   --control-height: 44px;
   --caption-size: var(--type-sm);
@@ -24,7 +23,6 @@
   --supporting-on-tint: var(--secondary);
   --support-surface: var(--secondary-900);
   --primary-surface: var(--primary-900);
-  --match-surface: var(--secondary-900);
   --selection-surface: var(--primary-900);
   --highlight-color: var(--secondary-900);
 }
@@ -49,7 +47,15 @@
   }
 }
 * { box-sizing: border-box; }
-::selection { background-color: var(--interaction); color: var(--primary-foreground); -webkit-text-fill-color: var(--primary-foreground); text-shadow: none; }
+/* Match the Brand and Asset Studio selection cascade, including native fallback. */
+::selection {
+  background: color-mix(in oklch, var(--secondary) 32%, transparent);
+  color: var(--text);
+}
+.dark ::selection {
+  background: color-mix(in oklch, var(--secondary) 28%, transparent);
+  color: var(--text);
+}
 html { scroll-behavior: smooth; scroll-padding-top: 28px; }
 body {
   margin: 0;
@@ -144,7 +150,7 @@ dialog:is(.image-viewer,.site-search)::backdrop { background: color-mix(in srgb,
 .image-viewer .viewer-status button { color: var(--primary); background: var(--primary-surface); }
 .viewer-toolbar { display: flex; justify-content: flex-end; gap: var(--spacing-3); margin-bottom: var(--spacing-3); }
 .image-viewer button { min-height: var(--control-height); padding: var(--spacing-2) var(--spacing-4); border: 0; border-radius: var(--radius); background: transparent; color: var(--foreground); font: inherit; cursor: pointer; }
-:is(.image-viewer,.site-search-field) button:is(:hover,:focus-visible) { color: var(--highlight-icon); background: var(--selection-surface); border-radius: var(--radius); }
+.image-viewer button:is(:hover,:focus-visible) { color: var(--highlight-icon); background: var(--selection-surface); border-radius: var(--radius); }
 .viewer-viewport { display: grid; place-items: center; overflow: auto; max-height: 68dvh; overscroll-behavior: contain; }
 .viewer-viewport img { display: block; max-width: 100%; max-height: 68dvh; width: auto; height: auto; }
 .viewer-caption { text-align: center; color: var(--muted-foreground); font-size: var(--caption-size); overflow-wrap: anywhere; margin: var(--spacing-3) 0 0; }
@@ -238,7 +244,7 @@ html:has(dialog[open]) { padding-inline-end: var(--modal-gutter, 0px); overflow:
 }
 .icon-control:enabled:is(:hover,:focus-visible) { background: var(--selection-surface); }
 .icon-control:enabled:active { background: var(--primary-surface); }
-.site-shell .icon-control:focus-visible { outline: var(--focus); outline-offset: 2px; }
+.icon-control:focus-visible { outline: var(--focus); outline-offset: 2px; }
 .icon-control:disabled { color: var(--muted-foreground); cursor: default; }
 
 .site-shell .primary-action {
@@ -267,4 +273,26 @@ html:has(dialog[open]) { padding-inline-end: var(--modal-gutter, 0px); overflow:
 :is(.orbit-intro h1, .journal-page h1, .landing h2, .post-body h2,
     .project-inspector-preview h3, .post-entry h2, .related-reading h2) {
   letter-spacing: var(--heading-letter-spacing);
+}
+
+/* Shared prose treatment used by editorial copy and long-form content. */
+:is(.post-body, .project-body, .chapters, .landing-background)
+:is(p, li, blockquote, td) a:not([class]) {
+  color: var(--primary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--primary) 35%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: .2em;
+}
+:is(.post-body, .project-body, .chapters, .landing-background)
+:is(p, li, blockquote, td) a:not([class]):is(:hover,:focus-visible) {
+  text-decoration-color: var(--secondary);
+  text-decoration-thickness: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.post-body, .project-body, .chapters, .landing-background)
+  :is(p, li, blockquote, td) a:not([class]) {
+    transition: color var(--duration-fast) cubic-bezier(.22, 1, .36, 1),
+      text-decoration-color var(--duration-fast) cubic-bezier(.22, 1, .36, 1);
+  }
 }

@@ -76,7 +76,7 @@ test('project facets compose with search and sort, and the explicit return resto
   await page.locator('main h2 a').last().click();
   const scroll = await page.evaluate(() => JSON.parse(sessionStorage.getItem('/projects/position')!).y as number);
   expect(scroll).toBeGreaterThan(0);
-  await page.getByRole('link', { name: 'All Projects' }).first().click();
+  await page.getByRole('link', { name: 'All projects' }).first().click();
   await expect(page.getByRole('searchbox')).toHaveValue('ESP32');
   await expect.poll(async () => Math.abs(await page.evaluate(() => scrollY) - scroll)).toBeLessThan(5);
   await expect(page.getByRole('button', { name: 'Gallery' })).toHaveAttribute('aria-pressed', 'true');
@@ -87,7 +87,7 @@ test('project facets compose with search and sort, and the explicit return resto
   await expect(page).not.toHaveURL(/category=/);
 });
 
-test('blog popover works with keyboard and restores three facets through All Posts', async ({ page }) => {
+test('blog popover works with keyboard and restores three facets through All posts', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/blog/?topic=Security&year=2026&tag=Authorization&sort=title-desc');
   const trigger = page.getByRole('button', { name: /^Filters/ });
@@ -102,7 +102,7 @@ test('blog popover works with keyboard and restores three facets through All Pos
   await expect(page.getByLabel('Tag', { exact: true })).toBeHidden();
   await expect(trigger).toBeFocused();
   await page.locator('main h2 a').first().click();
-  await page.getByRole('link', { name: 'All Posts' }).click();
+  await page.getByRole('link', { name: 'All posts' }).click();
   await expect(page.locator('main h2 a')).toHaveText(['Reporting a CBSE Authorization Vulnerability']);
   await expect(page.getByRole('button', { name: 'Remove topic filter' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove tag filter' })).toBeVisible();
@@ -123,7 +123,7 @@ test('invalid collection values fall back and reset removes the owned parameters
     await expect(page.locator('main h2 a')).toHaveText([...entries, ...undated].map(project => project.title));
   }
   await page.goto('/blog/2026-06-02-reporting-an-authorization-vulnerability-in-the-cbse-pvr-portal/');
-  await expect(page.getByRole('link', { name: 'All Posts' })).toHaveAttribute('href', '/blog/');
+  await expect(page.getByRole('link', { name: 'All posts' })).toHaveAttribute('href', '/blog/');
 });
 
 test('metadata links open the correct project and article filters', async ({ page }) => {

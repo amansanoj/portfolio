@@ -163,7 +163,6 @@ main:has(> .landing) {
   .keralam[aria-pressed=true] span:first-child { translate: 0 -.25em; }
   .keralam[aria-pressed=false] [lang] { translate: 0 .25em; }
 }
-.landing-background p a { text-decoration: underline; }
 
 .language-static li {
   display: inline-flex;

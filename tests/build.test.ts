@@ -27,7 +27,7 @@ test('every Markdown post has a static, readable URL and sharing metadata',async
   expect(html).toContain('<div class="post-body">');
   expect(html).toContain(`<time class="post-date" dateTime="${post.date}"`);
   expect(html).toContain('<meta property="og:type" content="article">');
-  expect(html).toContain('All Posts');
+  expect(html).toContain('All posts');
   expect(html.match(/<strong>/g)?.length).toBe(post.content.match(/<strong>/g)?.length);
  }
 });

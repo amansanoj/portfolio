@@ -1,3 +1,4 @@
+import { chooseTheme } from './theme-preference';
 import { test,expect, type Page } from '@playwright/test';
 import posts from '../../src/generated/posts.json' with { type: 'json' };
 import projects from '../../src/generated/projects.json' with { type: 'json' };
@@ -18,7 +19,7 @@ for(const width of [390,1440])test(`theme, hydration, dialog, blog and 404 at ${
  await page.setViewportSize({width,height:900});
  const errors=capturePageErrors(page);
  await page.goto('/');await expect(page.getByRole('heading',{name:'Aman Sanoj',exact:true})).toBeVisible();
- for(const mode of ['dark','light','dark']){await page.locator('#theme').click();await expect(page.locator('html')).toHaveAttribute('data-theme',mode);await expect(page.locator('html')).not.toHaveAttribute('data-magicui-theme-vt','active');}
+ for(const mode of ['dark','light','dark']){await chooseTheme(page, mode === 'dark' ? 'Dark' : 'Light');await expect(page.locator('html')).toHaveAttribute('data-theme',mode);await expect(page.locator('html')).not.toHaveAttribute('data-magicui-theme-vt','active');}
  await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.goto('/projects/macro-pad/');
  await page.getByRole('button',{name:/Enlarge image/}).first().click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
@@ -58,16 +59,16 @@ test('highlights stay attached through pointer movement, scrolling and reflow',a
  const resized=await alignment();expect(Math.abs(resized.dx)).toBeLessThan(15);expect(Math.abs(resized.dy)).toBeLessThan(20);
 });
 
-test('theme defaults to the system, toggles only light/dark and respects reduced motion',async({page})=>{
+test('theme defaults to the system, offers system, light and dark and respects reduced motion',async({page})=>{
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await page.goto('/');
- await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await expect(page.locator('.theme-dark')).toBeVisible();await expect(page.locator('.theme-system')).toHaveCount(0);
+ await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await expect(page.locator('.theme-dark')).toBeVisible();await expect(page.locator('html')).toHaveAttribute('data-theme-preference','system');
  await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-theme','light');
- await page.locator('#theme').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await chooseTheme(page, 'Dark');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await expect(page.locator('html')).not.toHaveAttribute('data-magicui-theme-vt','active');
  await page.emulateMedia({colorScheme:'dark'});await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.emulateMedia({reducedMotion:'no-preference'});await page.evaluate(()=>Object.defineProperty(document,'startViewTransition',{value:undefined,configurable:true}));
- await page.locator('#theme').click();await expect(page.locator('html')).toHaveAttribute('data-theme','light');await expect(page.locator('.theme-light')).toBeVisible();
+ await chooseTheme(page, 'Light');await expect(page.locator('html')).toHaveAttribute('data-theme','light');await expect(page.locator('.theme-light')).toBeVisible();
  await expect(page.locator('html')).not.toHaveAttribute('data-magicui-theme-vt','active');
 });
 
@@ -88,8 +89,8 @@ test('bottom blur remains unchanged while the theme wipe is in flight',async({pa
  await expect(page.locator('.bottom-blur')).toHaveClass(/is-visible/);
  const clip={x:0,y:744,width:1000,height:56};
  const before=await page.screenshot({clip});
- // Trigger the wipe without moving the pointer.
- await page.locator('#theme').evaluate((button:HTMLButtonElement)=>button.click());
+ // Pointer selection leaves the reading blur visible during the wipe.
+ await chooseTheme(page, 'Dark');
  await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement,'::view-transition-group(theme-edge-blur-7)').backdropFilter)).toBe('blur(8px)');
  // Let the named backdrop layers reach the compositor while the wipe stays paused.
  await page.waitForTimeout(100);
@@ -317,8 +318,9 @@ test('homepage links meet AA contrast in both themes, including hover',async({pa
 test('emphasis draws one bright marker stroke per line and keeps text readable',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  for(const theme of ['light','dark']){
+  await page.emulateMedia({ colorScheme: theme === 'dark' ? 'dark' : 'light' });
   await page.goto('/projects/tether/');
-  await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;document.documentElement.classList.toggle('dark',theme==='dark');},theme);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
   const strong=page.locator('.post-body .highlight-host strong').first();await strong.scrollIntoViewIfNeeded();
   await expect(page.locator('.rough-annotation').first()).toBeAttached();
   const marker=await strong.evaluate(element=>{

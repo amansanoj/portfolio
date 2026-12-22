@@ -12,7 +12,7 @@ test('the mobile masthead keeps all destinations and tools reachable', async ({ 
   expect(await home.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Geist');
   const header = page.getByRole('banner');
   await expect(header.getByRole('button', { name: 'Search site' })).toBeVisible();
-  for (const control of await header.locator('a, button').all()) {
+  for (const control of await header.locator(':is(a,button):visible').all()) {
     await expect(control).toBeInViewport({ ratio: 1 });
     expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
@@ -120,7 +120,7 @@ test('one-row mobile masthead uses the official symbol and a stable navigation r
     const header = page.locator('.journal-header');
     await expect(header.locator('.monogram')).toBeVisible({visible: width <= 640});
     await expect(header.locator('.wordmark')).toBeVisible({visible: width > 640});
-    const boxes = await header.locator('a,button').evaluateAll(elements =>
+    const boxes = await header.locator(':is(a,button):visible').evaluateAll(elements =>
       elements.map(el => el.getBoundingClientRect().toJSON()));
     expect(boxes).toHaveLength(6);
     expect(Math.max(...boxes.map(b => b.y)) - Math.min(...boxes.map(b => b.y))).toBeLessThan(2);

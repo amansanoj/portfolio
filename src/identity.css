@@ -243,3 +243,31 @@
   .footer-tools { justify-content: space-between; }
   .keralam { pointer-events: none; text-decoration: none; }
 }
+
+.theme-preferences {
+  inset: var(--spacing-12) var(--journal-gutter) auto auto;
+  margin: var(--spacing-1) 0 0;
+  padding: var(--spacing-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--overlay-shadow);
+}
+.header-utilities .theme-preferences button {
+  display: flex;
+  justify-content: start;
+  width: 100%;
+  min-width: 7rem;
+  padding-inline: var(--spacing-3);
+  color: var(--popover-foreground);
+}
+.theme-preferences button[aria-pressed=true] {
+  font-weight: 600;
+  box-shadow: inset 2px 0 var(--primary);
+}
+.header-utilities .theme-preferences button:is([aria-pressed=true],:hover,:focus-visible) {
+  background: var(--selection-surface);
+  color: var(--primary);
+}
+.header-utilities .theme-preferences button:focus-visible { outline-offset: -2px; }

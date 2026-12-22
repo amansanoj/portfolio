@@ -107,7 +107,6 @@
 .journal-article .entry-navigation { max-width: 900px; margin-inline: auto; }
 .journal-article .post-body { overflow-wrap: anywhere; }
 .journal-article .post-body h2 { text-wrap: balance; }
-.journal-article .post-body a { text-underline-offset: .2em; }
 
 .entry-topics { overflow-wrap: anywhere; }
 
@@ -251,7 +250,6 @@
 .article-index-entry .post-date,
 .article-heading .post-date { color: var(--supporting-on-tint); }
 
-.post-body a:is(:hover,:focus-visible) { color: var(--supporting-on-tint); }
 
 .blog-collection .article-index-entry {
   padding-block: clamp(var(--spacing-4), 2.15vw, var(--spacing-8));

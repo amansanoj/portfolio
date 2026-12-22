@@ -1,3 +1,4 @@
+import { chooseTheme } from './theme-preference';
 import { expect, test } from '@playwright/test';
 
 test('all migrated diagrams render as readable static vector figures', async ({ browser }) => {
@@ -49,7 +50,7 @@ test('theme switches recolor diagrams without reflow and enlargement restores fo
   const node = diagram.locator('.node rect').first();
   const box = await diagram.boundingBox();
   const fill = await node.evaluate(el => getComputedStyle(el).fill);
-  await page.locator('#theme').click();
+  await chooseTheme(page, 'Dark');
   await expect.poll(() => node.evaluate(el => getComputedStyle(el).fill)).not.toBe(fill);
   expect((await diagram.boundingBox())?.height).toBe(box?.height);
   const enlarge = diagram.getByRole('button', { name: 'Enlarge diagram' });
