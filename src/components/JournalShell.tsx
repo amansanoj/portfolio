@@ -1,4 +1,4 @@
-import { Workbench } from './Workbench';
+import { AssemblyBench } from './Workbench';
 import type { Post, Project } from '../types';
 import { pages, siteName } from '../lib/pages';
 import { ArrowUp, ArrowUpRight, DiceFive } from '@phosphor-icons/react';
@@ -38,7 +38,7 @@ export function JournalFooter({ projects, posts }: { projects: Project[]; posts:
   return <footer id="contact" className="journal-footer">
     <div className="footer-main">
       <div className="footer-brand">
-        <Workbench/>
+        <AssemblyBench/>
         <p>What are you building?</p>
         <a className="footer-name" href={'mailto:' + email}>{email} <ArrowUpRight aria-hidden/></a>
       </div>

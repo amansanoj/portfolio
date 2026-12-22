@@ -37,10 +37,24 @@ test('the desk leads to real work and Surprise me leaves the current entry', asy
   await page.locator('.desk-note').click();
   await expect(page).toHaveURL(/\/projects\/macro-pad\/$/);
   await page.locator('.footer-name').focus();
-  await expect(page.locator('footer .envelope')).toHaveCSS('opacity', '1');
+  await expect(page.locator('footer .signal')).toHaveCSS('opacity', '1');
   await page.getByRole('button', { name: 'Surprise me' }).click();
   await expect(page).toHaveURL(/\/(projects|blog)\/(?!macro-pad\/)[^/]+\/$/);
   await page.locator('footer a[href="/blog/"]').click();
   await page.locator('.desk-note').click();
   await expect(page).toHaveURL(/building-gardenx-for-a-school-farm\/$/);
+});
+
+test('the assembly bench places and retrieves the chip with keyboard and touch', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce', viewport: { width: 320, height: 720 } });
+  await page.goto('/');
+  const bench = page.getByRole('button', { name: 'Place chip on circuit board' });
+  await bench.tap();
+  await expect(bench).toHaveAttribute('aria-pressed', 'true');
+  await expect(bench.locator('.carriage')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 34, 0)');
+  await expect(bench.locator('.nozzle')).toHaveCSS('transition-duration', '0s');
+  await bench.press('Space');
+  await expect(bench).toHaveAttribute('aria-pressed', 'false');
+  await expect(bench.locator('.carriage')).toHaveCSS('transform', 'none');
+  await page.close();
 });
