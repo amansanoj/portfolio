@@ -79,7 +79,6 @@
 .footer-tools button { padding: 0; background: none; border: none; font: inherit; cursor: pointer; }
 .journal-footer :is(a,button):is(:hover,:focus-visible) { color: var(--primary); text-decoration: underline; }
 .journal-footer svg, .share-link svg { color: var(--primary); flex-shrink: 0; }
-.workbench { display: block; height: auto; }
 .assembly {
   display: block; width: min(17rem,100%); min-height: var(--control-height);
   cursor: pointer; padding: 0; border: none; background: transparent;

@@ -1,17 +1,5 @@
 import { useState } from 'react';
 
-const frames = { plant: '4 7 30 34', keys: '76 17 29 25' };
-
-export function Workbench({ detail }: { detail: keyof typeof frames }) {
-  return <svg className="workbench" viewBox={frames[detail]} fill="currentColor" aria-hidden="true" shapeRendering="crispEdges">
-    <path d="M0 40h112v1H0zM14 40v-4h-2v-9h-2v-3h17v3h-2v9h-2v4z"/>
-    <path fill="var(--secondary)" d="M18 24v-6h-5v-2h-3v-3H8V9h6v2h3v3h2v5h2v-4h3v-2h6v4h-2v2h-3v2h-5v3z"/>
-    <path d="M74 21h6v-2h8v2h2v8h-2v-7h-7v1h-7zM77 31h2v-3h21v3h2v9H77z"/>
-    <path fill="var(--background)" d="M80 31h3v4h-3zM85 31h3v4h-3zM90 31h3v4h-3z"/>
-    <path fill="var(--secondary)" d="M95 31h4v4h-4z"/>
-  </svg>;
-}
-
 // Both the nozzle and the chip travel on the same carriage. The two
 // endpoints are also the complete static states for reduced motion.
 export function AssemblyBench() {

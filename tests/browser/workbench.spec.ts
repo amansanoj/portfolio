@@ -32,17 +32,13 @@ test.describe('touch', () => {
   });
 });
 
-test('the desk leads to real work and Surprise me leaves the current entry', async ({ page }) => {
-  await page.goto('/projects/');
-  await page.locator('.desk-note').click();
+test('Surprise me leaves the current entry', async ({ page }) => {
+  await page.goto('/projects/macro-pad/');
   await expect(page).toHaveURL(/\/projects\/macro-pad\/$/);
   await page.locator('.footer-name').focus();
   await expect(page.locator('footer .signal')).toHaveCSS('opacity', '1');
   await page.getByRole('button', { name: 'Surprise me' }).click();
   await expect(page).toHaveURL(/\/(projects|blog)\/(?!macro-pad\/)[^/]+\/$/);
-  await page.locator('footer a[href="/blog/"]').click();
-  await page.locator('.desk-note').click();
-  await expect(page).toHaveURL(/building-gardenx-for-a-school-farm\/$/);
 });
 
 test('the assembly bench places and retrieves the chip with keyboard and touch', async ({ browser }) => {

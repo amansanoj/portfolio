@@ -93,16 +93,3 @@
 }
 
 .collection-status { color: var(--supporting-on-tint); }
-
-.desk-note {
-  display: inline-flex; justify-self: start; align-items: center; gap: var(--spacing-3);
-  min-height: var(--control-height); text-decoration: none; line-height: 1.45;
-  font-weight: 550; font-size: var(--type-sm);
-}
-.desk-note small { display: block; color: var(--supporting-on-tint); font: var(--metadata); }
-.desk-note .workbench { width: 2.5rem; flex: none; color: var(--primary); }
-.desk-note:is(:hover,:focus-visible) { text-decoration: underline; }
-@media (prefers-reduced-motion: no-preference) {
-  .desk-note .workbench { transition: translate var(--movement); }
-  .desk-note:is(:hover,:focus-visible) .workbench { translate: 0 var(--lift); }
-}
