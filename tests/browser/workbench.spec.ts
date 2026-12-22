@@ -61,3 +61,24 @@ test('the assembly bench places and retrieves the chip with keyboard and touch',
   await expect(bench.locator('.carriage')).toHaveCSS('transform', 'none');
   await page.close();
 });
+
+for (const colorScheme of ['dark', 'light'] as const) {
+  test(`gold machine details use their contrasting foreground in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/');
+    const bench = page.locator('.assembly');
+    const colors = await bench.evaluate(element => {
+      const gold = element.querySelector('.machine-gold')!;
+      const inks = element.querySelectorAll('.machine-gold, .carriage > path:last-of-type');
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--secondary-foreground)';
+      element.append(probe);
+      const expected = getComputedStyle(probe).color;
+      probe.remove();
+      return { expected, fill: getComputedStyle(gold).fill, inks: Array.from(inks, path =>
+        path.matches('.machine-gold') ? getComputedStyle(path).stroke : getComputedStyle(path).fill) };
+    });
+    expect(colors.fill).not.toBe(colors.expected);
+    expect(new Set(colors.inks)).toEqual(new Set([colors.expected]));
+  });
+}

@@ -85,7 +85,14 @@
   cursor: pointer; padding: 0; border: none; background: transparent;
 }
 .assembly svg { display: block; width: 100%; }
-.assembly .signal { opacity: 0; fill: var(--secondary); }
+/* One pixel of dark separation keeps gold legible against either chassis. */
+.assembly .machine-gold {
+  fill: var(--secondary);
+  stroke: var(--secondary-foreground);
+  stroke-width: 2;
+  paint-order: stroke fill;
+}
+.assembly .signal { opacity: 0; fill: var(--supporting-on-tint); }
 .assembly[aria-pressed=true] .carriage { transform: translateX(34px); }
 .assembly[aria-pressed=true] .nozzle { transform: translateY(3px); }
 .assembly:is(:hover,:focus-visible,[aria-pressed=true]) .signal,
