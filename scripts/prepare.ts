@@ -1,3 +1,4 @@
+import { prepareTechnologyIcons } from './lib/technology-icons';
 import { excerpt } from './lib/excerpt';
 import { highlightShell } from './lib/highlight-shell';
 import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
@@ -43,6 +44,7 @@ async function directories(folder: string) {
 
 await prepareFavicons();
 await mkdir('src/generated',{recursive:true});
+await prepareTechnologyIcons();
 await rm('public/blog',{recursive:true,force:true});
 await mkdir('public/blog',{recursive:true});
 const posts=[];

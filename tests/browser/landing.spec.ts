@@ -213,3 +213,18 @@ test('Home and End move to the gallery boundaries and announce the position', as
   await expect(page.locator('.orbit-count')).toHaveText('01 / 05');
   await expect(track).toBeFocused();
 });
+
+test('technology strip loads distinct local marks and keeps related tools together', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const list = page.getByRole('list', { name: 'Languages and tools' });
+  const marks = list.getByRole('img');
+  const names = await marks.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')));
+  expect(new Set(names).size).toBe(names.length);
+  expect(names.join('|')).toContain('Swift|Xcode');
+  expect(names.join('|')).toContain('Dart|Flutter|Android Studio');
+  expect(names).toEqual(expect.arrayContaining(['C++', 'TypeScript', 'Python', 'Java (OpenJDK)', 'SQL (PostgreSQL)']));
+  await expect.poll(() => list.locator('use').evaluateAll(uses => uses.filter(use =>
+    use.getAttribute('href')?.startsWith('/assets/technologies.svg?') &&
+    (use as SVGUseElement).getBBox().width > 0).length)).toBe(names.length);
+});

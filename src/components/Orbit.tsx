@@ -1,6 +1,7 @@
 import { pages } from '../lib/pages';
+import { SocialIcon } from './SocialIcon';
 import { useOrbit } from './useOrbit';
-import { ArrowLeft, ArrowRight, GithubLogo, LinkedinLogo } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight } from '@phosphor-icons/react';
 import type { Project } from '../types';
 import { VariableProximity } from './reactbits/VariableProximity';
 import { MediaPreview, projectTransition } from './MediaPreview';
@@ -20,8 +21,8 @@ export function Orbit({ projects }: { projects: Project[] }) {
         <p>{pages['/'].description}</p>
         <div className="orbit-links">
           <a className="primary-action" href="/projects/">View projects <ArrowRight/></a>
-          <a href="https://github.com/amansanoj" aria-label="GitHub"><GithubLogo weight="fill"/><span>GitHub</span></a>
-          <a href="https://www.linkedin.com/in/amansanoj" aria-label="LinkedIn"><LinkedinLogo weight="fill"/><span>LinkedIn</span></a>
+          <a href="https://github.com/amansanoj" aria-label="GitHub"><SocialIcon network="github"/><span>GitHub</span></a>
+          <a href="https://www.linkedin.com/in/amansanoj" aria-label="LinkedIn"><SocialIcon network="linkedin"/><span>LinkedIn</span></a>
         </div>
       </div>
     </div>
