@@ -1,4 +1,3 @@
-.proximity { letter-spacing: var(--display-space); word-spacing: .02em; }
 .proximity-word { white-space: nowrap; }
 .proximity-word i {
   display: inline-block;

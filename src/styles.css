@@ -164,8 +164,6 @@ body:has(.image-viewer[open]) .bottom-blur { opacity: 0; }
 :root {
   --journal-width: 76rem;
   --display-size: clamp(2.6rem, 6vw, 5rem);
-  --display-space: -.045em;
-  --title-space: -.014em;
   --media-radius: var(--radius-md);
   --focus: 2px solid var(--interaction);
   --journal-gutter: max(clamp(1rem, 5vw, 6rem), env(safe-area-inset-left), env(safe-area-inset-right));
@@ -264,4 +262,9 @@ html:has(dialog[open]) { padding-inline-end: var(--modal-gutter, 0px); overflow:
   inline-size: var(--type-lg);
   block-size: var(--type-lg);
   flex-shrink: 0;
+}
+/* Brand display tracking applies to headings sized xl and above. */
+:is(.orbit-intro h1, .journal-page h1, .landing h2, .post-body h2,
+    .project-inspector-preview h3, .post-entry h2, .related-reading h2) {
+  letter-spacing: var(--heading-letter-spacing);
 }

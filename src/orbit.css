@@ -30,7 +30,6 @@
   margin: 0;
   color: var(--supporting-on-tint);
   font: 500 clamp(var(--type-lg), 1.8vw, var(--type-2xl))/1.28 var(--font-display);
-  letter-spacing: var(--title-space);
   text-wrap: pretty;
 }
 .orbit-links, .orbit a, .orbit-controls, .orbit-caption {
