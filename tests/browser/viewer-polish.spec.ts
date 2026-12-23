@@ -34,7 +34,7 @@ test.describe('mobile search', () => {
     await page.goto('/about/');
     const requestedScripts: string[] = [];
     page.on('request', request => {
-      if (request.resourceType() === 'script' && !new URL(request.url()).pathname.includes('/image-preload-')) {
+      if (request.resourceType() === 'script') {
         requestedScripts.push(request.url());
       }
     });

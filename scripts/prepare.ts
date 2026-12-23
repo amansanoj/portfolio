@@ -11,7 +11,6 @@ import { projectRepository, refreshProjectDates, type ActivityCache } from './li
 import { updateActivity } from './refresh-activity';
 import { prepareAssets } from './lib/content-images';
 import { prepareFavicons } from './lib/favicons';
-import { writeImageManifest } from './lib/image-manifest';
 
 type ProjectMetadata = Partial<Pick<Project, 'category' | 'kind' | 'period' | 'completed' | 'lastUpdated' | 'order' | 'stack' | 'links' | 'description'>>;
 
@@ -110,5 +109,4 @@ projects.forEach((project, index) => {
 await writeFile('src/generated/projects.json',JSON.stringify(projects,null,2));
 console.log(`Prepared ${posts.length} posts and ${projects.length} projects with image variants`);
 
-await writeImageManifest();
 await closeDiagramRenderer();

@@ -291,10 +291,17 @@ const createEngine = (root, track, config, setLayout) => {
     const k = root.offsetWidth ? rootRect.width / root.offsetWidth || 1 : 1;
     const trackRect = track.getBoundingClientRect();
     const origin = cfg.vertical ? trackRect.top : trackRect.left;
+    const a = lists[0].getBoundingClientRect();
+    const b = lists[1] ? lists[1].getBoundingClientRect() : null;
+    st.period = (b ? (cfg.vertical ? b.top - a.top : b.left - a.left) : cfg.vertical ? a.height : a.width) / k;
+    const first = st.items.filter(item => item.copy === 0);
+    // Linear copies share the same flex geometry. Measure one list and use
+    // its period to locate the remaining copies without per-node layout reads.
+    const repeatingLine = cfg.layout === 'line' && st.period > 0;
     let crossMax = 0;
     let sizeMax = 0;
     let tipMax = 0;
-    for (const it of st.items) {
+    for (const it of repeatingLine ? first : st.items) {
       const r = it.el.getBoundingClientRect();
       it.center = ((cfg.vertical ? r.top + r.height / 2 : r.left + r.width / 2) - origin) / k;
       it.size = (cfg.vertical ? r.height : r.width) / k;
@@ -303,9 +310,15 @@ const createEngine = (root, track, config, setLayout) => {
       sizeMax = Math.max(sizeMax, it.size);
       if (it.tip && it.copy === 0) tipMax = Math.max(tipMax, it.tip.offsetWidth);
     }
-    const a = lists[0].getBoundingClientRect();
-    const b = lists[1] ? lists[1].getBoundingClientRect() : null;
-    st.period = (b ? (cfg.vertical ? b.top - a.top : b.left - a.left) : cfg.vertical ? a.height : a.width) / k;
+    if (repeatingLine) {
+      for (const it of st.items) {
+        if (it.copy === 0) continue;
+        const original = first[it.index];
+        it.center = original.center + it.copy * st.period;
+        it.size = original.size;
+        it.cross = original.cross;
+      }
+    }
     const cs = getComputedStyle(root);
     st.box = [root.offsetWidth, root.offsetHeight];
     st.length = cfg.vertical
@@ -314,7 +327,6 @@ const createEngine = (root, track, config, setLayout) => {
     st.crossMax = crossMax;
     st.sizeMax = sizeMax;
     st.tipMax = tipMax + crossMax * 0.25;
-    const first = st.items.filter(it => it.copy === 0);
     st.pitch = first.length ? st.period / first.length : st.period;
     st.snaps = first.map(it => it.center);
     st.itemMode = false;
